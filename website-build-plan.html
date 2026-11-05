@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Japan Ski Trip Planner: Build Plan</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --text: #1d2330;
+    --muted: #5b6475;
+    --accent: #2f6fdb;
+    --border: #dfe3ea;
+    --code-bg: #f0f2f6;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171f;
+      --surface: #1c2029;
+      --text: #e6e9f0;
+      --muted: #9aa3b5;
+      --accent: #7ba6ff;
+      --border: #2e3442;
+      --code-bg: #262b36;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1rem 4rem;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 2rem; margin: 0 0 0.25rem; }
+  h2 { font-size: 1.3rem; margin: 0 0 0.5rem; }
+  .subtitle { color: var(--muted); margin: 0 0 2rem; }
+  section.step, .notes {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .step-header { display: flex; gap: 0.75rem; align-items: baseline; }
+  .step-num { flex: none; font-weight: 600; color: var(--accent); min-width: 2rem; }
+  p { margin: 0.5rem 0; }
+  ul, ol { padding-left: 1.25rem; margin: 0.5rem 0; }
+  li { margin: 0.25rem 0; }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+  pre {
+    background: var(--code-bg);
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 0.5rem 0;
+  }
+  pre code { background: none; padding: 0; }
+  .label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-top: 0.75rem;
+  }
+  .done-when {
+    border-left: 3px solid var(--accent);
+    padding-left: 0.75rem;
+    color: var(--muted);
+  }
+  .status-list { list-style: none; padding-left: 0; }
+  .status-list ul { list-style: none; padding-left: 1.75rem; }
+  .status-list li { margin: 0.4rem 0; }
+  .status-icon { display: inline-block; width: 1.5rem; }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+    margin: 0.5rem 0 1rem;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+  }
+  .key-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .group-title {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 2rem 0 0.75rem;
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Japan Ski Trip Planner</h1>
+<p class="subtitle">Build plan: GitHub Pages, Vue 3 (self-hosted), Firebase Auth and Firestore, Open-Meteo weather</p>
+
+<section class="notes">
+  <h2>Overview</h2>
+  <p>The goal is a private planning app for one group ski trip to Japan, with at least four people. Everyone signs in with Google, joins the trip with an invite code, and then works from the same shared space.</p>
+  <p>The app has to cover the practical side of the trip and the social side. Members enter their own flights and any extra lodging, and everyone can see the combined travel schedule on one page, which makes airport pickups and carpooling easier to plan. A shared itinerary, a weather forecast for the trip dates, a collection of useful links, and personal todo lists round it out.</p>
+  <p>Technically, the app is a static site on GitHub Pages, built with Vue 3 loaded without a build step, and Firebase handles sign-in and the database. Everything runs on free tiers, and the plan is written so each step can be finished and checked before moving on.</p>
+  <p><strong>Pages:</strong> Travel (flights and lodging in a Gantt-style chart), Weather (daily and hourly forecast), Links (shared, grouped resources), and Todos (personal lists visible to everyone).</p>
+</section>
+
+<section class="notes">
+  <h2>Ground rules for the build</h2>
+  <ul>
+    <li><strong>Everything has to be free.</strong> Every service in this plan must run on a free tier with no billing: GitHub Pages on a public repo, Firebase on the Spark plan (never Blaze), Open-Meteo for non-commercial use, and jsDelivr or Google's gstatic for libraries. Before adding any new dependency or API, confirm it has a free tier that covers this app's use, and do not add anything that requires a credit card, a paid key, or a paid plan. Review Firebase's Spark quotas occasionally, since heavy use could hit daily limits.</li>
+    <li>Do one step at a time and commit at the end of each. Each step has a clear done-when check.</li>
+    <li>Test with at least two Google accounts before calling the sharing work finished, including the rules for links and todos.</li>
+    <li>Keep everything static. If a feature seems to need a server, look for a Firebase-based or client-side way first.</li>
+    <li>Re-check the Firestore rules after every new collection or field, and test them in the Rules Playground.</li>
+    <li>Respect the weather API's terms: keep the attribution link visible and avoid frequent automatic requests.</li>
+    <li>Record the Vue, Firebase, and self-hosted library versions in the README so future updates are deliberate.</li>
+  </ul>
+</section>
+
+<div class="group-title">Status</div>
+
+<section class="notes">
+  <h2>Current progress</h2>
+  <div class="key">
+    <span class="key-label">Key</span>
+    <span>✅ Done</span>
+    <span>🔄 In progress</span>
+    <span>⬜ Not started</span>
+  </div>
+  <ul class="status-list">
+    <li><span class="status-icon">🔄</span> <strong>1. Scaffold the git repository</strong> (in progress)
+      <ul>
+        <li><span class="status-icon">✅</span> Create the <code>ski-trip</code> repo on GitHub</li>
+        <li><span class="status-icon">🔄</span> Clone and scaffold the project files</li>
+        <li><span class="status-icon">⬜</span> Enable GitHub Pages</li>
+      </ul>
+    </li>
+    <li><span class="status-icon">⬜</span> <strong>2. Scaffold the app</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>3. Serve the app locally</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>4. Set up Firebase Auth</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>5. Add Firebase Auth to the app</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>6. Set up Firestore</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>7. Upload flights</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>8. Travel page (Gantt chart)</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>9. Weather page</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>10. Links page</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>11. Todos page</strong></li>
+  </ul>
+</section>
+
+<div class="group-title">Foundation</div>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">1</span><h2>Scaffold the git repository</h2></div>
+  <p>Create a public repository for GitHub Pages and lay out the static file structure. No build tooling, since the app runs directly from the files.</p>
+  <div class="label">Steps</div>
+  <pre><code>git clone https://github.com/&lt;your-username&gt;/ski-trip.git
+cd ski-trip
+mkdir -p css js/vendor js/pages assets
+touch index.html css/styles.css js/app.js js/firebase-config.js
+curl -L -o js/vendor/vue.global.prod.js https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js
+printf "node_modules/\n.DS_Store\n" > .gitignore
+git add . && git commit -m "Scaffold project"
+git push -u origin main</code></pre>
+  <div class="label">Planned layout</div>
+  <pre><code>ski-trip/
+  index.html
+  css/styles.css
+  js/app.js              (Vue app, pages, components)
+  js/pages/              (one file per page: travel, weather, links, todos)
+  js/firebase-config.js  (Firebase web config, public by design)
+  js/vendor/vue.global.prod.js
+  assets/</code></pre>
+  <div class="label">Remote and Pages</div>
+  <ul>
+    <li>The repo is created on GitHub as <code>ski-trip</code>. Clone it, then push <code>main</code> after the first commit.</li>
+    <li>In repo Settings, Pages, set the source to <code>main</code> branch, root folder. Free GitHub Pages requires a public repository on a free account.</li>
+    <li>The site will be served at <code>https://&lt;your-username&gt;.github.io/ski-trip/</code>. Firebase's authorized domain is only <code>&lt;your-username&gt;.github.io</code>, without the path.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> the repo is on GitHub with the layout above, and the Pages URL shows a placeholder index.html.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">2</span><h2>Scaffold the app</h2></div>
+  <p>Write a minimal Vue app that mounts and renders a title. This proves the self-hosted Vue file loads before any Firebase work begins.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li>In <code>index.html</code>, load <code>js/vendor/vue.global.prod.js</code> and <code>js/app.js</code> as classic scripts at the end of the body.</li>
+    <li>In <code>js/app.js</code>, create the root app with <code>Vue.createApp({ ... }).mount("#app")</code>.</li>
+    <li>Add a root <code>&lt;div id="app"&gt;</code> with a heading and a reactive value to confirm binding works.</li>
+    <li>Add a layout in <code>styles.css</code>: header, main content area, and a nav with links for Travel, Weather, Links, and Todos.</li>
+  </ol>
+  <div class="label">Structure decisions</div>
+  <ul>
+    <li>Keep components as plain objects in <code>app.js</code>, with one file per page once the pages exist.</li>
+    <li>Use a simple view switcher driven by a reactive <code>currentView</code> value instead of a router library.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> the page renders from Vue with no build step, and the console shows no errors.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">3</span><h2>Serve the app locally</h2></div>
+  <p>Use a static file server so you can test with the same file paths GitHub Pages will use. Opening <code>index.html</code> directly from disk often breaks module imports and Firebase sign-in redirects.</p>
+  <div class="label">Steps</div>
+  <pre><code># from the project root
+python3 -m http.server 8000
+# then open http://localhost:8000</code></pre>
+  <ul>
+    <li>Python is used only as a local file server. The app itself does not depend on Python.</li>
+    <li>Any static server works, such as <code>npx serve</code> if Node is installed.</li>
+    <li>Note the local origin (<code>http://localhost:8000</code>). Firebase needs it authorized for sign-in, which Step 4 covers.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> the app loads at localhost and reloads after editing a file.</p>
+</section>
+
+<div class="group-title">Accounts and data</div>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">4</span><h2>Set up Firebase Auth</h2></div>
+  <p>Create the Firebase project and enable Google sign-in. This is configuration in the Firebase console, not code.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li>In the Firebase console, create a project on the Spark (free) plan. Do not upgrade to Blaze, since the app does not need it. Disable Google Analytics unless you want it.</li>
+    <li>Add a Web app to the project and copy the config object.</li>
+    <li>Paste the config into <code>js/firebase-config.js</code> as an exported constant. This config is public and is not a secret; security comes from Auth and Firestore rules.</li>
+    <li>Under Authentication, click Get started, then enable the Google provider and set a support email.</li>
+    <li>Under Authentication, Settings, Authorized domains, add <code>localhost</code> (usually present already) and your GitHub Pages domain, such as <code>yourname.github.io</code>.</li>
+  </ol>
+  <div class="label">Config file shape</div>
+  <pre><code>export const firebaseConfig = {
+  apiKey: "...",
+  authDomain: "your-project.firebaseapp.com",
+  projectId: "your-project",
+  storageBucket: "your-project.firebasestorage.app",
+  messagingSenderId: "...",
+  appId: "..."
+};</code></pre>
+  <p class="done-when"><strong>Done when:</strong> the Firebase console shows the Google provider enabled, and both domains are in Authorized domains.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">5</span><h2>Add Firebase Auth to the app</h2></div>
+  <p>Load the Firebase SDK from Google's CDN as ES modules, then add sign-in and sign-out to the Vue app.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li>Make the <code>app.js</code> script a <code>type="module"</code> script so it can import Firebase. Keep the Vue script as a classic script.</li>
+    <li>In <code>app.js</code>, import <code>initializeApp</code> from the Firebase App module, plus <code>getAuth</code>, <code>GoogleAuthProvider</code>, <code>signInWithPopup</code>, <code>signOut</code>, and <code>onAuthStateChanged</code> from the Auth module, using pinned versions on <code>gstatic.com</code>.</li>
+    <li>Store the current user in reactive state, set by <code>onAuthStateChanged</code>.</li>
+    <li>Add a Sign in with Google button that calls <code>signInWithPopup</code>, and a Sign out button.</li>
+    <li>Show the sign-in screen when no user is signed in, and the app when one is.</li>
+  </ol>
+  <div class="label">Notes</div>
+  <ul>
+    <li>Use popup sign-in. Redirect sign-in is more fragile on mobile Safari and in embedded browsers.</li>
+    <li>On first sign-in, create a <code>users/{uid}</code> document with display name and photo URL. Do this in Step 6 once Firestore exists.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> you can sign in with Google on localhost, see your name, sign out, and refresh while still signed in.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">6</span><h2>Set up Firebase Firestore</h2></div>
+  <p>Create the database and write security rules before any data is stored. Rules are what keep trip data private to members and protect each person's todos.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li>In the Firebase console, create a Firestore database in production mode. Pick a region close to the group, such as <code>asia-northeast1</code> (Tokyo).</li>
+    <li>Replace the default rules with the rules below.</li>
+    <li>Create the core collections: <code>users</code>, and under each trip <code>members</code>, <code>flights</code>, <code>lodging</code>, <code>itinerary</code>, <code>links</code>, and <code>todos</code>.</li>
+    <li>Create one test trip manually in the console with your uid in <code>memberUids</code>, and confirm your app can read it.</li>
+  </ol>
+  <div class="label">Rule sketch</div>
+  <pre><code>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isMember(tripId) {
+      return isSignedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/trips/$(tripId)).data.memberUids;
+    }
+    function isOwnDoc() {
+      return isSignedIn() && request.resource.data.uid == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow write: if request.auth.uid == uid;
+    }
+
+    match /trips/{tripId} {
+      allow read: if isMember(tripId);
+      allow create: if isSignedIn();
+      allow update, delete: if isMember(tripId);
+    }
+
+    // Flights, lodging, itinerary, members: any member can read and write.
+    match /trips/{tripId}/{coll}/{docId} {
+      allow read: if isMember(tripId) && coll != 'todos' && coll != 'links';
+      allow create, update, delete: if isMember(tripId) && coll != 'todos' && coll != 'links';
+    }
+
+    // Links: all members read; members create their own; only the author edits or deletes.
+    match /trips/{tripId}/links/{linkId} {
+      allow read: if isMember(tripId);
+      allow create: if isMember(tripId) && isOwnDoc();
+      allow update, delete: if isMember(tripId) && resource.data.uid == request.auth.uid;
+    }
+
+    // Todos: all members read; only the owner writes their own todos.
+    match /trips/{tripId}/todos/{todoId} {
+      allow read: if isMember(tripId);
+      allow create: if isMember(tripId) && isOwnDoc();
+      allow update, delete: if isMember(tripId) && resource.data.uid == request.auth.uid;
+    }
+  }
+}</code></pre>
+  <div class="label">Notes</div>
+  <ul>
+    <li>The sketch is a starting point. Tighten the flight and lodging rules later so members can only edit their own entries, while the shared lodging stays editable by everyone.</li>
+    <li>Links and todos enforce ownership in the rules, not just in the UI. Test that a non-author update is rejected.</li>
+    <li>Test rules in the console's Rules Playground before relying on them.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> the app reads and writes a test trip as a member, a non-member gets a permission error, and one member cannot edit another member's todo.</p>
+</section>
+
+<div class="group-title">Core pages</div>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">7</span><h2>Add the ability to upload flights</h2></div>
+  <p>Build a manual entry form for flights and save entries to Firestore. Confirmation text parsing and .ics import are out of scope for now.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li>Create a trip flow: a create-trip form that writes <code>trips/{tripId}</code> with <code>ownerUid</code>, <code>memberUids</code>, a generated <code>inviteCode</code>, and the trip location (name, latitude, longitude, timezone) for the weather page.</li>
+    <li>Add a join flow: enter an invite code, look up the trip, and add your uid to <code>memberUids</code>. Store your display name under <code>trips/{tripId}/members/{uid}</code>.</li>
+    <li>Build a flight form with fields: direction (arrival or departure), airline, flight number, departure and arrival airports, local date and time, IANA timezone, confirmation code, and notes.</li>
+    <li>On submit, write to <code>trips/{tripId}/flights</code> with the current <code>uid</code> and a server timestamp. Validate that required fields are present and that the arrival time is after the departure time.</li>
+    <li>Show the signed-in user's own flights in a list with edit and delete actions, and allow editing only entries where <code>uid</code> matches.</li>
+  </ol>
+  <div class="label">Data shape for one flight</div>
+  <pre><code>{
+  uid: "abc123",
+  direction: "arrival",          // or "departure"
+  airline: "Japan Airlines",
+  flightNumber: "JL 62",
+  fromAirport: "SFO",
+  toAirport: "CTS",
+  departLocal: "2027-02-10T11:45",
+  departTz: "America/Los_Angeles",
+  arriveLocal: "2027-02-11T15:20",
+  arriveTz: "Asia/Tokyo",
+  confirmation: "ABC123",
+  notes: ""
+}</code></pre>
+  <p class="done-when"><strong>Done when:</strong> two members can each add a flight, and each sees the other's flight appear in the list after a refresh.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">8</span><h2>Travel page: all flights in a Gantt-style chart</h2></div>
+  <p>Render one timeline for the whole group with a row per traveler. Flights appear as markers at their arrival or departure times, and lodging stays appear as bars. Build it with plain HTML and CSS or inline SVG, without a charting library.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li>Load all flights and lodging for the trip with a live Firestore listener, so the chart updates when someone adds an entry.</li>
+    <li>Compute the timeline range from the earliest and latest dates in the data, padded by one day on each side. Show dates in JST.</li>
+    <li>Convert every local time to a UTC instant, then to a position on the JST axis. Use the stored IANA timezone to do this, not a fixed offset.</li>
+    <li>Create one row per member. Within each row, draw lodging as a horizontal bar from check-in to check-out, and draw flights as markers labeled with the flight number.</li>
+    <li>Add a day grid with date labels across the top. Use a distinct color per person and a hover or tap tooltip with the full flight details.</li>
+    <li>Make the chart scroll horizontally on small screens so no information is hidden.</li>
+  </ol>
+  <div class="label">Layout sketch</div>
+  <pre><code>            Feb 10    Feb 11    Feb 12    Feb 13    Feb 14
+Alex    [JL62 arr]======== shared lodging =============== [JL63 dep]
+Priya           [NH 9 arr]=====================================
+Sam     ======= extra night ====
+Jordan  [arr]====================== shared lodging =======</code></pre>
+  <div class="label">Notes</div>
+  <ul>
+    <li>Flights are points in time, so they are markers. Lodging spans are bars. Keeping these visually distinct avoids confusion.</li>
+    <li>Early arrivals and late departures show up as separate bars or extended bars, which makes airport pickups easy to spot.</li>
+    <li>A sortable table view next to the chart is a later addition, since it's easier to group by airport.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> the chart shows every member's flights and lodging on one page, aligned in JST, and updates within a second of a new entry being saved.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">9</span><h2>Weather page</h2></div>
+  <p>Show daily summaries for the trip dates, plus hourly temperature, precipitation, and wind. Data comes from Open-Meteo, which is free for non-commercial use, needs no API key, and supports browser requests (CORS), so the app can call it directly from GitHub Pages.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li>Read the trip location (latitude, longitude, timezone) from the trip document, and set it in the trip form from Step 7.</li>
+    <li>Call the Open-Meteo forecast endpoint from the browser at <code>https://api.open-meteo.com/v1/forecast</code>, requesting <code>daily</code> and <code>hourly</code> fields and <code>timezone=Asia/Tokyo</code>.</li>
+    <li>Build a daily summary view: max and min temperature, total precipitation, and max wind speed for each day, plus a weather icon or label derived from the weather code.</li>
+    <li>Build an hourly view for a selected day with three small SVG charts: temperature, precipitation (as bars), and wind speed. A day selector switches between dates.</li>
+    <li>Show a clear message for dates beyond the 16-day forecast window, and display the required attribution link, "Weather data by Open-Meteo.com", on the page.</li>
+    <li>Fetch once when the page opens, with a manual refresh button. Avoid polling, which keeps the app well within Open-Meteo's fair-use limits.</li>
+  </ol>
+  <div class="label">Request example</div>
+  <pre><code>https://api.open-meteo.com/v1/forecast
+  ?latitude=42.86&amp;longitude=140.69
+  &amp;daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,weather_code
+  &amp;hourly=temperature_2m,precipitation,wind_speed_10m
+  &amp;timezone=Asia%2FTokyo
+  &amp;start_date=2027-02-10&amp;end_date=2027-02-16</code></pre>
+  <div class="label">Notes</div>
+  <ul>
+    <li>Open-Meteo's free tier is for non-commercial use. This app qualifies, since it's a private trip planner with no ads or sales.</li>
+    <li>Units are metric by default. Pass <code>temperature_unit</code> and <code>wind_speed_unit</code> if you want Fahrenheit or mph.</li>
+    <li>Forecasts far from the trip date are unreliable, so label the page with the forecast date range.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> the page shows daily summaries for the trip dates, the hourly charts switch by day, and the attribution link is visible.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">10</span><h2>Links page</h2></div>
+  <p>A shared collection of useful links that anyone in the trip can add to. Each link has a name, description, URL, and group. The group organizes links into sections, such as "Lodging," "Ski resorts," or "Transit."</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li>Build an add-link form with fields: name, description, URL, and group. Group can be a dropdown of existing groups plus a free-text option for new ones.</li>
+    <li>Validate that the URL starts with <code>https://</code> (or <code>http://</code>) before saving, and that the name and group are not empty.</li>
+    <li>Write to <code>trips/{tripId}/links</code> with the current <code>uid</code> and a server timestamp.</li>
+    <li>Display links grouped by their <code>group</code> field, with each group as a section and each link showing name, description, and a link that opens in a new tab with <code>rel="noopener"</code>.</li>
+    <li>Show Edit and Delete only on links whose <code>uid</code> matches the signed-in user. Everyone else sees read-only entries, with the author's name shown.</li>
+    <li>Add a simple search or filter box that matches name and description.</li>
+  </ol>
+  <div class="label">Data shape</div>
+  <pre><code>{
+  uid: "abc123",
+  name: "Hakuba Valley lift tickets",
+  description: "Multi-resort pass, cheaper if bought online",
+  url: "https://example.com/tickets",
+  group: "Ski resorts",
+  createdAt: serverTimestamp()
+}</code></pre>
+  <div class="label">Notes</div>
+  <ul>
+    <li>The rules let all members add links but only the author can edit or delete their own. Tell the group this is the policy, so nobody is surprised.</li>
+    <li>Treat URLs as untrusted input. Only render them as <code>href</code> after the scheme check, never as HTML.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> two members each add links in different groups, both see all links grouped correctly, and only the author sees edit controls on each link.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">11</span><h2>Todos page</h2></div>
+  <p>Each person maintains their own todo list. Everyone in the trip can read everyone's todos, but only the owner can create, edit, check off, or delete their own items.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li>Build a page with two sections: "My todos," with full controls, and "Everyone's todos," grouped by member name with read-only checkboxes.</li>
+    <li>Write to <code>trips/{tripId}/todos</code> with fields: <code>uid</code>, <code>text</code>, <code>done</code>, <code>dueDate</code> (optional), and <code>createdAt</code>.</li>
+    <li>For "My todos," show add, edit, check off, and delete controls. Hide these controls for other members' items entirely, so the UI matches the rules.</li>
+    <li>In "Everyone's todos," show each member's open and completed counts, and let people expand a member's list to read it.</li>
+    <li>Optionally, let the page filter to show only open items, which keeps the group view readable.</li>
+  </ol>
+  <div class="label">Data shape</div>
+  <pre><code>{
+  uid: "abc123",
+  text: "Rent ski boots in Niseko",
+  done: false,
+  dueDate: "2027-02-08",
+  createdAt: serverTimestamp()
+}</code></pre>
+  <div class="label">Notes</div>
+  <ul>
+    <li>Rules enforce ownership, so a member cannot change another person's todo even with a modified client. The UI hiding controls is just a convenience.</li>
+    <li>Listen to todos with a live Firestore query, so checkmarks from one person show up for everyone without a refresh.</li>
+    <li>Member names come from the <code>members</code> subcollection, so todos display the person's name rather than a raw uid.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> one member sees another's todos as read-only, cannot edit them even through the console or a modified client, and changes made on one screen appear on the other without a refresh.</p>
+</section>
+
+</main>
+</body>
+</html>
