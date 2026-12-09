@@ -92,6 +92,58 @@ body {
 }
 .trip-card h3 { margin: 0 0 0.5rem; color: var(--indigo); }
 .trip-card h4 { margin: 0.75rem 0 0.25rem; }
+.form {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 32rem;
+  margin: 1rem 0 2rem;
+  text-align: left;
+}
+.form label { display: grid; gap: 0.25rem; font-size: 0.9rem; color: var(--muted); }
+.form input, .form select, .form textarea {
+  font: inherit;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--matcha);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--sumi);
+  width: 100%;
+}
+.form textarea { min-height: 4rem; }
+.form h4 { margin: 0.5rem 0 0; color: var(--indigo); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.actions button, .form .actions button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--indigo);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--indigo);
+  font: inherit;
+  cursor: pointer;
+}
+.form .actions .google { background: var(--vermilion); border-color: var(--vermilion); color: var(--washi); }
+.entries { list-style: none; padding: 0; margin: 0.5rem 0; }
+.entry {
+  border-left: 4px solid var(--indigo);
+  background: #fff;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.6rem;
+  border-radius: 6px;
+}
+.entry .meta { font-size: 0.85rem; color: var(--muted); margin: 0.25rem 0; }
+.pill {
+  display: inline-block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1em 0.6em;
+  border-radius: 999px;
+  background: var(--indigo);
+  color: var(--washi);
+  margin-right: 0.4rem;
+}
+.muted { color: var(--muted); }
+
 .role {
   font-size: 0.8rem;
   color: var(--matcha);

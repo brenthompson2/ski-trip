@@ -10,19 +10,67 @@ import {
 import {
   getFirestore,
   doc,
+  getDoc,
   setDoc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  arrayUnion,
   collection,
   onSnapshot,
+  serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { tripId } from "./site-config.js";
+import { zonedToUtc } from "./time.js";
 
-const { createApp, ref } = Vue;
+const { createApp, ref, computed } = Vue;
+
+const TIME_ZONES = [
+  "Asia/Tokyo",
+  "America/Los_Angeles",
+  "America/Denver",
+  "America/Chicago",
+  "America/New_York",
+  "America/Anchorage",
+  "Pacific/Honolulu",
+  "UTC",
+];
 
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
 const db = getFirestore(fbApp);
 const provider = new GoogleAuthProvider();
+
+const emptyFlight = () => ({
+  direction: "arrival",
+  airline: "",
+  flightNumber: "",
+  fromAirport: "",
+  toAirport: "",
+  departLocal: "",
+  departTz: "America/Los_Angeles",
+  arriveLocal: "",
+  arriveTz: "Asia/Tokyo",
+  confirmation: "",
+  notes: "",
+});
+
+const emptyLodging = () => ({
+  propertyName: "",
+  address: "",
+  checkInLocal: "",
+  checkInTz: "Asia/Tokyo",
+  checkOutLocal: "",
+  checkOutTz: "Asia/Tokyo",
+  notes: "",
+});
+
+// Required-field check shared by both forms. Returns an error message or "".
+function missing(form, fields) {
+  const empty = fields.filter((f) => !form[f]);
+  return empty.length ? "Please fill in: " + empty.join(", ") : "";
+}
 
 createApp({
   setup() {
@@ -31,43 +79,103 @@ createApp({
     const authError = ref("");
     const trip = ref(null);
     const members = ref([]);
+    const flights = ref([]);
+    const lodging = ref([]);
     const dataError = ref("");
+    // True once the trip read has answered (with data or a denial), so non-members don't see a flash of join form.
+    const tripLoaded = ref(false);
+
+    const inviteCode = ref("");
+    const joinError = ref("");
+
+    const flightForm = ref(emptyFlight());
+    const editingFlightId = ref(null);
+    const flightError = ref("");
+    const lodgingForm = ref(emptyLodging());
+    const editingLodgingId = ref(null);
+    const lodgingError = ref("");
 
     let stopListeners = [];
 
-    // Fires on load and on every sign-in or sign-out; Firebase restores a session on refresh.
-    onAuthStateChanged(auth, async (u) => {
-      user.value = u;
-      authReady.value = true;
+    // A user is a member when the trip lists their uid. Non-members get no trip data.
+    const isMember = computed(() =>
+      Boolean(user.value && trip.value && trip.value.memberUids.includes(user.value.uid))
+    );
+    const myUid = computed(() => (user.value ? user.value.uid : null));
 
+    const nameOf = (uid) => {
+      const m = members.value.find((x) => x.id === uid);
+      return m ? m.displayName : "Unknown member";
+    };
+
+    // Flights sorted by departure instant, so the list reads in trip order across zones.
+    const sortedFlights = computed(() =>
+      flights.value
+        .slice()
+        .sort((a, b) => zonedToUtc(a.departLocal, a.departTz) - zonedToUtc(b.departLocal, b.departTz))
+    );
+    const sortedLodging = computed(() =>
+      lodging.value
+        .slice()
+        .sort((a, b) => zonedToUtc(a.checkInLocal, a.checkInTz) - zonedToUtc(b.checkInLocal, b.checkInTz))
+    );
+
+    // (Re)attach the trip listeners. Called on sign-in and again after joining, because
+    // a read that failed for a non-member does not recover on its own.
+    function startListeners(u) {
       stopListeners.forEach((stop) => stop());
       stopListeners = [];
       trip.value = null;
       members.value = [];
+      flights.value = [];
+      lodging.value = [];
       dataError.value = "";
+      tripLoaded.value = false;
       if (!u) return;
 
-      // Profile copy for the members list. A failure here shouldn't block the trip.
-      setDoc(
-        doc(db, "users", u.uid),
-        { displayName: u.displayName || "", photoURL: u.photoURL || "" },
-        { merge: true }
-      ).catch((err) => (dataError.value = "Could not save profile: " + err.message));
+      // Only members see errors; a non-member is shown the join form instead.
+      const onError = (err) => {
+        tripLoaded.value = true;
+        if (isMember.value) dataError.value = err.message;
+      };
+      const listen = (ref_, target) =>
+        onSnapshot(
+          target,
+          (snap) => {
+            const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            ref_.value = items;
+          },
+          onError
+        );
 
-      // Rules decide what this user can read. A non-member gets a permissions error here.
-      const onError = (err) => (dataError.value = err.message);
       stopListeners.push(
         onSnapshot(
           doc(db, "trips", tripId),
-          (snap) => (trip.value = snap.exists() ? snap.data() : null),
+          (snap) => {
+            trip.value = snap.exists() ? snap.data() : null;
+            tripLoaded.value = true;
+          },
           onError
         ),
-        onSnapshot(
-          collection(db, "trips", tripId, "members"),
-          (snap) => (members.value = snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-          onError
-        )
+        listen(members, collection(db, "trips", tripId, "members")),
+        listen(flights, collection(db, "trips", tripId, "flights")),
+        listen(lodging, collection(db, "trips", tripId, "lodging"))
       );
+    }
+
+    // Fires on load and on every sign-in or sign-out; Firebase restores a session on refresh.
+    onAuthStateChanged(auth, (u) => {
+      user.value = u;
+      authReady.value = true;
+      startListeners(u);
+      if (u) {
+        // Profile copy for the members list. A failure here shouldn't block the trip.
+        setDoc(
+          doc(db, "users", u.uid),
+          { displayName: u.displayName || "", photoURL: u.photoURL || "" },
+          { merge: true }
+        ).catch((err) => (dataError.value = "Could not save profile: " + err.message));
+      }
     });
 
     async function signIn() {
@@ -76,6 +184,126 @@ createApp({
         await signInWithPopup(auth, provider);
       } catch (err) {
         authError.value = err.message;
+      }
+    }
+
+    // Join: check the invite, add my uid to the trip, then write my member doc and membership.
+    async function joinTrip() {
+      joinError.value = "";
+      const code = inviteCode.value.trim();
+      if (!code) return (joinError.value = "Enter an invite code.");
+      try {
+        const invite = await getDoc(doc(db, "invites", code));
+        if (!invite.exists()) return (joinError.value = "That invite code was not found.");
+        if (invite.data().tripId !== tripId) return (joinError.value = "That invite is for a different trip.");
+
+        const u = user.value;
+        await updateDoc(doc(db, "trips", tripId), { memberUids: arrayUnion(u.uid) });
+        await setDoc(doc(db, "trips", tripId, "members", u.uid), {
+          displayName: u.displayName || u.email || "Member",
+          role: "member",
+        });
+        await setDoc(doc(db, "users", u.uid, "memberships", tripId), { joinedAt: serverTimestamp() });
+        inviteCode.value = "";
+        startListeners(u);
+      } catch (err) {
+        joinError.value = err.message;
+      }
+    }
+
+    // Flights: anyone in the trip can add; only the author can change or delete.
+    function editFlight(f) {
+      editingFlightId.value = f.id;
+      const { id, uid, createdAt, updatedAt, ...fields } = f;
+      flightForm.value = fields;
+      flightError.value = "";
+    }
+    function cancelFlightEdit() {
+      editingFlightId.value = null;
+      flightForm.value = emptyFlight();
+      flightError.value = "";
+    }
+    async function saveFlight() {
+      flightError.value = missing(flightForm.value, [
+        "airline", "flightNumber", "fromAirport", "toAirport", "departLocal", "arriveLocal",
+      ]);
+      if (flightError.value) return;
+      const f = flightForm.value;
+      if (zonedToUtc(f.arriveLocal, f.arriveTz) <= zonedToUtc(f.departLocal, f.departTz)) {
+        return (flightError.value = "Arrival must be after departure (check each time zone).");
+      }
+      try {
+        if (editingFlightId.value) {
+          await updateDoc(doc(db, "trips", tripId, "flights", editingFlightId.value), {
+            ...f,
+            uid: myUid.value,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await addDoc(collection(db, "trips", tripId, "flights"), {
+            ...f,
+            uid: myUid.value,
+            createdAt: serverTimestamp(),
+          });
+        }
+        cancelFlightEdit();
+      } catch (err) {
+        flightError.value = err.message;
+      }
+    }
+    async function removeFlight(f) {
+      try {
+        await deleteDoc(doc(db, "trips", tripId, "flights", f.id));
+      } catch (err) {
+        flightError.value = err.message;
+      }
+    }
+
+    // Lodging: same pattern as flights.
+    function editLodging(l) {
+      editingLodgingId.value = l.id;
+      const { id, uid, createdAt, updatedAt, ...fields } = l;
+      lodgingForm.value = fields;
+      lodgingError.value = "";
+    }
+    function cancelLodgingEdit() {
+      editingLodgingId.value = null;
+      lodgingForm.value = emptyLodging();
+      lodgingError.value = "";
+    }
+    async function saveLodging() {
+      lodgingError.value = missing(lodgingForm.value, [
+        "propertyName", "checkInLocal", "checkOutLocal",
+      ]);
+      if (lodgingError.value) return;
+      const l = lodgingForm.value;
+      if (zonedToUtc(l.checkOutLocal, l.checkOutTz) <= zonedToUtc(l.checkInLocal, l.checkInTz)) {
+        return (lodgingError.value = "Check-out must be after check-in (check each time zone).");
+      }
+      try {
+        if (editingLodgingId.value) {
+          await updateDoc(doc(db, "trips", tripId, "lodging", editingLodgingId.value), {
+            ...l,
+            uid: myUid.value,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await addDoc(collection(db, "trips", tripId, "lodging"), {
+            ...l,
+            uid: myUid.value,
+            createdAt: serverTimestamp(),
+          });
+        }
+        cancelLodgingEdit();
+      } catch (err) {
+        lodgingError.value = err.message;
+      }
+    }
+    async function removeLodging(l) {
+      try {
+        await deleteDoc(doc(db, "trips", tripId, "lodging", l.id));
+      } catch (err) {
+        lodgingError.value = err.message;
       }
     }
 
@@ -89,7 +317,31 @@ createApp({
       authError,
       trip,
       members,
+      isMember,
+      tripLoaded,
+      nameOf,
+      myUid,
       dataError,
+      inviteCode,
+      joinError,
+      joinTrip,
+      sortedFlights,
+      sortedLodging,
+      flightForm,
+      editingFlightId,
+      flightError,
+      saveFlight,
+      editFlight,
+      cancelFlightEdit,
+      removeFlight,
+      lodgingForm,
+      editingLodgingId,
+      lodgingError,
+      saveLodging,
+      editLodging,
+      cancelLodgingEdit,
+      removeLodging,
+      timeZones: TIME_ZONES,
       signIn,
       logout: () => signOut(auth),
     };

@@ -27,6 +27,19 @@
       <p v-if="authError" class="error">{{ authError }}</p>
     </section>
 
+    <section v-else-if="!tripLoaded" class="signin">
+      <p>Loading trip…</p>
+    </section>
+
+    <section v-else-if="!isMember" class="signin">
+      <h2>Join the trip</h2>
+      <form class="form" @submit.prevent="joinTrip">
+        <input v-model="inviteCode" placeholder="Invite code" aria-label="Invite code" autocomplete="off">
+        <button class="google" type="submit">Join</button>
+      </form>
+      <p v-if="joinError" class="error">{{ joinError }}</p>
+    </section>
+
     <template v-else>
       <nav class="site-nav">
         <button
@@ -48,8 +61,103 @@
               <li v-for="m in members" :key="m.id">{{ m.displayName }} <span class="role">{{ m.role }}</span></li>
             </ul>
           </div>
-          <p v-else-if="!dataError">Loading trip…</p>
-          <p>Coming soon.</p>
+
+          <template v-if="currentView === 'Travel'">
+            <h3>Flights</h3>
+            <ul class="entries">
+              <li v-for="f in sortedFlights" :key="f.id" class="entry">
+                <span class="pill">{{ f.direction }}</span>
+                <strong>{{ f.airline }} {{ f.flightNumber }}</strong>
+                {{ f.fromAirport }} → {{ f.toAirport }}
+                <div class="meta">
+                  Departs {{ f.departLocal.replace('T', ' ') }} ({{ f.departTz }})<br>
+                  Arrives {{ f.arriveLocal.replace('T', ' ') }} ({{ f.arriveTz }})<br>
+                  <span v-if="f.confirmation">Confirmation {{ f.confirmation }} · </span>{{ nameOf(f.uid) }}
+                </div>
+                <div v-if="f.uid === myUid" class="actions">
+                  <button type="button" @click="editFlight(f)">Edit</button>
+                  <button type="button" @click="removeFlight(f)">Delete</button>
+                </div>
+              </li>
+            </ul>
+            <p v-if="!flights.length" class="muted">No flights yet.</p>
+
+            <form class="form" @submit.prevent="saveFlight">
+              <h4>{{ editingFlightId ? 'Edit your flight' : 'Add a flight' }}</h4>
+              <label>Direction
+                <select v-model="flightForm.direction">
+                  <option value="arrival">Arrival</option>
+                  <option value="departure">Departure</option>
+                </select>
+              </label>
+              <input v-model="flightForm.airline" placeholder="Airline">
+              <input v-model="flightForm.flightNumber" placeholder="Flight number">
+              <input v-model="flightForm.fromAirport" placeholder="From airport (e.g. SFO)">
+              <input v-model="flightForm.toAirport" placeholder="To airport (e.g. CTS)">
+              <label>Departs (local time)
+                <input type="datetime-local" v-model="flightForm.departLocal">
+                <select v-model="flightForm.departTz" aria-label="Departure time zone">
+                  <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
+                </select>
+              </label>
+              <label>Arrives (local time)
+                <input type="datetime-local" v-model="flightForm.arriveLocal">
+                <select v-model="flightForm.arriveTz" aria-label="Arrival time zone">
+                  <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
+                </select>
+              </label>
+              <input v-model="flightForm.confirmation" placeholder="Confirmation code">
+              <textarea v-model="flightForm.notes" placeholder="Notes"></textarea>
+              <p v-if="flightError" class="error">{{ flightError }}</p>
+              <div class="actions">
+                <button class="google" type="submit">{{ editingFlightId ? 'Save changes' : 'Add flight' }}</button>
+                <button v-if="editingFlightId" type="button" @click="cancelFlightEdit">Cancel</button>
+              </div>
+            </form>
+
+            <h3>Lodging</h3>
+            <ul class="entries">
+              <li v-for="l in sortedLodging" :key="l.id" class="entry">
+                <strong>{{ l.propertyName }}</strong>
+                <div class="meta">
+                  Check in {{ l.checkInLocal.replace('T', ' ') }} ({{ l.checkInTz }})<br>
+                  Check out {{ l.checkOutLocal.replace('T', ' ') }} ({{ l.checkOutTz }})<br>
+                  <span v-if="l.address">{{ l.address }} · </span>{{ nameOf(l.uid) }}
+                </div>
+                <div v-if="l.uid === myUid" class="actions">
+                  <button type="button" @click="editLodging(l)">Edit</button>
+                  <button type="button" @click="removeLodging(l)">Delete</button>
+                </div>
+              </li>
+            </ul>
+            <p v-if="!lodging.length" class="muted">No lodging yet.</p>
+
+            <form class="form" @submit.prevent="saveLodging">
+              <h4>{{ editingLodgingId ? 'Edit your stay' : 'Add a stay' }}</h4>
+              <input v-model="lodgingForm.propertyName" placeholder="Property name">
+              <input v-model="lodgingForm.address" placeholder="Address">
+              <label>Check-in (local time)
+                <input type="datetime-local" v-model="lodgingForm.checkInLocal">
+                <select v-model="lodgingForm.checkInTz" aria-label="Check-in time zone">
+                  <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
+                </select>
+              </label>
+              <label>Check-out (local time)
+                <input type="datetime-local" v-model="lodgingForm.checkOutLocal">
+                <select v-model="lodgingForm.checkOutTz" aria-label="Check-out time zone">
+                  <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
+                </select>
+              </label>
+              <textarea v-model="lodgingForm.notes" placeholder="Notes"></textarea>
+              <p v-if="lodgingError" class="error">{{ lodgingError }}</p>
+              <div class="actions">
+                <button class="google" type="submit">{{ editingLodgingId ? 'Save changes' : 'Add stay' }}</button>
+                <button v-if="editingLodgingId" type="button" @click="cancelLodgingEdit">Cancel</button>
+              </div>
+            </form>
+          </template>
+
+          <p v-else>Coming soon.</p>
         </section>
       </main>
     </template>
