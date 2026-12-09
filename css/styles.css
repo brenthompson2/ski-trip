@@ -144,6 +144,33 @@ body {
 }
 .muted { color: var(--muted); }
 
+/* Links */
+.search {
+  width: 100%;
+  max-width: 32rem;
+  padding: 0.6rem 0.7rem;
+  margin: 0.5rem 0 0.75rem;
+  font: inherit;
+  border: 1px solid var(--matcha);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--sumi);
+}
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--indigo);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--indigo);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.chip.on { background: var(--indigo); color: var(--washi); }
+.link-group h3 { margin: 1rem 0 0.25rem; color: var(--indigo); font-size: 1rem; }
+.entry a { color: var(--indigo); font-weight: 600; }
+
 /* Weather */
 .attrib { font-size: 0.8rem; color: var(--muted); }
 .attrib a { color: var(--indigo); }
