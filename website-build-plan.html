@@ -187,10 +187,14 @@
     <li><span class="status-icon">✅</span> <strong>5. Add Firebase Auth to the app</strong> (done)</li>
     <li><span class="status-icon">✅</span> <strong>6. Set up Firestore</strong> (done; non-member and cross-member todo checks still to run)</li>
     <li><span class="status-icon">✅</span> <strong>7. Upload flights</strong> (done; the two-account flight check was not run)</li>
-    <li><span class="status-icon">🔄</span> <strong>8. Travel page (Gantt chart)</strong> (in progress: needs a check with real data)</li>
-    <li><span class="status-icon">⬜</span> <strong>9. Weather page</strong></li>
+    <li><span class="status-icon">✅</span> <strong>8. Travel page (Gantt chart)</strong> (done; built as the Overview timeline)</li>
+    <li><span class="status-icon">✅</span> <strong>9. Weather page</strong> (done)</li>
     <li><span class="status-icon">⬜</span> <strong>10. Links page</strong></li>
     <li><span class="status-icon">⬜</span> <strong>11. Todos page</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>12. Split pages into templates</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>13. Improve admin controls</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>14. Trip selection and trip admin</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>15. Trip theme and cover image</strong></li>
   </ul>
 </section>
 
@@ -449,7 +453,7 @@ service cloud.firestore {
 </section>
 
 <section class="step">
-  <div class="step-header"><span class="step-num">8</span><h2>Travel page: all flights in a Gantt-style chart</h2><span class="badge progress">🔄 In progress</span></div>
+  <div class="step-header"><span class="step-num">8</span><h2>Travel page: all flights in a Gantt-style chart</h2><span class="badge done">✅ Done</span></div>
   <p>Render one timeline for the whole group with a row per traveler. Flights and other activities appear as labeled pills at their times, and lodging stays appear as bars. Build it mobile-first with plain HTML and CSS or inline SVG, without a charting library.</p>
   <div class="label">Steps</div>
   <ol>
@@ -476,7 +480,7 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
 </section>
 
 <section class="step">
-  <div class="step-header"><span class="step-num">9</span><h2>Weather page</h2><span class="badge">⬜ Not started</span></div>
+  <div class="step-header"><span class="step-num">9</span><h2>Weather page</h2><span class="badge done">✅ Done</span></div>
   <p>Show daily summaries for the trip dates, plus hourly temperature, precipitation, and wind. Data comes from Open-Meteo, which is free for non-commercial use, needs no API key, and supports browser requests (CORS), so the app can call it directly from GitHub Pages.</p>
   <div class="label">Steps</div>
   <ol>
@@ -559,6 +563,104 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
     <li>Member names come from the <code>members</code> subcollection, so todos display the person's name rather than a raw uid.</li>
   </ul>
   <p class="done-when"><strong>Done when:</strong> one member sees another's todos as read-only, cannot edit them even through the console or a modified client, and changes made on one screen appear on the other without a refresh.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">12</span><h2>Split pages into templates</h2><span class="badge">⬜ Not started</span></div>
+  <p>Give each tab its own component, with its template in its own file, so pages can be changed without editing one large <code>index.html</code>. This uses Vue's runtime compiler, so no build step is needed.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li><strong>Shared state:</strong> move the signed-in user, trip, members, flights, lodging, admin flag, and the active trip into <code>js/store.js</code>. Each page reads from the store, so components don't need a long list of props.</li>
+    <li><strong>Templates:</strong> move each tab's markup to <code>views/overview.html</code>, <code>views/flights.html</code>, <code>views/lodging.html</code>, and <code>views/guests.html</code>. Build the Weather, Links, and Todos pages from the start as <code>views/weather.html</code>, <code>views/links.html</code>, and <code>views/todos.html</code>. If Weather or Links were built inline earlier, move them here too.</li>
+    <li><strong>Components:</strong> one file per page in <code>js/pages/</code>, each exporting a component. Its <code>template</code> is loaded with <code>fetch</code> from its file in <code>views/</code>, and its logic comes from the store plus any helpers it needs.</li>
+    <li><strong>Loading:</strong> fetch all templates before the app mounts, so a page never renders half-loaded. If a fetch fails, show an error on that page, not a blank screen.</li>
+    <li><strong>Shell:</strong> <code>index.html</code> keeps only the header, the sign-in and join gates, the tab bar, and the page slot (<code>&lt;component :is&gt;</code>). It should end up well under 100 lines.</li>
+  </ol>
+  <div class="label">Notes</div>
+  <ul>
+    <li>This needs a local server or GitHub Pages, the same as now. <code>fetch</code> doesn't work from <code>file://</code>.</li>
+    <li>Single-file <code>.vue</code> components are not used, since they need a build step, which the plan rules out.</li>
+    <li>The blank-page bug from earlier (a render error that wiped the whole view) is less likely with small components. A failed page should still show its own error message.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> each page renders from its own template file, the behavior matches the current app, <code>index.html</code> is the shell only, and a missing template file shows an error on its page rather than a blank screen.</p>
+</section>
+
+<div class="group-title">Admin</div>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">13</span><h2>Improve admin controls</h2><span class="badge">⬜ Not started</span></div>
+  <p>Give admins (the organizer, listed in <code>admins/{uid}</code>) a way to view, edit, and delete every entity in a trip: flights, lodging, guests, and invite codes. Admins keep these powers without changing anyone else's ownership rules.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li>Rules: let admins update and delete any flight and lodging entry, and any link and todo, by adding <code>isAdmin()</code> to those match blocks. Authors keep their current rights.</li>
+    <li>Rules: let admins list invites (<code>allow list: if isAdmin()</code>), so they can see every code. Everyone else still gets no list access.</li>
+    <li>Rules: let admins edit member docs, including roles, so they can fix a name or promote a co-host without being the owner.</li>
+    <li>App: on the Flights, Lodging, and Todos tabs, show an Edit and Delete control on every entry when the signed-in user is an admin. Reuse the existing edit forms and delete handlers.</li>
+    <li>App: on the Guests tab, admins can see each guest's uid and role, change a role, remove a guest, and see all invite codes with their trip and creation time. Each invite gets a Delete control.</li>
+    <li>Keep the admin check in one place (the <code>isAdmin</code> flag from the <code>admins/{uid}</code> doc) and use it everywhere the UI shows admin controls.</li>
+  </ol>
+  <div class="label">Notes</div>
+  <ul>
+    <li>The admin flag in the app only hides or shows controls. The rules are what stop non-admins, so test with a non-admin account in the Rules Playground.</li>
+    <li>Deleting a guest should also remove their <code>users/{uid}/memberships/{tripId}</code> entry and their <code>memberUids</code> entry, or the trip will still list them.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> an admin can edit and delete any flight, lodging entry, and guest from the app, and can see and delete invite codes. A non-admin's attempts to do the same are rejected by the rules.</p>
+</section>
+
+<div class="group-title">Trips</div>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">14</span><h2>Trip selection and trip admin</h2><span class="badge">⬜ Not started</span></div>
+  <p>Let a user switch between the trips they belong to, and let admins manage every trip. The site stops being tied to one trip; the trip shown is chosen by the user.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li><strong>No trips:</strong> if a signed-in user has no entries under <code>users/{uid}/memberships</code>, show a prompt to enter an invite code. This reuses the join flow from Step 7.</li>
+    <li><strong>Trip dropdown:</strong> if the user has one or more trips, show a dropdown in the top-left of the header listing those trip names. Changing it switches the whole app to that trip, including the timeline, flights, lodging, and guests. Remember the last choice on the device.</li>
+    <li><strong>Trip list:</strong> load the trips named in the user's memberships, one listener per trip doc. Entries under a trip are read from <code>trips/{tripId}</code> only after the trip is selected.</li>
+    <li><strong>Admin list:</strong> admins see every trip in <code>trips</code>, not just the ones they're in, and can open any of them.</li>
+    <li><strong>Admin create and edit:</strong> an admin form for a trip's name, timezone, location, and owner. Creating a trip writes <code>trips/{tripId}</code> with <code>ownerUid</code> and <code>memberUids</code>, then the owner's member doc with <code>role: "owner"</code> and a membership entry.</li>
+    <li><strong>Admin delete:</strong> deleting a trip removes its subcollections (members, flights, lodging, itinerary, links, todos) and its invites, then the trip doc and the memberships that point at it.</li>
+    <li><strong>Site config:</strong> keep <code>js/site-config.js</code> as an optional default trip, used only when the user has none selected yet.</li>
+  </ol>
+  <div class="label">Rules changes</div>
+  <ul>
+    <li><code>trips/{tripId}</code>: allow read and list for admins (<code>isAdmin()</code>), in addition to members.</li>
+    <li><code>invites/{code}</code>: admins list invites, as in Step 13.</li>
+    <li>Creating a trip stays admin-only. This is the same rule that was already in place for the trip-creation step.</li>
+  </ul>
+  <div class="label">Notes</div>
+  <ul>
+    <li><strong>This changes an earlier decision.</strong> The Decisions section says each trip gets its own site. Step 14 makes one site show many trips. The per-site trip ID becomes a fallback only.</li>
+    <li>Deleting a trip from the client means deleting subcollection docs one by one. That works for a small trip, but a full recursive delete is safer with the Firebase CLI later. <code>shortcut: client-side subcollection delete, upgrade to a recursive delete tool if trips grow large</code></li>
+    <li>Membership entries pointing at a deleted trip should be removed in the same flow, or the dropdown will show a dead entry.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> a new user with no trips is asked for an invite code and lands on that trip after joining; a user with two trips can switch between them from the top-left dropdown; an admin can see, create, edit, and delete trips, including trips they aren't a member of, and a non-admin can't.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">15</span><h2>Trip theme and cover image</h2><span class="badge">⬜ Not started</span></div>
+  <p>Let the trip's owner choose a color scheme and a cover image for the trip. The theme applies to that trip's pages and to the trip picker, so each trip looks like its own.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li><strong>Data:</strong> add a <code>theme</code> map to <code>trips/{tripId}</code>: <code>palette</code> (a key from a fixed list of palettes, such as the current indigo, vermilion, washi, and matcha set plus a few more) and <code>coverUrl</code> (an https link, or empty for none).</li>
+    <li><strong>Palettes:</strong> define the palette list in <code>js/themes.js</code>. Each palette sets the same CSS variables the app already uses (<code>--indigo</code>, <code>--vermilion</code>, <code>--washi</code>, <code>--matcha</code>, <code>--sumi</code>, <code>--muted</code>), so no page needs changes.</li>
+    <li><strong>Apply:</strong> when a trip loads, set those variables on the root element. Switching trips in the Step 14 dropdown switches the theme too.</li>
+    <li><strong>Cover:</strong> show the cover image as a banner at the top of the Overview tab, with the trip name over it. Use a fixed height, <code>object-fit: cover</code>, and a plain background if the image fails to load.</li>
+    <li><strong>Owner form:</strong> on the Overview tab, the owner sees an "Edit theme" button that opens a small form: palette picker with a live preview, and a cover URL field. Validate that the URL starts with <code>https://</code> before saving.</li>
+    <li><strong>Contrast check:</strong> each palette must pass a contrast check for its text on its background, so the theme is still readable. Check this when the palette list is written, not at runtime.</li>
+  </ol>
+  <div class="label">Rules changes</div>
+  <ul>
+    <li><code>trips/{tripId}</code> update: the owner can change <code>theme</code>. Co-hosts cannot, so add <code>theme</code> to the list of fields co-hosts may not change, alongside <code>ownerUid</code> and <code>memberUids</code>.</li>
+    <li>Admins can change the theme too, as part of Step 14's trip admin.</li>
+  </ul>
+  <div class="label">Notes</div>
+  <ul>
+    <li><strong>Cover images are links, not uploads.</strong> Uploading files needs Firebase Storage, and new Storage buckets may require the Blaze plan, which this project avoids. Users paste a link to an image they have the right to use. Check Storage's current pricing before changing this.</li>
+    <li>Hotlinked images can break or be removed by their host. The page shows the plain background when the image fails, so a broken link doesn't break the layout.</li>
+    <li>Only https links are allowed, so a cover can't load insecure content on the GitHub Pages site.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> the owner sets a palette and a cover link, the Overview tab and the trip picker show them, a co-host can't change the theme, and a link that fails to load leaves the page usable.</p>
 </section>
 
 </main>

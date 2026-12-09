@@ -230,6 +230,48 @@
             <p v-if="!members.length" class="muted">No members yet.</p>
           </template>
 
+          <template v-if="currentView === 'Weather'">
+            <p class="attrib">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
+            <p v-if="trip && !trip.location" class="muted">Set the trip location to see the forecast.</p>
+            <p v-else-if="!weatherRange" class="muted">Add flights or lodging to set the trip dates.</p>
+            <template v-else>
+              <button type="button" class="add-btn" :disabled="weatherLoading" @click="loadWeather">
+                {{ weatherLoading ? 'Loading forecast…' : 'Refresh forecast' }}
+              </button>
+              <p v-if="weatherError" class="error">{{ weatherError }}</p>
+              <p v-if="!forecastWindow" class="muted">The forecast covers the next 16 days. Trip dates will show once they're in range.</p>
+              <ul class="entries">
+                <li
+                  v-for="d in weatherRows"
+                  :key="d.date"
+                  :class="['entry', 'wx-day', { active: d.date === selectedDay }]"
+                  @click="selectedDay = d.date"
+                >
+                  <strong>{{ d.label }}</strong>
+                  <div class="meta"><span v-if="d.icon">{{ d.icon }} </span>{{ d.summary }}</div>
+                </li>
+              </ul>
+              <div v-if="hourly.length" class="charts">
+                <h4>By the hour · {{ dayLabel(selectedDay) }}</h4>
+                <div class="chart-block">
+                  <span class="chart-label">Temperature (°F)</span>
+                  <svg viewBox="0 0 300 60" preserveAspectRatio="none"><polyline class="temp" :points="chart.temp" /></svg>
+                </div>
+                <div class="chart-block">
+                  <span class="chart-label">Precipitation (in)</span>
+                  <svg viewBox="0 0 300 60" preserveAspectRatio="none">
+                    <rect v-for="(b, i) in chart.precip" :key="i" class="precip" :x="b.x" :y="b.y" :width="b.w" :height="b.h" />
+                  </svg>
+                </div>
+                <div class="chart-block">
+                  <span class="chart-label">Wind (mph)</span>
+                  <svg viewBox="0 0 300 60" preserveAspectRatio="none"><polyline class="wind" :points="chart.wind" /></svg>
+                </div>
+                <p class="meta">{{ hourly[0].hour }} to {{ hourly[hourly.length - 1].hour }}, local time</p>
+              </div>
+            </template>
+          </template>
+
           <div v-if="selected" class="sheet-backdrop" @click="selected = null"></div>
           <div v-if="selected" class="sheet" role="dialog" aria-label="Details">
             <div class="actions">
@@ -245,7 +287,7 @@
             <p v-else-if="selected.data.address">{{ selected.data.address }}</p>
           </div>
 
-          <p v-if="!['Overview', 'Flights', 'Lodging', 'Guests'].includes(currentView)">Coming soon.</p>
+          <p v-if="!['Overview', 'Flights', 'Lodging', 'Guests', 'Weather'].includes(currentView)">Coming soon.</p>
         </section>
       </main>
     </template>
