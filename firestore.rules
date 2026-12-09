@@ -22,6 +22,14 @@ service cloud.firestore {
       allow write: if request.auth.uid == uid;
     }
 
+    // Each user's trip list. Users read only their own; an entry can be created only
+    // for a trip the user is already a member of (joining updates the trip first).
+    match /users/{uid}/memberships/{tripId} {
+      allow read: if request.auth.uid == uid;
+      allow create: if request.auth.uid == uid && isMember(tripId);
+      allow update, delete: if request.auth.uid == uid;
+    }
+
     // Invites: readable by exact code only (get, not list); admins manage them.
     match /invites/{code} {
       allow get: if isSignedIn();
