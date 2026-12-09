@@ -54,35 +54,65 @@
         <section class="view">
           <h2>{{ currentView }}</h2>
           <p v-if="dataError" class="error">{{ dataError }}</p>
-          <div v-if="trip" class="trip-card">
-            <h3>{{ trip.name }}</h3>
-            <h4>Members</h4>
-            <ul>
-              <li v-for="m in members" :key="m.id">{{ m.displayName }} <span class="role">{{ m.role }}</span></li>
-            </ul>
-          </div>
 
-          <template v-if="currentView === 'Travel'">
-            <h3>Flights</h3>
-            <ul class="entries">
-              <li v-for="f in sortedFlights" :key="f.id" class="entry">
-                <span class="pill">{{ f.direction }}</span>
-                <strong>{{ f.airline }} {{ f.flightNumber }}</strong>
-                {{ f.fromAirport }} → {{ f.toAirport }}
-                <div class="meta">
-                  Departs {{ f.departLocal.replace('T', ' ') }} ({{ f.departTz }})<br>
-                  Arrives {{ f.arriveLocal.replace('T', ' ') }} ({{ f.arriveTz }})<br>
-                  <span v-if="f.confirmation && f.uid === myUid">Confirmation {{ f.confirmation }} · </span>{{ nameOf(f.uid) }}
+          <template v-if="currentView === 'Overview'">
+            <h3>Timeline</h3>
+            <div v-if="axis" class="gantt">
+              <div class="zoom">
+                <button type="button" :disabled="!canZoomOut" @click="zoomOut" aria-label="Zoom out">−</button>
+                <button type="button" :disabled="!canZoomIn" @click="zoomIn" aria-label="Zoom in">+</button>
+              </div>
+              <div class="gantt-scroll">
+                <div class="gantt-canvas" :style="{ width: LABEL_PX + axis.days.length * dayPx + 'px' }">
+                  <div class="gantt-row gantt-head">
+                    <div class="gantt-label"></div>
+                    <div class="gantt-track" :style="{ width: axis.days.length * dayPx + 'px', '--day': dayPx + 'px' }">
+                      <div
+                        v-for="(d, i) in axis.days"
+                        :key="d"
+                        class="gantt-day"
+                        :style="{ left: i * dayPx + 'px', width: dayPx + 'px' }"
+                      >{{ dayLabel(d) }}</div>
+                    </div>
+                  </div>
+                  <div
+                    v-for="row in ganttRows"
+                    :key="row.id"
+                    class="gantt-row"
+                    :style="{ height: row.lanes * LANE_H + 'px' }"
+                  >
+                    <div class="gantt-label">{{ row.name }}</div>
+                    <div class="gantt-track" :style="{ width: axis.days.length * dayPx + 'px', '--day': dayPx + 'px' }">
+                      <button
+                        v-for="it in row.items"
+                        :key="it.key"
+                        type="button"
+                        :class="['gantt-item', it.kind]"
+                        :style="{ left: it.left + 'px', width: it.width + 'px', top: (it.lane * LANE_H + 4) + 'px' }"
+                        @click="selectItem(it)"
+                      >{{ it.label }}</button>
+                    </div>
+                  </div>
                 </div>
-                <div v-if="f.uid === myUid" class="actions">
-                  <button type="button" @click="editFlight(f)">Edit</button>
-                  <button type="button" @click="removeFlight(f)">Delete</button>
-                </div>
-              </li>
-            </ul>
-            <p v-if="!flights.length" class="muted">No flights yet.</p>
+              </div>
+              <div class="legend">
+                <span class="swatch flight"></span>Flight
+                <span class="swatch lodging"></span>Lodging
+                · Swipe sideways for more days · Tap an item for details
+              </div>
+            </div>
+            <p v-else class="muted">No flights or lodging yet.</p>
+          </template>
 
-            <form class="form" @submit.prevent="saveFlight">
+          <template v-if="currentView === 'Flights'">
+            <button
+              v-if="!showFlightForm && !editingFlightId"
+              type="button"
+              class="add-btn"
+              @click="showFlightForm = true"
+            >+ Add a flight</button>
+
+            <form v-if="showFlightForm || editingFlightId" class="form" @submit.prevent="saveFlight">
               <h4>{{ editingFlightId ? 'Edit your flight' : 'Add a flight' }}</h4>
               <label>Direction
                 <select v-model="flightForm.direction">
@@ -115,24 +145,36 @@
               </div>
             </form>
 
-            <h3>Lodging</h3>
             <ul class="entries">
-              <li v-for="l in sortedLodging" :key="l.id" class="entry">
-                <strong>{{ l.propertyName }}</strong>
+              <li v-for="f in sortedFlights" :key="f.id" class="entry">
+                <span class="pill">{{ f.direction }}</span>
+                <strong>{{ f.airline }} {{ f.flightNumber }}</strong>
+                {{ f.fromAirport }} → {{ f.toAirport }}
                 <div class="meta">
-                  Check in {{ l.checkInLocal.replace('T', ' ') }} ({{ l.checkInTz }})<br>
-                  Check out {{ l.checkOutLocal.replace('T', ' ') }} ({{ l.checkOutTz }})<br>
-                  <span v-if="l.address">{{ l.address }} · </span>{{ nameOf(l.uid) }}
+                  Departs {{ f.departLocal.replace('T', ' ') }} ({{ f.departTz }})<br>
+                  Arrives {{ f.arriveLocal.replace('T', ' ') }} ({{ f.arriveTz }})<br>
+                  <span v-if="f.confirmation && f.uid === myUid">Confirmation {{ f.confirmation }} · </span>{{ nameOf(f.uid) }}
                 </div>
-                <div v-if="l.uid === myUid" class="actions">
-                  <button type="button" @click="editLodging(l)">Edit</button>
-                  <button type="button" @click="removeLodging(l)">Delete</button>
+                <div v-if="f.uid === myUid" class="actions">
+                  <button type="button" @click="editFlight(f)">Edit</button>
+                  <button type="button" @click="removeFlight(f)">Delete</button>
                 </div>
               </li>
             </ul>
-            <p v-if="!lodging.length" class="muted">No lodging yet.</p>
+            <p v-if="!flights.length" class="muted">No flights yet.</p>
 
-            <form class="form" @submit.prevent="saveLodging">
+
+          </template>
+
+          <template v-if="currentView === 'Lodging'">
+            <button
+              v-if="!showLodgingForm && !editingLodgingId"
+              type="button"
+              class="add-btn"
+              @click="showLodgingForm = true"
+            >+ Add a stay</button>
+
+            <form v-if="showLodgingForm || editingLodgingId" class="form" @submit.prevent="saveLodging">
               <h4>{{ editingLodgingId ? 'Edit your stay' : 'Add a stay' }}</h4>
               <input v-model="lodgingForm.propertyName" placeholder="Property name">
               <input v-model="lodgingForm.address" placeholder="Address">
@@ -155,9 +197,55 @@
                 <button v-if="editingLodgingId" type="button" @click="cancelLodgingEdit">Cancel</button>
               </div>
             </form>
+
+            <ul class="entries">
+              <li v-for="l in sortedLodging" :key="l.id" class="entry">
+                <strong>{{ l.propertyName }}</strong>
+                <div class="meta">
+                  Check in {{ l.checkInLocal.replace('T', ' ') }} ({{ l.checkInTz }})<br>
+                  Check out {{ l.checkOutLocal.replace('T', ' ') }} ({{ l.checkOutTz }})<br>
+                  <span v-if="l.address">{{ l.address }} · </span>{{ nameOf(l.uid) }}
+                </div>
+                <div v-if="l.uid === myUid" class="actions">
+                  <button type="button" @click="editLodging(l)">Edit</button>
+                  <button type="button" @click="removeLodging(l)">Delete</button>
+                </div>
+              </li>
+            </ul>
+            <p v-if="!lodging.length" class="muted">No lodging yet.</p>
+
           </template>
 
-          <p v-else>Coming soon.</p>
+          <template v-if="currentView === 'Guests'">
+            <button v-if="isAdmin" type="button" class="add-btn" @click="createInvite">+ Invite guest</button>
+            <p v-if="newInviteCode" class="invite">New invite code: <code>{{ newInviteCode }}</code></p>
+            <p v-if="inviteError" class="error">{{ inviteError }}</p>
+            <ul class="entries">
+              <li v-for="m in members" :key="m.id" class="entry member">
+                <strong>{{ m.displayName }}</strong>
+                <span class="role">{{ m.role }}</span>
+                <span v-if="m.id === myUid" class="you">(you)</span>
+              </li>
+            </ul>
+            <p v-if="!members.length" class="muted">No members yet.</p>
+          </template>
+
+          <div v-if="selected" class="sheet-backdrop" @click="selected = null"></div>
+          <div v-if="selected" class="sheet" role="dialog" aria-label="Details">
+            <div class="actions">
+              <strong>{{ selected.label }}</strong>
+              <button type="button" @click="selected = null">Close</button>
+            </div>
+            <p class="meta">{{ selected.when }}</p>
+            <p>{{ nameOf(selected.uid) }}</p>
+            <template v-if="selected.kind === 'flight'">
+              <p>{{ selected.data.airline }} {{ selected.data.flightNumber }} · {{ selected.data.fromAirport }} → {{ selected.data.toAirport }}</p>
+              <p v-if="selected.data.confirmation && selected.data.uid === myUid">Confirmation {{ selected.data.confirmation }}</p>
+            </template>
+            <p v-else-if="selected.data.address">{{ selected.data.address }}</p>
+          </div>
+
+          <p v-if="!['Overview', 'Flights', 'Lodging', 'Guests'].includes(currentView)">Coming soon.</p>
         </section>
       </main>
     </template>
