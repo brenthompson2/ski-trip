@@ -144,6 +144,20 @@ body {
 }
 .muted { color: var(--muted); }
 
+.add-btn {
+  margin: 0.75rem 0 1rem;
+  padding: 0.6rem 1rem;
+  border: 1px dashed var(--indigo);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--indigo);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  max-width: 32rem;
+}
+
 .member {
   display: flex;
   flex-wrap: wrap;

@@ -98,9 +98,11 @@ createApp({
     const flightForm = ref(emptyFlight());
     const editingFlightId = ref(null);
     const flightError = ref("");
+    const showFlightForm = ref(false);
     const lodgingForm = ref(emptyLodging());
     const editingLodgingId = ref(null);
     const lodgingError = ref("");
+    const showLodgingForm = ref(false);
 
     let stopListeners = [];
 
@@ -306,6 +308,7 @@ createApp({
     }
     function cancelFlightEdit() {
       editingFlightId.value = null;
+      showFlightForm.value = false;
       flightForm.value = emptyFlight();
       flightError.value = "";
     }
@@ -354,6 +357,7 @@ createApp({
     }
     function cancelLodgingEdit() {
       editingLodgingId.value = null;
+      showLodgingForm.value = false;
       lodgingForm.value = emptyLodging();
       lodgingError.value = "";
     }
@@ -430,6 +434,8 @@ createApp({
       flightForm,
       editingFlightId,
       flightError,
+      showFlightForm,
+      showLodgingForm,
       saveFlight,
       editFlight,
       cancelFlightEdit,

@@ -123,7 +123,14 @@
             </ul>
             <p v-if="!flights.length" class="muted">No flights yet.</p>
 
-            <form class="form" @submit.prevent="saveFlight">
+            <button
+              v-if="!showFlightForm && !editingFlightId"
+              type="button"
+              class="add-btn"
+              @click="showFlightForm = true"
+            >+ Add a flight</button>
+
+            <form v-if="showFlightForm || editingFlightId" class="form" @submit.prevent="saveFlight">
               <h4>{{ editingFlightId ? 'Edit your flight' : 'Add a flight' }}</h4>
               <label>Direction
                 <select v-model="flightForm.direction">
@@ -175,7 +182,14 @@
             </ul>
             <p v-if="!lodging.length" class="muted">No lodging yet.</p>
 
-            <form class="form" @submit.prevent="saveLodging">
+            <button
+              v-if="!showLodgingForm && !editingLodgingId"
+              type="button"
+              class="add-btn"
+              @click="showLodgingForm = true"
+            >+ Add a stay</button>
+
+            <form v-if="showLodgingForm || editingLodgingId" class="form" @submit.prevent="saveLodging">
               <h4>{{ editingLodgingId ? 'Edit your stay' : 'Add a stay' }}</h4>
               <input v-model="lodgingForm.propertyName" placeholder="Property name">
               <input v-model="lodgingForm.address" placeholder="Address">
