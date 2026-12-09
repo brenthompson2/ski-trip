@@ -10,7 +10,7 @@ service cloud.firestore {
         && request.auth.uid in get(/databases/$(database)/documents/trips/$(tripId)).data.memberUids;
     }
     // True if the signed-in user's member doc on this trip has one of the given roles.
-    // Roles: 'owner' (full control), 'cohost' (edit trip details), 'member'.
+    // Roles: 'owner' and 'cohost' (same permissions; the owner is the one named in ownerUid), 'member'.
     function roleIn(tripId, roles) {
       return isSignedIn()
         && exists(/databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid))
@@ -35,14 +35,17 @@ service cloud.firestore {
       allow read: if request.auth.uid == uid;
       allow create: if request.auth.uid == uid && isMember(tripId);
       allow update: if request.auth.uid == uid;
-      allow delete: if request.auth.uid == uid || isAdmin();
+      allow delete: if request.auth.uid == uid || isAdmin() || roleIn(tripId, ['owner', 'cohost']);
     }
 
     // Invites: readable by exact code only (get, not list); admins manage them.
     match /invites/{code} {
       allow get: if isSignedIn();
-      allow list: if isAdmin();
-      allow write: if isAdmin();
+      // Owners and co-hosts manage their trip's invites, same as admins.
+      allow list: if isAdmin() || roleIn(resource.data.tripId, ['owner', 'cohost']);
+      allow create: if isAdmin() || roleIn(request.resource.data.tripId, ['owner', 'cohost']);
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || roleIn(resource.data.tripId, ['owner', 'cohost']);
     }
 
     // Admins: managed in the console, never from the app.
@@ -52,20 +55,24 @@ service cloud.firestore {
     }
 
     match /trips/{tripId} {
-      allow read: if isMember(tripId);
+      allow read: if isAdmin() || isMember(tripId);
 
       // Creating trips is admin-only for now. To open it to users later, allow
       // create when ownerUid and memberUids name the creator, e.g.
       // request.resource.data.ownerUid == request.auth.uid.
       allow create: if isAdmin();
-      allow delete: if isAdmin() || roleIn(tripId, ['owner']);
+      allow delete: if isAdmin() || roleIn(tripId, ['owner', 'cohost']);
 
+      // Owners and co-hosts edit anything, including ownerUid and memberUids.
       allow update: if isAdmin()
-        // Owner edits anything, including ownerUid and memberUids.
-        || roleIn(tripId, ['owner'])
-        // Co-hosts edit trip details (name, dates, location, link groups) but not ownership or membership.
-        || (roleIn(tripId, ['cohost'])
-            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerUid', 'memberUids']))
+        || roleIn(tripId, ['owner', 'cohost'])
+        // Leaving: remove only my own uid, and not while I still own the trip.
+        || (isSignedIn()
+            && request.auth.uid in resource.data.memberUids
+            && resource.data.ownerUid != request.auth.uid
+            && !(request.auth.uid in request.resource.data.memberUids)
+            && request.resource.data.memberUids.size() == resource.data.memberUids.size() - 1
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids']))
         // Joining: a signed-in non-member may only append their own uid to memberUids.
         || (isSignedIn()
             && !(request.auth.uid in resource.data.memberUids)
@@ -73,13 +80,13 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids']));
     }
 
-    // Members: everyone in the trip reads. Role is set by the owner.
+    // Members: everyone in the trip reads. Role is set by the owner or a co-host.
     //  - A user can join as 'member' if the trip lists them in memberUids.
     //  - The creator of a trip can write their own doc as 'owner'.
-    //  - Owner changes other people's roles (including promoting to 'cohost').
+    //  - Owners and co-hosts change other people's roles (including promoting to 'cohost').
     //  - Anyone can change their own display name, but not their role.
     match /trips/{tripId}/members/{uid} {
-      allow read: if isMember(tripId);
+      allow read: if isAdmin() || isMember(tripId);
 
       allow create: if request.auth.uid == uid && (
            (request.resource.data.role == 'member'
@@ -87,63 +94,72 @@ service cloud.firestore {
         || (request.resource.data.role == 'owner'
              && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerUid == request.auth.uid));
 
-      allow update: if (roleIn(tripId, ['owner']) && request.auth.uid != uid)
+      // Owners and co-hosts change other people's roles, but not the current owner's own doc.
+      allow update: if (roleIn(tripId, ['owner', 'cohost']) && request.auth.uid != uid
+            && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerUid != uid)
         || (request.auth.uid == uid && request.resource.data.role == resource.data.role)
+        // A former owner (ownership handed to someone else) may step down to member or cohost.
+        || (request.auth.uid == uid
+            && resource.data.role == 'owner'
+            && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerUid != uid
+            && request.resource.data.role in ['member', 'cohost'])
         || isAdmin();
 
-      allow delete: if isAdmin() || roleIn(tripId, ['owner']);
+      allow delete: if isAdmin()
+        || (roleIn(tripId, ['owner', 'cohost']) && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerUid != uid)
+        || (request.auth.uid == uid && resource.data.role != 'owner');
     }
 
     // Flights and lodging: everyone in the trip reads; only the author writes.
     match /trips/{tripId}/flights/{docId} {
-      allow read: if isMember(tripId);
+      allow read: if isAdmin() || isMember(tripId);
       allow create: if isMember(tripId) && isOwnDoc();
       allow update: if isMember(tripId) && (
            (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
         || (isAdmin() && request.resource.data.uid == resource.data.uid));
       // Delete has no incoming document, so only the stored uid is checked here.
       allow delete: if isMember(tripId)
-        && (resource.data.uid == request.auth.uid || isAdmin());
+        && (resource.data.uid == request.auth.uid || isAdmin() || roleIn(tripId, ['owner', 'cohost']));
     }
 
     match /trips/{tripId}/lodging/{docId} {
-      allow read: if isMember(tripId);
+      allow read: if isAdmin() || isMember(tripId);
       allow create: if isMember(tripId) && isOwnDoc();
       allow update: if isMember(tripId) && (
            (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
         || (isAdmin() && request.resource.data.uid == resource.data.uid));
       // Delete has no incoming document, so only the stored uid is checked here.
       allow delete: if isMember(tripId)
-        && (resource.data.uid == request.auth.uid || isAdmin());
+        && (resource.data.uid == request.auth.uid || isAdmin() || roleIn(tripId, ['owner', 'cohost']));
     }
 
     // Itinerary: deferred. Members read and write for now.
     match /trips/{tripId}/itinerary/{docId} {
-      allow read, write: if isMember(tripId);
+      allow read, write: if isAdmin() || isMember(tripId);
     }
 
     // Links: all members read; members create their own; only the author edits or deletes.
     match /trips/{tripId}/links/{linkId} {
-      allow read: if isMember(tripId);
+      allow read: if isAdmin() || isMember(tripId);
       allow create: if isMember(tripId) && isOwnDoc();
       allow update: if isMember(tripId) && (
            (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
         || (isAdmin() && request.resource.data.uid == resource.data.uid));
       // Delete has no incoming document, so only the stored uid is checked here.
       allow delete: if isMember(tripId)
-        && (resource.data.uid == request.auth.uid || isAdmin());
+        && (resource.data.uid == request.auth.uid || isAdmin() || roleIn(tripId, ['owner', 'cohost']));
     }
 
     // Todos: all members read; only the owner writes their own todos.
     match /trips/{tripId}/todos/{todoId} {
-      allow read: if isMember(tripId);
+      allow read: if isAdmin() || isMember(tripId);
       allow create: if isMember(tripId) && isOwnDoc();
       allow update: if isMember(tripId) && (
            (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
         || (isAdmin() && request.resource.data.uid == resource.data.uid));
       // Delete has no incoming document, so only the stored uid is checked here.
       allow delete: if isMember(tripId)
-        && (resource.data.uid == request.auth.uid || isAdmin());
+        && (resource.data.uid == request.auth.uid || isAdmin() || roleIn(tripId, ['owner', 'cohost']));
     }
   }
 }

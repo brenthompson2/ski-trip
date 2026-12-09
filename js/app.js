@@ -8,15 +8,20 @@ import guests from "../views/guests.js";
 import weather from "../views/weather.js";
 import links from "../views/links.js";
 import todos from "../views/todos.js";
+import admin from "../views/admin.js";
+import tripForm from "../views/trip-form.js";
 
-const { createApp, ref } = Vue;
+const { createApp, ref, computed, watch } = Vue;
 
-const pages = [overview, flights, lodging, guests, weather, links, todos];
+// Tabs, in nav order. The Admin tab is hidden from anyone who is not an owner, co-host or admin.
+const pages = [overview, flights, lodging, guests, weather, links, todos, admin];
+// Components that are not tabs (the trip form, shown in the Overview and the header dialog).
+const components = [tripForm];
 
 // Fetch every template before mounting, so a page never renders half-loaded.
 // A page whose template fails shows its own error; the other pages still work.
 await Promise.all(
-  pages.map(async (page) => {
+  [...pages, ...components].map(async (page) => {
     try {
       const res = await fetch(page.view);
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -32,19 +37,61 @@ await Promise.all(
 const app = createApp({
   setup() {
     const currentView = ref("Overview");
+    const userMenuOpen = ref(false);
+    // Header dialog for "Join a trip…" or "New trip…": null when closed, else "join" or "new".
+    const tripDialog = ref(null);
+
+    const visiblePages = computed(() =>
+      pages.filter((p) => !p.managerOnly || store.canEdit.value)
+    );
+    // If the visible tabs change (say, the Admin tab goes away), fall back to Overview.
+    watch(visiblePages, (list) => {
+      if (!list.some((p) => p.name === currentView.value)) currentView.value = "Overview";
+    });
+
+    // The trip dropdown's special entries open a dialog; the select itself keeps showing the current trip.
+    function pickTrip(e) {
+      const value = e.target.value;
+      if (value === "__join" || value === "__new") {
+        tripDialog.value = value === "__join" ? "join" : "new";
+        e.target.value = store.currentTripId.value ?? "";
+        return;
+      }
+      store.selectTrip(value);
+    }
+    const closeDialog = () => (tripDialog.value = null);
+    async function joinFromDialog() {
+      await store.joinTrip();
+      if (!store.joinError.value) closeDialog();
+    }
+
     return {
       ...store,
       title: "Japan Ski Trip Planner",
-      tagline: "Planning the trip, together",
       currentView,
-      views: pages.map((p) => p.name),
+      userMenuOpen,
+      tripDialog,
+      pickTrip,
+      closeDialog,
+      joinFromDialog,
+      views: computed(() => visiblePages.value.map((p) => p.name)),
+      // Closing the account panel first, so it doesn't reopen when the next user signs in.
+      logout: () => {
+        userMenuOpen.value = false;
+        return store.logout();
+      },
     };
   },
 });
 
 // Each page is a component named after its tab, so the shell can show it with <component :is>.
-for (const page of pages) {
-  app.component(page.name, { template: page.template, setup: () => page.setup(store) });
+// Components with props (the trip form) get them passed through to their setup.
+for (const page of [...pages, ...components]) {
+  app.component(page.name, {
+    template: page.template,
+    props: page.props || [],
+    setup: (props) => page.setup(store, props),
+  });
 }
 
 app.mount("#app");

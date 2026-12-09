@@ -1,0 +1,8 @@
+<p v-if="tripError" class="error">{{ tripError }}</p>
+
+<template v-if="trip">
+  <h3>Delete trip</h3>
+  <p class="muted">Deletes {{ trip.name || 'this trip' }} and everything in it: guests, flights, lodging, links, todos and invite codes. This cannot be undone.</p>
+  <div class="actions"><button type="button" class="danger-btn" @click="deleteTrip">Delete trip and everything in it</button></div>
+</template>
+<p v-else class="muted">No trip selected.</p>

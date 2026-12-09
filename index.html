@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Japan Ski Trip Planner</title>
+  <title>Trips by BT</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -11,13 +11,37 @@
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
   </svg>
-  <div id="app">
+  <div id="app" v-cloak>
     <header class="site-header">
-      <h1>{{ title }}</h1>
-      <p class="tagline">{{ tagline }}</p>
-      <div v-if="user" class="user-bar">
-        <span>Signed in as {{ user.displayName || user.email }}</span>
-        <button class="linklike" @click="logout">Sign out</button>
+      <div class="header-bar">
+        <h1 class="header-title">
+          <select v-if="user && (tripOptions.length || isAdmin)" :value="currentTripId" class="trip-title" aria-label="Trip" @change="pickTrip">
+            <option v-for="t in tripOptions" :key="t.id" :value="t.id">{{ t.name }}</option>
+            <option value="__join">Join a trip…</option>
+            <option v-if="isAdmin" value="__new">New trip…</option>
+          </select>
+          <template v-else>{{ trip && trip.name ? trip.name : title }}</template>
+        </h1>
+        <div v-if="user" class="user-menu">
+          <button
+            type="button"
+            class="user-btn"
+            aria-label="Account"
+            :aria-expanded="userMenuOpen ? 'true' : 'false'"
+            @click="userMenuOpen = !userMenuOpen"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+            </svg>
+          </button>
+          <template v-if="userMenuOpen">
+            <div class="user-backdrop" @click="userMenuOpen = false"></div>
+            <div class="user-panel">
+              <p class="user-name">{{ user.displayName || user.email }}</p>
+              <button type="button" class="linklike" @click="logout">Sign out</button>
+            </div>
+          </template>
+        </div>
       </div>
     </header>
 
@@ -31,11 +55,11 @@
       <p v-if="authError" class="error">{{ authError }}</p>
     </section>
 
-    <section v-else-if="!tripLoaded" class="signin">
+    <section v-else-if="!membershipsLoaded || !tripLoaded" class="signin">
       <p>Loading trip…</p>
     </section>
 
-    <section v-else-if="!isMember" class="signin">
+    <section v-else-if="!canView && !isAdmin" class="signin">
       <h2>Join the trip</h2>
       <form class="form" @submit.prevent="joinTrip">
         <input v-model="inviteCode" placeholder="Invite code" aria-label="Invite code" autocomplete="off">
@@ -56,12 +80,29 @@
 
       <main>
         <section class="view">
-          <h2>{{ currentView }}</h2>
+          <h2>{{ currentView === 'Overview' && trip && trip.name ? trip.name : currentView }}</h2>
           <p v-if="dataError" class="error">{{ dataError }}</p>
           <component :is="currentView" />
         </section>
       </main>
     </template>
+
+    <div v-if="tripDialog" class="dialog-backdrop" @click.self="closeDialog">
+      <div class="dialog" role="dialog" :aria-label="tripDialog === 'join' ? 'Join a trip' : 'New trip'">
+        <div class="card-head">
+          <h3>{{ tripDialog === 'join' ? 'Join a trip' : 'New trip' }}</h3>
+          <button type="button" class="linklike" @click="closeDialog">Close</button>
+        </div>
+        <template v-if="tripDialog === 'join'">
+          <form class="form" @submit.prevent="joinFromDialog">
+            <input v-model="inviteCode" placeholder="Invite code" aria-label="Invite code" autocomplete="off">
+            <div class="actions"><button class="google" type="submit">Join</button></div>
+          </form>
+          <p v-if="joinError" class="error">{{ joinError }}</p>
+        </template>
+        <trip-form v-else mode="create" :done="closeDialog" />
+      </div>
+    </div>
   </div>
 
   <script src="js/vendor/vue.global.prod.js"></script>

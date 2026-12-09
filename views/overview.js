@@ -14,8 +14,12 @@ const LABEL_PX = 110;
 export default {
   name: "Overview",
   view: "views/overview.html",
-  setup({ flights, lodging, members, tripTz, myUid, nameOf }) {
+  setup({ flights, lodging, members, tripTz, myUid, nameOf, trip, isOwner, canEdit }) {
     const selected = ref(null);
+
+    // Trip details: owners, co-hosts and admins can edit them here, through the pencil icon.
+    const editing = ref(false);
+    const ownerName = computed(() => (trip.value ? nameOf(trip.value.ownerUid) : ""));
 
     // Each flight gives two markers (departure and arrival); each stay is a span.
     const ganttItems = computed(() => {
@@ -103,6 +107,11 @@ export default {
       selectItem,
       myUid,
       nameOf,
+      trip,
+      isOwner,
+      editing,
+      canEditTrip: canEdit,
+      ownerName,
     };
   },
 };
