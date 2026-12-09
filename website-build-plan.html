@@ -620,7 +620,7 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
     <li><strong>Trip list:</strong> load the trips named in the user's memberships, one listener per trip doc. Entries under a trip are read from <code>trips/{tripId}</code> only after the trip is selected.</li>
     <li><strong>Admin list:</strong> admins see every trip in <code>trips</code>, not just the ones they're in, and can view and edit any of them without joining.</li>
     <li><strong>Admin create and edit:</strong> an admin form for a trip's name, timezone, and location. The location is entered by name (for example, "Sapporo, Japan"); latitude and longitude are optional and only needed for the forecast. Creating a trip makes the admin its owner: it writes <code>trips/{tripId}</code> with <code>ownerUid</code> and <code>memberUids</code>, then the admin's member doc with <code>role: "owner"</code> and a membership entry. Ownership can be transferred to another member, and the admin can then leave the trip.</li>
-    <li><strong>Admin delete:</strong> deleting a trip removes its subcollections (members, flights, lodging, itinerary, links, todos) and its invites, then the trip doc and the memberships that point at it.</li>
+    <li><strong>Admin delete:</strong> deleting a trip works child first, so no subrecords are orphaned. Delete the subcollections (members, flights, lodging, itinerary, links, todos) and the trip's invites, then the memberships that point at the trip, and the trip doc last. If a step fails, the trip doc still exists, so the admin can retry.</li>
     <li><strong>Last trip:</strong> remember the last trip selected in <code>localStorage</code>, per device.</li>
     <li><strong>Site config:</strong> keep <code>js/site-config.js</code> as an optional default trip, used only when the user has none selected yet.</li>
   </ol>
@@ -634,7 +634,8 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
   <ul>
     <li><strong>This changes an earlier decision.</strong> The Decisions section says each trip gets its own site. Step 14 makes one site show many trips. The per-site trip ID becomes a fallback only.</li>
     <li>Deleting a trip from the client means deleting subcollection docs one by one. That works for a small trip, but a full recursive delete is safer with the Firebase CLI later. <code>shortcut: client-side subcollection delete, upgrade to a recursive delete tool if trips grow large</code></li>
-    <li>Membership entries pointing at a deleted trip should be removed in the same flow, or the dropdown will show a dead entry.</li>
+    <li>Memberships are removed before the trip doc, so no user's dropdown is left pointing at a deleted trip.</li>
+    <li>Admins need delete access to every subcollection, including itinerary, for the child-first delete to work. The itinerary rule currently allows members only, so the rules change covers it.</li>
   </ul>
   <p class="done-when"><strong>Done when:</strong> a new user with no trips is asked for an invite code and lands on that trip after joining; a user with two trips can switch between them from the top-left dropdown; an admin can see, create, edit, and delete trips, including trips they aren't a member of, and a non-admin can't.</p>
 </section>
