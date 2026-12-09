@@ -193,6 +193,7 @@
     <li><span class="status-icon">⬜</span> <strong>11. Todos page</strong></li>
     <li><span class="status-icon">⬜</span> <strong>12. Improve admin controls</strong></li>
     <li><span class="status-icon">⬜</span> <strong>13. Trip selection and trip admin</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>14. Trip theme and cover image</strong></li>
   </ul>
 </section>
 
@@ -613,6 +614,32 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
     <li>Membership entries pointing at a deleted trip should be removed in the same flow, or the dropdown will show a dead entry.</li>
   </ul>
   <p class="done-when"><strong>Done when:</strong> a new user with no trips is asked for an invite code and lands on that trip after joining; a user with two trips can switch between them from the top-left dropdown; an admin can see, create, edit, and delete trips, including trips they aren't a member of, and a non-admin can't.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">14</span><h2>Trip theme and cover image</h2><span class="badge">⬜ Not started</span></div>
+  <p>Let the trip's owner choose a color scheme and a cover image for the trip. The theme applies to that trip's pages and to the trip picker, so each trip looks like its own.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li><strong>Data:</strong> add a <code>theme</code> map to <code>trips/{tripId}</code>: <code>palette</code> (a key from a fixed list of palettes, such as the current indigo, vermilion, washi, and matcha set plus a few more) and <code>coverUrl</code> (an https link, or empty for none).</li>
+    <li><strong>Palettes:</strong> define the palette list in <code>js/themes.js</code>. Each palette sets the same CSS variables the app already uses (<code>--indigo</code>, <code>--vermilion</code>, <code>--washi</code>, <code>--matcha</code>, <code>--sumi</code>, <code>--muted</code>), so no page needs changes.</li>
+    <li><strong>Apply:</strong> when a trip loads, set those variables on the root element. Switching trips in the Step 13 dropdown switches the theme too.</li>
+    <li><strong>Cover:</strong> show the cover image as a banner at the top of the Overview tab, with the trip name over it. Use a fixed height, <code>object-fit: cover</code>, and a plain background if the image fails to load.</li>
+    <li><strong>Owner form:</strong> on the Overview tab, the owner sees an "Edit theme" button that opens a small form: palette picker with a live preview, and a cover URL field. Validate that the URL starts with <code>https://</code> before saving.</li>
+    <li><strong>Contrast check:</strong> each palette must pass a contrast check for its text on its background, so the theme is still readable. Check this when the palette list is written, not at runtime.</li>
+  </ol>
+  <div class="label">Rules changes</div>
+  <ul>
+    <li><code>trips/{tripId}</code> update: the owner can change <code>theme</code>. Co-hosts cannot, so add <code>theme</code> to the list of fields co-hosts may not change, alongside <code>ownerUid</code> and <code>memberUids</code>.</li>
+    <li>Admins can change the theme too, as part of Step 13's trip admin.</li>
+  </ul>
+  <div class="label">Notes</div>
+  <ul>
+    <li><strong>Cover images are links, not uploads.</strong> Uploading files needs Firebase Storage, and new Storage buckets may require the Blaze plan, which this project avoids. Users paste a link to an image they have the right to use. Check Storage's current pricing before changing this.</li>
+    <li>Hotlinked images can break or be removed by their host. The page shows the plain background when the image fails, so a broken link doesn't break the layout.</li>
+    <li>Only https links are allowed, so a cover can't load insecure content on the GitHub Pages site.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> the owner sets a palette and a cover link, the Overview tab and the trip picker show them, a co-host can't change the theme, and a link that fails to load leaves the page usable.</p>
 </section>
 
 </main>
