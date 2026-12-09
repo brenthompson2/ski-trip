@@ -49,6 +49,40 @@ body {
   color: var(--washi);
 }
 
+.user-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+.linklike {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--washi);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+
+.signin {
+  padding: 2rem 1rem;
+  text-align: center;
+}
+.signin h2 { color: var(--indigo); margin-top: 0; }
+.google {
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--vermilion);
+  color: var(--washi);
+  font: inherit;
+  cursor: pointer;
+}
+.error { color: var(--vermilion); }
+
 main { padding: 1rem; }
 .view h2 { margin: 0 0 0.5rem; color: var(--indigo); }
 .view p { color: var(--muted); }
