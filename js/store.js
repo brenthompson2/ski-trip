@@ -78,6 +78,8 @@ const isMember = computed(() =>
 );
 const myUid = computed(() => (user.value ? user.value.uid : null));
 const tripTz = computed(() => (trip.value && trip.value.timezone) || "Asia/Tokyo");
+// Authors can change their own entries; admins can change any entry in the trip.
+const canManage = (entry) => Boolean(entry.uid === myUid.value || isAdmin.value);
 
 const nameOf = (uid) => {
   const m = members.value.find((x) => x.id === uid);
@@ -205,6 +207,7 @@ export const store = {
   myUid,
   tripTz,
   nameOf,
+  canManage,
   inviteCode,
   joinError,
   joinTrip,

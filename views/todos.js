@@ -10,16 +10,17 @@ import {
   updateDoc,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const { ref, computed } = Vue;
+const { ref, computed, nextTick } = Vue;
 
 const emptyTodo = () => ({ text: "", dueDate: "" });
 
 export default {
   name: "Todos",
   view: "views/todos.html",
-  setup({ todos, members, myUid }) {
+  setup({ todos, members, myUid, nameOf, isAdmin }) {
     const showTodoForm = ref(false);
     const editingTodoId = ref(null);
+    const editingTodoUid = ref(null);
     const todoForm = ref(emptyTodo());
     const todoError = ref("");
     const hideDoneTodos = ref(false);
@@ -63,13 +64,27 @@ export default {
       return picked.length <= 2 ? picked.join(", ") : picked.length + " people";
     });
 
+    const todoFormTitle = computed(() =>
+      !editingTodoId.value ? "Add a todo"
+        : editingTodoUid.value === myUid.value ? "Edit todo"
+        : "Edit " + nameOf(editingTodoUid.value) + "'s todo"
+    );
     function editTodo(t) {
       editingTodoId.value = t.id;
+      editingTodoUid.value = t.uid;
       todoForm.value = { text: t.text, dueDate: t.dueDate || "" };
       todoError.value = "";
     }
+    // Admins edit anyone's todo from the Everyone table. The form sits above My todos, so scroll to it.
+    function editAnyTodo(r) {
+      const t = todos.value.find((x) => x.id === r.id);
+      if (!t) return;
+      editTodo(t);
+      nextTick(() => document.getElementById("todo-form")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
     function cancelTodoEdit() {
       editingTodoId.value = null;
+      editingTodoUid.value = null;
       showTodoForm.value = false;
       todoForm.value = emptyTodo();
       todoError.value = "";
@@ -80,10 +95,9 @@ export default {
       const data = { text, dueDate: todoForm.value.dueDate || "" };
       try {
         if (editingTodoId.value) {
-          // Editing keeps the done flag as it is.
+          // Editing keeps the done flag and the author as they are.
           await updateDoc(doc(db, "trips", tripId, "todos", editingTodoId.value), {
             ...data,
-            uid: myUid.value,
             updatedAt: serverTimestamp(),
           });
         } else {
@@ -103,7 +117,6 @@ export default {
       try {
         await updateDoc(doc(db, "trips", tripId, "todos", t.id), {
           done: !t.done,
-          uid: myUid.value,
           updatedAt: serverTimestamp(),
         });
       } catch (err) {
@@ -120,6 +133,9 @@ export default {
 
     return {
       todos,
+      isAdmin,
+      todoFormTitle,
+      editAnyTodo,
       showTodoForm,
       editingTodoId,
       todoForm,

@@ -25,7 +25,7 @@ const emptyLodging = () => ({
 export default {
   name: "Lodging",
   view: "views/lodging.html",
-  setup({ lodging, myUid, nameOf }) {
+  setup({ lodging, myUid, nameOf, canManage }) {
     const lodgingForm = ref(emptyLodging());
     const editingLodgingId = ref(null);
     const lodgingError = ref("");
@@ -62,7 +62,6 @@ export default {
         if (editingLodgingId.value) {
           await updateDoc(doc(db, "trips", tripId, "lodging", editingLodgingId.value), {
             ...l,
-            uid: myUid.value,
             updatedAt: serverTimestamp(),
           });
         } else {
@@ -95,6 +94,7 @@ export default {
       timeZones: TIME_ZONES,
       myUid,
       nameOf,
+      canManage,
       editLodging,
       cancelLodgingEdit,
       saveLodging,

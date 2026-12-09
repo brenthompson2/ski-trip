@@ -34,13 +34,14 @@ service cloud.firestore {
     match /users/{uid}/memberships/{tripId} {
       allow read: if request.auth.uid == uid;
       allow create: if request.auth.uid == uid && isMember(tripId);
-      allow update, delete: if request.auth.uid == uid;
+      allow update: if request.auth.uid == uid;
+      allow delete: if request.auth.uid == uid || isAdmin();
     }
 
     // Invites: readable by exact code only (get, not list); admins manage them.
     match /invites/{code} {
       allow get: if isSignedIn();
-      allow list: if false;
+      allow list: if isAdmin();
       allow write: if isAdmin();
     }
 
@@ -87,7 +88,8 @@ service cloud.firestore {
              && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerUid == request.auth.uid));
 
       allow update: if (roleIn(tripId, ['owner']) && request.auth.uid != uid)
-        || (request.auth.uid == uid && request.resource.data.role == resource.data.role);
+        || (request.auth.uid == uid && request.resource.data.role == resource.data.role)
+        || isAdmin();
 
       allow delete: if isAdmin() || roleIn(tripId, ['owner']);
     }
@@ -96,23 +98,23 @@ service cloud.firestore {
     match /trips/{tripId}/flights/{docId} {
       allow read: if isMember(tripId);
       allow create: if isMember(tripId) && isOwnDoc();
-      allow update: if isMember(tripId)
-        && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == request.auth.uid;
+      allow update: if isMember(tripId) && (
+           (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
+        || (isAdmin() && request.resource.data.uid == resource.data.uid));
       // Delete has no incoming document, so only the stored uid is checked here.
       allow delete: if isMember(tripId)
-        && resource.data.uid == request.auth.uid;
+        && (resource.data.uid == request.auth.uid || isAdmin());
     }
 
     match /trips/{tripId}/lodging/{docId} {
       allow read: if isMember(tripId);
       allow create: if isMember(tripId) && isOwnDoc();
-      allow update: if isMember(tripId)
-        && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == request.auth.uid;
+      allow update: if isMember(tripId) && (
+           (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
+        || (isAdmin() && request.resource.data.uid == resource.data.uid));
       // Delete has no incoming document, so only the stored uid is checked here.
       allow delete: if isMember(tripId)
-        && resource.data.uid == request.auth.uid;
+        && (resource.data.uid == request.auth.uid || isAdmin());
     }
 
     // Itinerary: deferred. Members read and write for now.
@@ -124,24 +126,24 @@ service cloud.firestore {
     match /trips/{tripId}/links/{linkId} {
       allow read: if isMember(tripId);
       allow create: if isMember(tripId) && isOwnDoc();
-      allow update: if isMember(tripId)
-        && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == request.auth.uid;
+      allow update: if isMember(tripId) && (
+           (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
+        || (isAdmin() && request.resource.data.uid == resource.data.uid));
       // Delete has no incoming document, so only the stored uid is checked here.
       allow delete: if isMember(tripId)
-        && resource.data.uid == request.auth.uid;
+        && (resource.data.uid == request.auth.uid || isAdmin());
     }
 
     // Todos: all members read; only the owner writes their own todos.
     match /trips/{tripId}/todos/{todoId} {
       allow read: if isMember(tripId);
       allow create: if isMember(tripId) && isOwnDoc();
-      allow update: if isMember(tripId)
-        && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == request.auth.uid;
+      allow update: if isMember(tripId) && (
+           (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
+        || (isAdmin() && request.resource.data.uid == resource.data.uid));
       // Delete has no incoming document, so only the stored uid is checked here.
       allow delete: if isMember(tripId)
-        && resource.data.uid == request.auth.uid;
+        && (resource.data.uid == request.auth.uid || isAdmin());
     }
   }
 }
