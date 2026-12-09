@@ -191,6 +191,7 @@
     <li><span class="status-icon">⬜</span> <strong>9. Weather page</strong></li>
     <li><span class="status-icon">⬜</span> <strong>10. Links page</strong></li>
     <li><span class="status-icon">⬜</span> <strong>11. Todos page</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>12. Improve admin controls</strong></li>
   </ul>
 </section>
 
@@ -559,6 +560,28 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
     <li>Member names come from the <code>members</code> subcollection, so todos display the person's name rather than a raw uid.</li>
   </ul>
   <p class="done-when"><strong>Done when:</strong> one member sees another's todos as read-only, cannot edit them even through the console or a modified client, and changes made on one screen appear on the other without a refresh.</p>
+</section>
+
+<div class="group-title">Admin</div>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">12</span><h2>Improve admin controls</h2><span class="badge">⬜ Not started</span></div>
+  <p>Give admins (the organizer, listed in <code>admins/{uid}</code>) a way to view, edit, and delete every entity in a trip: flights, lodging, guests, and invite codes. Admins keep these powers without changing anyone else's ownership rules.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li>Rules: let admins update and delete any flight and lodging entry, and any link and todo, by adding <code>isAdmin()</code> to those match blocks. Authors keep their current rights.</li>
+    <li>Rules: let admins list invites (<code>allow list: if isAdmin()</code>), so they can see every code. Everyone else still gets no list access.</li>
+    <li>Rules: let admins edit member docs, including roles, so they can fix a name or promote a co-host without being the owner.</li>
+    <li>App: on the Flights, Lodging, and Todos tabs, show an Edit and Delete control on every entry when the signed-in user is an admin. Reuse the existing edit forms and delete handlers.</li>
+    <li>App: on the Guests tab, admins can see each guest's uid and role, change a role, remove a guest, and see all invite codes with their trip and creation time. Each invite gets a Delete control.</li>
+    <li>Keep the admin check in one place (the <code>isAdmin</code> flag from the <code>admins/{uid}</code> doc) and use it everywhere the UI shows admin controls.</li>
+  </ol>
+  <div class="label">Notes</div>
+  <ul>
+    <li>The admin flag in the app only hides or shows controls. The rules are what stop non-admins, so test with a non-admin account in the Rules Playground.</li>
+    <li>Deleting a guest should also remove their <code>users/{uid}/memberships/{tripId}</code> entry and their <code>memberUids</code> entry, or the trip will still list them.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> an admin can edit and delete any flight, lodging entry, and guest from the app, and can see and delete invite codes. A non-admin's attempts to do the same are rejected by the rules.</p>
 </section>
 
 </main>
