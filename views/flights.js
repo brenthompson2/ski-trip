@@ -29,7 +29,7 @@ const emptyFlight = () => ({
 export default {
   name: "Flights",
   view: "views/flights.html",
-  setup({ flights, myUid, nameOf }) {
+  setup({ flights, myUid, nameOf, canManage }) {
     const flightForm = ref(emptyFlight());
     const editingFlightId = ref(null);
     const flightError = ref("");
@@ -67,7 +67,6 @@ export default {
         if (editingFlightId.value) {
           await updateDoc(doc(db, "trips", tripId, "flights", editingFlightId.value), {
             ...f,
-            uid: myUid.value,
             updatedAt: serverTimestamp(),
           });
         } else {
@@ -100,6 +99,7 @@ export default {
       timeZones: TIME_ZONES,
       myUid,
       nameOf,
+      canManage,
       editFlight,
       cancelFlightEdit,
       saveFlight,

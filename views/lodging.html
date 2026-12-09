@@ -7,7 +7,7 @@
   >+ Add a stay</button>
 
   <form v-if="showLodgingForm || editingLodgingId" class="form" @submit.prevent="saveLodging">
-    <h4>{{ editingLodgingId ? 'Edit your stay' : 'Add a stay' }}</h4>
+    <h4>{{ editingLodgingId ? 'Edit stay' : 'Add a stay' }}</h4>
     <input v-model="lodgingForm.propertyName" placeholder="Property name">
     <input v-model="lodgingForm.address" placeholder="Address">
     <label>Check-in (local time)
@@ -38,7 +38,7 @@
         Check out {{ l.checkOutLocal.replace('T', ' ') }} ({{ l.checkOutTz }})<br>
         <span v-if="l.address">{{ l.address }} · </span>{{ nameOf(l.uid) }}
       </div>
-      <div v-if="l.uid === myUid" class="entry-actions">
+      <div v-if="canManage(l)" class="entry-actions">
         <button type="button" class="icon-btn" title="Edit" aria-label="Edit stay" @click="editLodging(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
         <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete stay" @click="removeLodging(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
       </div>

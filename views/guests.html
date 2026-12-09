@@ -1,11 +1,43 @@
-  <button v-if="isAdmin" type="button" class="add-btn" @click="createInvite">+ Invite guest</button>
-  <p v-if="newInviteCode" class="invite">New invite code: <code>{{ newInviteCode }}</code></p>
-  <p v-if="inviteError" class="error">{{ inviteError }}</p>
+<button v-if="isAdmin" type="button" class="add-btn" @click="createInvite">+ Invite guest</button>
+<p v-if="newInviteCode" class="invite">New invite code: <code>{{ newInviteCode }}</code></p>
+<p v-if="inviteError" class="error">{{ inviteError }}</p>
+<p v-if="adminError" class="error">{{ adminError }}</p>
+
+<ul class="entries">
+  <li v-for="m in members" :key="m.id" class="entry member">
+    <strong>{{ m.displayName }}</strong>
+    <span v-if="m.id === myUid" class="you">(you)</span>
+    <div class="meta" v-if="isAdmin">
+      <select
+        v-if="isAdmin && m.role !== 'owner'"
+        :value="m.role"
+        aria-label="Role"
+        @change="setRole(m, $event.target.value)"
+      >
+        <option value="member">member</option>
+        <option value="cohost">cohost</option>
+      </select>
+      <span v-else class="role">{{ m.role }}</span>
+      · <code>{{ m.id }}</code>
+    </div>
+    <span v-else class="role">{{ m.role }}</span>
+    <div v-if="isAdmin && m.role !== 'owner' && m.id !== myUid" class="entry-actions">
+      <button type="button" class="icon-btn danger" title="Remove" aria-label="Remove guest" @click="removeGuest(m)"><svg class="icon"><use href="#i-trash"/></svg></button>
+    </div>
+  </li>
+</ul>
+<p v-if="!members.length" class="muted">No members yet.</p>
+
+<template v-if="isAdmin">
+  <h3>Invite codes</h3>
   <ul class="entries">
-    <li v-for="m in members" :key="m.id" class="entry member">
-      <strong>{{ m.displayName }}</strong>
-      <span class="role">{{ m.role }}</span>
-      <span v-if="m.id === myUid" class="you">(you)</span>
+    <li v-for="i in invites" :key="i.id" class="entry">
+      <code>{{ i.id }}</code>
+      <div class="meta">Created {{ inviteTime(i) }}</div>
+      <div class="entry-actions">
+        <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete invite" @click="removeInvite(i)"><svg class="icon"><use href="#i-trash"/></svg></button>
+      </div>
     </li>
   </ul>
-  <p v-if="!members.length" class="muted">No members yet.</p>
+  <p v-if="!invites.length" class="muted">No invite codes yet.</p>
+</template>

@@ -2,7 +2,7 @@
   <button v-if="!showLinkForm && !editingLinkId" type="button" class="add-btn" @click="showLinkForm = true">+ Add a link</button>
 
   <form v-if="showLinkForm || editingLinkId" class="form" @submit.prevent="saveLink">
-    <h4>{{ editingLinkId ? 'Edit your link' : 'Add a link' }}</h4>
+    <h4>{{ editingLinkId ? 'Edit link' : 'Add a link' }}</h4>
     <input v-model="linkForm.name" placeholder="Name">
     <input v-model="linkForm.description" placeholder="Description (optional)">
     <input v-model="linkForm.url" type="url" placeholder="https://…" aria-label="Link address">
@@ -37,7 +37,7 @@
           <span v-if="l.description">{{ l.description }}<br></span>
           {{ nameOf(l.uid) }}
         </div>
-        <div v-if="l.uid === myUid" class="entry-actions">
+        <div v-if="canManage(l)" class="entry-actions">
           <button type="button" class="icon-btn" title="Edit" aria-label="Edit link" @click="editLink(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
           <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete link" @click="removeLink(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
         </div>

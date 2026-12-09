@@ -17,7 +17,7 @@ const emptyLink = () => ({ name: "", description: "", url: "", group: "" });
 export default {
   name: "Links",
   view: "views/links.html",
-  setup({ links, myUid, nameOf }) {
+  setup({ links, myUid, nameOf, canManage }) {
     const showLinkForm = ref(false);
     const editingLinkId = ref(null);
     const linkForm = ref(emptyLink());
@@ -51,7 +51,6 @@ export default {
         if (editingLinkId.value) {
           await updateDoc(doc(db, "trips", tripId, "links", editingLinkId.value), {
             ...data,
-            uid: myUid.value,
             updatedAt: serverTimestamp(),
           });
         } else {
@@ -86,6 +85,7 @@ export default {
       safeUrl,
       myUid,
       nameOf,
+      canManage,
       editLink,
       cancelLinkEdit,
       saveLink,

@@ -4,8 +4,8 @@
   <label class="inline"><input type="checkbox" v-model="hideDoneTodos"> Hide completed</label>
   <button v-if="!showTodoForm && !editingTodoId" type="button" class="add-btn" @click="showTodoForm = true">+ Add a todo</button>
 
-  <form v-if="showTodoForm || editingTodoId" class="form" @submit.prevent="saveTodo">
-    <h4>{{ editingTodoId ? 'Edit todo' : 'Add a todo' }}</h4>
+  <form v-if="showTodoForm || editingTodoId" id="todo-form" class="form" @submit.prevent="saveTodo">
+    <h4>{{ todoFormTitle }}</h4>
     <input v-model="todoForm.text" placeholder="What needs doing?" aria-label="Todo">
     <label>Due (optional)
       <input type="date" v-model="todoForm.dueDate">
@@ -41,6 +41,7 @@
           <th><button type="button" class="sort" @click="sortBy('text')">Name{{ sortArrow('text') }}</button></th>
           <th><button type="button" class="sort" @click="sortBy('user')">User{{ sortArrow('user') }}</button></th>
           <th><button type="button" class="sort" @click="sortBy('dueDate')">Due{{ sortArrow('dueDate') }}</button></th>
+                    <th v-if="isAdmin"></th>
         </tr>
         <tr class="filter-row">
           <th>
@@ -69,7 +70,7 @@
               >{{ m.displayName }}</button>
             </div>
           </th>
-          <th></th>
+          <th v-if="isAdmin"></th>
         </tr>
       </thead>
       <tbody>
@@ -78,6 +79,10 @@
           <td>{{ r.text }}</td>
           <td>{{ r.user }}</td>
           <td>{{ r.dueDate || '—' }}</td>
+                    <td v-if="isAdmin" class="row-actions">
+                      <button type="button" class="icon-btn" title="Edit" aria-label="Edit todo" @click="editAnyTodo(r)"><svg class="icon"><use href="#i-edit"/></svg></button>
+                      <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete todo" @click="removeTodo(r)"><svg class="icon"><use href="#i-trash"/></svg></button>
+                    </td>
         </tr>
       </tbody>
     </table>

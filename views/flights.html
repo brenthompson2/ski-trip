@@ -7,7 +7,7 @@
   >+ Add a flight</button>
 
   <form v-if="showFlightForm || editingFlightId" class="form" @submit.prevent="saveFlight">
-    <h4>{{ editingFlightId ? 'Edit your flight' : 'Add a flight' }}</h4>
+    <h4>{{ editingFlightId ? 'Edit flight' : 'Add a flight' }}</h4>
     <label>Direction
       <select v-model="flightForm.direction">
         <option value="arrival">Arrival</option>
@@ -49,7 +49,7 @@
         Arrives {{ f.arriveLocal.replace('T', ' ') }} ({{ f.arriveTz }})<br>
         <span v-if="f.confirmation && f.uid === myUid">Confirmation {{ f.confirmation }} · </span>{{ nameOf(f.uid) }}
       </div>
-      <div v-if="f.uid === myUid" class="entry-actions">
+      <div v-if="canManage(f)" class="entry-actions">
         <button type="button" class="icon-btn" title="Edit" aria-label="Edit flight" @click="editFlight(f)"><svg class="icon"><use href="#i-edit"/></svg></button>
         <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete flight" @click="removeFlight(f)"><svg class="icon"><use href="#i-trash"/></svg></button>
       </div>
