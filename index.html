@@ -146,7 +146,7 @@
               <p v-if="flightError" class="error">{{ flightError }}</p>
               <div class="actions">
                 <button class="google" type="submit">{{ editingFlightId ? 'Save changes' : 'Add flight' }}</button>
-                <button v-if="editingFlightId" type="button" @click="cancelFlightEdit">Cancel</button>
+                <button type="button" @click="cancelFlightEdit">Cancel</button>
               </div>
             </form>
 
@@ -200,7 +200,7 @@
               <p v-if="lodgingError" class="error">{{ lodgingError }}</p>
               <div class="actions">
                 <button class="google" type="submit">{{ editingLodgingId ? 'Save changes' : 'Add stay' }}</button>
-                <button v-if="editingLodgingId" type="button" @click="cancelLodgingEdit">Cancel</button>
+                <button type="button" @click="cancelLodgingEdit">Cancel</button>
               </div>
             </form>
 
