@@ -103,6 +103,9 @@ createApp({
     const editingLodgingId = ref(null);
     const lodgingError = ref("");
     const showLodgingForm = ref(false);
+    const isAdmin = ref(false);
+    const newInviteCode = ref("");
+    const inviteError = ref("");
 
     let stopListeners = [];
 
@@ -191,6 +194,17 @@ createApp({
       });
     const selectItem = (it) => (selected.value = it);
 
+    // Admin-only: the rules allow only admins to create invites.
+    async function createInvite() {
+      inviteError.value = "";
+      try {
+        const invite = await addDoc(collection(db, "invites"), { tripId, createdAt: serverTimestamp() });
+        newInviteCode.value = invite.id;
+      } catch (err) {
+        inviteError.value = err.message;
+      }
+    }
+
     const nameOf = (uid) => {
       const m = members.value.find((x) => x.id === uid);
       return m ? m.displayName : "Unknown member";
@@ -219,6 +233,7 @@ createApp({
       lodging.value = [];
       dataError.value = "";
       tripLoaded.value = false;
+      isAdmin.value = false;
       if (!u) return;
 
       // Only members see errors; a non-member is shown the join form instead.
@@ -248,6 +263,14 @@ createApp({
         listen(members, collection(db, "trips", tripId, "members")),
         listen(flights, collection(db, "trips", tripId, "flights")),
         listen(lodging, collection(db, "trips", tripId, "lodging"))
+      );
+      // Only admins can read their own admins/{uid} doc, so a denial means "not an admin".
+      stopListeners.push(
+        onSnapshot(
+          doc(db, "admins", u.uid),
+          (snap) => (isAdmin.value = snap.exists()),
+          () => (isAdmin.value = false)
+        )
       );
     }
 
@@ -400,7 +423,7 @@ createApp({
     return {
       title: "Japan Ski Trip Planner",
       tagline: "Planning the trip, together",
-      views: ["Overview", "Flights", "Lodging", "Members", "Weather", "Links", "Todos"],
+      views: ["Overview", "Flights", "Lodging", "Guests", "Weather", "Links", "Todos"],
       currentView: ref("Overview"),
       user,
       authReady,
@@ -436,6 +459,10 @@ createApp({
       flightError,
       showFlightForm,
       showLodgingForm,
+      isAdmin,
+      newInviteCode,
+      inviteError,
+      createInvite,
       saveFlight,
       editFlight,
       cancelFlightEdit,

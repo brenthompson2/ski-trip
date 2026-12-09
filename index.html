@@ -216,7 +216,10 @@
 
           </template>
 
-          <template v-if="currentView === 'Members'">
+          <template v-if="currentView === 'Guests'">
+            <button v-if="isAdmin" type="button" class="add-btn" @click="createInvite">+ Invite guest</button>
+            <p v-if="newInviteCode" class="invite">New invite code: <code>{{ newInviteCode }}</code></p>
+            <p v-if="inviteError" class="error">{{ inviteError }}</p>
             <ul class="entries">
               <li v-for="m in members" :key="m.id" class="entry member">
                 <strong>{{ m.displayName }}</strong>
@@ -242,7 +245,7 @@
             <p v-else-if="selected.data.address">{{ selected.data.address }}</p>
           </div>
 
-          <p v-if="!['Overview', 'Flights', 'Lodging', 'Members'].includes(currentView)">Coming soon.</p>
+          <p v-if="!['Overview', 'Flights', 'Lodging', 'Guests'].includes(currentView)">Coming soon.</p>
         </section>
       </main>
     </template>
