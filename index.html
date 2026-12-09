@@ -56,10 +56,6 @@
           <p v-if="dataError" class="error">{{ dataError }}</p>
           <div v-if="trip" class="trip-card">
             <h3>{{ trip.name }}</h3>
-            <h4>Members</h4>
-            <ul>
-              <li v-for="m in members" :key="m.id">{{ m.displayName }} <span class="role">{{ m.role }}</span></li>
-            </ul>
           </div>
 
           <template v-if="currentView === 'Overview'">
@@ -207,6 +203,17 @@
             </form>
           </template>
 
+          <template v-if="currentView === 'Members'">
+            <ul class="entries">
+              <li v-for="m in members" :key="m.id" class="entry">
+                <strong>{{ m.displayName }}</strong>
+                <span class="role">{{ m.role }}</span>
+                <span v-if="m.id === myUid" class="meta"> · you</span>
+              </li>
+            </ul>
+            <p v-if="!members.length" class="muted">No members yet.</p>
+          </template>
+
           <div v-if="selected" class="sheet-backdrop" @click="selected = null"></div>
           <div v-if="selected" class="sheet" role="dialog" aria-label="Details">
             <div class="actions">
@@ -222,7 +229,7 @@
             <p v-else-if="selected.data.address">{{ selected.data.address }}</p>
           </div>
 
-          <p v-if="!['Overview', 'Flights', 'Lodging'].includes(currentView)">Coming soon.</p>
+          <p v-if="!['Overview', 'Flights', 'Lodging', 'Members'].includes(currentView)">Coming soon.</p>
         </section>
       </main>
     </template>
