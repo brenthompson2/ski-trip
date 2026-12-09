@@ -118,16 +118,11 @@ createApp({
       const out = [];
       for (const f of flights.value) {
         out.push({
-          key: f.id + "-dep", kind: "flight", uid: f.uid, data: f, end: null,
-          label: f.flightNumber + " dep",
+          key: f.id, kind: "flight", uid: f.uid, data: f, label: f.flightNumber,
           start: zonedToUtc(f.departLocal, f.departTz),
-          when: "Departs " + f.departLocal.replace("T", " ") + " (" + f.departTz + ")",
-        });
-        out.push({
-          key: f.id + "-arr", kind: "flight", uid: f.uid, data: f, end: null,
-          label: f.flightNumber + " arr",
-          start: zonedToUtc(f.arriveLocal, f.arriveTz),
-          when: "Arrives " + f.arriveLocal.replace("T", " ") + " (" + f.arriveTz + ")",
+          end: zonedToUtc(f.arriveLocal, f.arriveTz),
+          when: "Departs " + f.departLocal.replace("T", " ") + " (" + f.departTz + ") → " +
+                "Arrives " + f.arriveLocal.replace("T", " ") + " (" + f.arriveTz + ")",
         });
       }
       for (const l of lodging.value) {
