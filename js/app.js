@@ -23,7 +23,7 @@ import {
 import { firebaseConfig } from "./firebase-config.js";
 import { tripId } from "./site-config.js";
 import { safeUrl, groupLinks, groupNames, canonicalGroup } from "./links.js";
-import { sortTodos, todosByMember } from "./todos.js";
+import { sortTodos, todoRows, filterRows, sortByDue } from "./todos.js";
 import { zonedToUtc, localDate, addDays } from "./time.js";
 import { weatherLabel, forecastUrl, hourlyForDay, linePoints, barRects } from "./weather.js";
 
@@ -121,6 +121,9 @@ createApp({
     const todoForm = ref(emptyTodo());
     const todoError = ref("");
     const hideDoneTodos = ref(false);
+    const todoNameFilter = ref("");
+    const todoStatusFilter = ref("all");
+    const todoDueDir = ref("asc");
     const isAdmin = ref(false);
     const newInviteCode = ref("");
     const inviteError = ref("");
@@ -381,12 +384,21 @@ createApp({
     }
 
     // ---- Todos ----
-    // My todos are editable; everyone's are read-only and grouped by member.
+    // My todos are editable; everyone's are read-only, in one filterable table.
     const myTodos = computed(() => {
       const mine = sortTodos(todos.value.filter((t) => t.uid === myUid.value));
       return hideDoneTodos.value ? mine.filter((t) => !t.done) : mine;
     });
-    const everyoneTodos = computed(() => todosByMember(todos.value, members.value, hideDoneTodos.value));
+    const everyoneRows = computed(() =>
+      sortByDue(
+        filterRows(todoRows(todos.value, members.value), {
+          name: todoNameFilter.value,
+          status: todoStatusFilter.value,
+        }),
+        todoDueDir.value
+      )
+    );
+    const toggleDueSort = () => (todoDueDir.value = todoDueDir.value === "asc" ? "desc" : "asc");
 
     function editTodo(t) {
       editingTodoId.value = t.id;
@@ -724,7 +736,11 @@ createApp({
       todoError,
       hideDoneTodos,
       myTodos,
-      everyoneTodos,
+      everyoneRows,
+      todoNameFilter,
+      todoStatusFilter,
+      todoDueDir,
+      toggleDueSort,
       editTodo,
       cancelTodoEdit,
       saveTodo,

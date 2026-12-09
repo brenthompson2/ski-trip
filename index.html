@@ -254,19 +254,35 @@
             <p v-if="!myTodos.length" class="muted">Nothing here yet.</p>
 
             <h3>Everyone's todos</h3>
-            <details v-for="g in everyoneTodos" :key="g.uid" class="member-todos">
-              <summary>{{ g.name }} <span class="meta">{{ g.open }} open · {{ g.done }} done</span></summary>
-              <ul class="entries">
-                <li v-for="t in g.items" :key="t.id" :class="['entry', 'todo', { done: t.done }]">
-                  <label class="todo-line">
-                    <input type="checkbox" :checked="t.done" disabled>
-                    <span>{{ t.text }}</span>
-                  </label>
-                  <div v-if="t.dueDate" class="meta">Due {{ t.dueDate }}</div>
-                </li>
-              </ul>
-              <p v-if="!g.items.length" class="muted">Nothing to show.</p>
-            </details>
+            <div class="filters">
+              <input v-model="todoNameFilter" type="search" placeholder="Filter by name" aria-label="Filter by name">
+              <select v-model="todoStatusFilter" aria-label="Filter by status">
+                <option value="all">All</option>
+                <option value="open">Open</option>
+                <option value="done">Done</option>
+              </select>
+            </div>
+            <div class="grid-wrap">
+              <table class="grid">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Name</th>
+                    <th>User</th>
+                    <th><button type="button" class="sort" @click="toggleDueSort">Due {{ todoDueDir === 'asc' ? '▲' : '▼' }}</button></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="r in everyoneRows" :key="r.id" :class="{ done: r.done }">
+                    <td><input type="checkbox" :checked="r.done" disabled :aria-label="r.text + ' done'"></td>
+                    <td>{{ r.text }}</td>
+                    <td>{{ r.user }}</td>
+                    <td>{{ r.dueDate || '—' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p v-if="!everyoneRows.length" class="muted">{{ todos.length ? 'No todos match.' : 'No todos yet.' }}</p>
           </template>
 
           <template v-if="currentView === 'Links'">

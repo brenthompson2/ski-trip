@@ -149,12 +149,31 @@ body {
 .todo-line { display: flex; align-items: flex-start; gap: 0.6rem; cursor: pointer; }
 .todo-line input { margin-top: 0.3rem; width: 1.1rem; height: 1.1rem; }
 .todo.done span { text-decoration: line-through; color: var(--muted); }
-.member-todos { margin: 0.5rem 0; }
-.member-todos summary {
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 0.75rem; }
+.filters input, .filters select {
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--matcha);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--sumi);
+}
+.filters input { flex: 1 1 10rem; }
+.grid-wrap { overflow-x: auto; border: 1px solid var(--matcha); border-radius: 8px; background: #fff; }
+.grid { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.grid th, .grid td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid #eee; white-space: nowrap; }
+.grid th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+.grid tr.done td:nth-child(2) { text-decoration: line-through; color: var(--muted); }
+.grid td input { width: 1.1rem; height: 1.1rem; }
+.sort {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
   cursor: pointer;
-  padding: 0.5rem 0;
-  font-weight: 600;
-  color: var(--indigo);
 }
 
 /* Links */
