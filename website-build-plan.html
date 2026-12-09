@@ -184,7 +184,7 @@
     <li><span class="status-icon">✅</span> <strong>3. Serve the app locally</strong> (done)</li>
     <li><span class="status-icon">✅</span> <strong>4. Set up Firebase Auth</strong> (done)</li>
     <li><span class="status-icon">✅</span> <strong>5. Add Firebase Auth to the app</strong> (done)</li>
-    <li><span class="status-icon">⬜</span> <strong>6. Set up Firestore</strong></li>
+    <li><span class="status-icon">🔄</span> <strong>6. Set up Firestore</strong> (in progress: rules file ready, console setup and tests pending)</li>
     <li><span class="status-icon">⬜</span> <strong>7. Upload flights</strong></li>
     <li><span class="status-icon">⬜</span> <strong>8. Travel page (Gantt chart)</strong></li>
     <li><span class="status-icon">⬜</span> <strong>9. Weather page</strong></li>
@@ -303,7 +303,7 @@ python3 -m http.server 8000
 </section>
 
 <section class="step">
-  <div class="step-header"><span class="step-num">6</span><h2>Set up Firebase Firestore</h2><span class="badge">⬜ Not started</span></div>
+  <div class="step-header"><span class="step-num">6</span><h2>Set up Firebase Firestore</h2><span class="badge progress">🔄 In progress</span></div>
   <p>Create the database and write security rules before any data is stored. Rules are what keep trip data private to members and protect each person's todos.</p>
   <div class="label">Steps</div>
   <ol>
@@ -409,6 +409,8 @@ service cloud.firestore {
     <li>Trip IDs are Firestore auto-IDs, and invite codes are long random strings, so joining relies on knowing the code. Test that a non-member cannot list invites or edit a trip.</li>
     <li>Links and todos enforce ownership in the rules, not just in the UI. Test that a non-author update is rejected.</li>
     <li>Test rules in the console's Rules Playground before relying on them.</li>
+    <li>The rules are kept in <code>firestore.rules</code> at the repo root. Paste that file into the console's Rules tab; the console is the only place that publishes them, since there's no Firebase CLI here.</li>
+    <li>Add your own uid under <code>admins/{uid}</code> in the console, or the admin-only trip rules will deny you.</li>
   </ul>
   <p class="done-when"><strong>Done when:</strong> the app reads and writes a test trip as a member, a non-member gets a permission error, and one member cannot edit another member's todo.</p>
 </section>
