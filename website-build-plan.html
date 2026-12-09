@@ -192,6 +192,7 @@
     <li><span class="status-icon">⬜</span> <strong>10. Links page</strong></li>
     <li><span class="status-icon">⬜</span> <strong>11. Todos page</strong></li>
     <li><span class="status-icon">⬜</span> <strong>12. Improve admin controls</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>13. Trip selection and trip admin</strong></li>
   </ul>
 </section>
 
@@ -582,6 +583,36 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
     <li>Deleting a guest should also remove their <code>users/{uid}/memberships/{tripId}</code> entry and their <code>memberUids</code> entry, or the trip will still list them.</li>
   </ul>
   <p class="done-when"><strong>Done when:</strong> an admin can edit and delete any flight, lodging entry, and guest from the app, and can see and delete invite codes. A non-admin's attempts to do the same are rejected by the rules.</p>
+</section>
+
+<div class="group-title">Trips</div>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">13</span><h2>Trip selection and trip admin</h2><span class="badge">⬜ Not started</span></div>
+  <p>Let a user switch between the trips they belong to, and let admins manage every trip. The site stops being tied to one trip; the trip shown is chosen by the user.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li><strong>No trips:</strong> if a signed-in user has no entries under <code>users/{uid}/memberships</code>, show a prompt to enter an invite code. This reuses the join flow from Step 7.</li>
+    <li><strong>Trip dropdown:</strong> if the user has one or more trips, show a dropdown in the top-left of the header listing those trip names. Changing it switches the whole app to that trip, including the timeline, flights, lodging, and guests. Remember the last choice on the device.</li>
+    <li><strong>Trip list:</strong> load the trips named in the user's memberships, one listener per trip doc. Entries under a trip are read from <code>trips/{tripId}</code> only after the trip is selected.</li>
+    <li><strong>Admin list:</strong> admins see every trip in <code>trips</code>, not just the ones they're in, and can open any of them.</li>
+    <li><strong>Admin create and edit:</strong> an admin form for a trip's name, timezone, location, and owner. Creating a trip writes <code>trips/{tripId}</code> with <code>ownerUid</code> and <code>memberUids</code>, then the owner's member doc with <code>role: "owner"</code> and a membership entry.</li>
+    <li><strong>Admin delete:</strong> deleting a trip removes its subcollections (members, flights, lodging, itinerary, links, todos) and its invites, then the trip doc and the memberships that point at it.</li>
+    <li><strong>Site config:</strong> keep <code>js/site-config.js</code> as an optional default trip, used only when the user has none selected yet.</li>
+  </ol>
+  <div class="label">Rules changes</div>
+  <ul>
+    <li><code>trips/{tripId}</code>: allow read and list for admins (<code>isAdmin()</code>), in addition to members.</li>
+    <li><code>invites/{code}</code>: admins list invites, as in Step 12.</li>
+    <li>Creating a trip stays admin-only. This is the same rule that was already in place for the trip-creation step.</li>
+  </ul>
+  <div class="label">Notes</div>
+  <ul>
+    <li><strong>This changes an earlier decision.</strong> The Decisions section says each trip gets its own site. Step 13 makes one site show many trips. The per-site trip ID becomes a fallback only.</li>
+    <li>Deleting a trip from the client means deleting subcollection docs one by one. That works for a small trip, but a full recursive delete is safer with the Firebase CLI later. <code>shortcut: client-side subcollection delete, upgrade to a recursive delete tool if trips grow large</code></li>
+    <li>Membership entries pointing at a deleted trip should be removed in the same flow, or the dropdown will show a dead entry.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> a new user with no trips is asked for an invite code and lands on that trip after joining; a user with two trips can switch between them from the top-left dropdown; an admin can see, create, edit, and delete trips, including trips they aren't a member of, and a non-admin can't.</p>
 </section>
 
 </main>
