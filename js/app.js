@@ -22,9 +22,15 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { tripId } from "./site-config.js";
-import { zonedToUtc } from "./time.js";
+import { zonedToUtc, localDate, addDays } from "./time.js";
 
 const { createApp, ref, computed } = Vue;
+
+// Timeline layout, in pixels.
+const DAY_PX = 110;
+const LANE_H = 34;
+const PILL_PX = 96;
+const LABEL_PX = 110;
 
 const TIME_ZONES = [
   "Asia/Tokyo",
@@ -102,6 +108,82 @@ createApp({
       Boolean(user.value && trip.value && trip.value.memberUids.includes(user.value.uid))
     );
     const myUid = computed(() => (user.value ? user.value.uid : null));
+
+    // ---- Travel timeline ----
+    const tripTz = computed(() => (trip.value && trip.value.timezone) || "Asia/Tokyo");
+    const selected = ref(null);
+
+    // Each flight gives two markers (departure and arrival); each stay is a span.
+    const ganttItems = computed(() => {
+      const out = [];
+      for (const f of flights.value) {
+        out.push({
+          key: f.id + "-dep", kind: "flight", uid: f.uid, data: f, end: null,
+          label: f.flightNumber + " dep",
+          start: zonedToUtc(f.departLocal, f.departTz),
+          when: "Departs " + f.departLocal.replace("T", " ") + " (" + f.departTz + ")",
+        });
+        out.push({
+          key: f.id + "-arr", kind: "flight", uid: f.uid, data: f, end: null,
+          label: f.flightNumber + " arr",
+          start: zonedToUtc(f.arriveLocal, f.arriveTz),
+          when: "Arrives " + f.arriveLocal.replace("T", " ") + " (" + f.arriveTz + ")",
+        });
+      }
+      for (const l of lodging.value) {
+        out.push({
+          key: l.id, kind: "lodging", uid: l.uid, data: l, label: l.propertyName,
+          start: zonedToUtc(l.checkInLocal, l.checkInTz),
+          end: zonedToUtc(l.checkOutLocal, l.checkOutTz),
+          when: l.checkInLocal.replace("T", " ") + " (" + l.checkInTz + ") → " +
+                l.checkOutLocal.replace("T", " ") + " (" + l.checkOutTz + ")",
+        });
+      }
+      return out;
+    });
+
+    // Shared axis: from the day before the first item to the day after the last, in trip-local dates.
+    const axis = computed(() => {
+      if (!ganttItems.value.length) return null;
+      const tz = tripTz.value;
+      const times = ganttItems.value.flatMap((i) => [i.start, i.end ?? i.start]);
+      const first = addDays(localDate(Math.min(...times), tz), -1);
+      const last = addDays(localDate(Math.max(...times), tz), 1);
+      const days = [];
+      for (let d = first; d <= last; d = addDays(d, 1)) days.push(d);
+      return { days, startMs: zonedToUtc(first + "T00:00", tz) };
+    });
+
+    const xOf = (ms) => ((ms - axis.value.startMs) / 86400000) * DAY_PX;
+
+    // One row per member. Items go into lanes so overlapping pills stack instead of hiding each other.
+    const ganttRows = computed(() => {
+      if (!axis.value) return [];
+      return members.value.map((m) => {
+        const its = ganttItems.value
+          .filter((i) => i.uid === m.id)
+          .map((i) => {
+            const left = xOf(i.start);
+            const width = i.end ? Math.max(xOf(i.end) - left, 24) : PILL_PX;
+            return { ...i, left, width };
+          })
+          .sort((a, b) => a.left - b.left);
+        const laneEnds = [];
+        for (const it of its) {
+          let lane = laneEnds.findIndex((end) => end <= it.left);
+          if (lane === -1) lane = laneEnds.push(0) - 1;
+          laneEnds[lane] = it.left + it.width + 6;
+          it.lane = lane;
+        }
+        return { id: m.id, name: m.displayName, items: its, lanes: Math.max(1, laneEnds.length) };
+      });
+    });
+
+    const dayLabel = (d) =>
+      new Date(d + "T00:00:00Z").toLocaleDateString("en-US", {
+        timeZone: "UTC", weekday: "short", month: "short", day: "numeric",
+      });
+    const selectItem = (it) => (selected.value = it);
 
     const nameOf = (uid) => {
       const m = members.value.find((x) => x.id === uid);
@@ -322,6 +404,14 @@ createApp({
       isMember,
       tripLoaded,
       nameOf,
+      axis,
+      ganttRows,
+      dayLabel,
+      selected,
+      selectItem,
+      DAY_PX,
+      LANE_H,
+      LABEL_PX,
       myUid,
       dataError,
       inviteCode,

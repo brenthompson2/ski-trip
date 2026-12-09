@@ -18,3 +18,20 @@ export function zonedToUtc(local, timeZone) {
   const offset = shownAsUtc - asIfUtc;
   return asIfUtc - offset;
 }
+
+// Calendar date (YYYY-MM-DD) that an instant falls on in a time zone.
+export function localDate(ms, timeZone) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(ms));
+}
+
+// Add whole days to a YYYY-MM-DD string.
+export function addDays(dateStr, n) {
+  const d = new Date(dateStr + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
