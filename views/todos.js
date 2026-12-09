@@ -1,6 +1,6 @@
 // Todos: my todos are editable; everyone's are read-only, in one filterable table.
-import { db, tripId } from "../store.js";
-import { sortTodos, todoRows, filterRows, sortRows } from "../todos.js";
+import { db, tripId } from "../js/store.js";
+import { sortTodos, todoRows, filterRows, sortRows } from "../js/todos.js";
 import {
   addDoc,
   collection,

@@ -1,6 +1,6 @@
 // Links: groups are whatever the links use, so the picker always offers the groups already in the trip.
-import { db, tripId, missing } from "../store.js";
-import { safeUrl, groupLinks, groupNames, canonicalGroup } from "../links.js";
+import { db, tripId, missing } from "../js/store.js";
+import { safeUrl, groupLinks, groupNames, canonicalGroup } from "../js/links.js";
 import {
   addDoc,
   collection,

@@ -1,7 +1,7 @@
 // Weather: a 16-day forecast for the trip's dates, from Open-Meteo.
-import { zonedToUtc, localDate, addDays } from "../time.js";
-import { weatherLabel, forecastUrl, hourlyForDay, linePoints, barRects } from "../weather.js";
-import { dayLabel } from "../store.js";
+import { zonedToUtc, localDate, addDays } from "../js/time.js";
+import { weatherLabel, forecastUrl, hourlyForDay, linePoints, barRects } from "../js/weather.js";
+import { dayLabel } from "../js/store.js";
 
 const { ref, computed, watch } = Vue;
 

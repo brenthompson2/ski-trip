@@ -1,5 +1,5 @@
 // Guests: the members of the trip. Admin-only invites, since the rules allow only admins to create them.
-import { db, tripId } from "../store.js";
+import { db, tripId } from "../js/store.js";
 import { addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const { ref } = Vue;

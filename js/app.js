@@ -1,13 +1,13 @@
 // Bootstrap: load every page's template, register the pages, then mount the shell.
 // Loaded as a module; Vue is the classic global from index.html.
 import { store } from "./store.js";
-import overview from "./pages/overview.js";
-import flights from "./pages/flights.js";
-import lodging from "./pages/lodging.js";
-import guests from "./pages/guests.js";
-import weather from "./pages/weather.js";
-import links from "./pages/links.js";
-import todos from "./pages/todos.js";
+import overview from "../views/overview.js";
+import flights from "../views/flights.js";
+import lodging from "../views/lodging.js";
+import guests from "../views/guests.js";
+import weather from "../views/weather.js";
+import links from "../views/links.js";
+import todos from "../views/todos.js";
 
 const { createApp, ref } = Vue;
 
