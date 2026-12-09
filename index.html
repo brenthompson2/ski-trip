@@ -4,8 +4,33 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Japan Ski Trip Planner</title>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <h1>Hello, world!</h1>
+  <div id="app">
+    <header class="site-header">
+      <h1>{{ title }}</h1>
+      <p class="tagline">{{ tagline }}</p>
+    </header>
+
+    <nav class="site-nav">
+      <button
+        v-for="view in views"
+        :key="view"
+        :class="{ active: currentView === view }"
+        @click="currentView = view"
+      >{{ view }}</button>
+    </nav>
+
+    <main>
+      <section class="view">
+        <h2>{{ currentView }}</h2>
+        <p>Coming soon.</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/vendor/vue.global.prod.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
