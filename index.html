@@ -65,16 +65,20 @@
           <template v-if="currentView === 'Travel'">
             <h3>Timeline</h3>
             <div v-if="axis" class="gantt">
+              <div class="zoom">
+                <button type="button" :disabled="!canZoomOut" @click="zoomOut" aria-label="Zoom out">−</button>
+                <button type="button" :disabled="!canZoomIn" @click="zoomIn" aria-label="Zoom in">+</button>
+              </div>
               <div class="gantt-scroll">
-                <div class="gantt-canvas" :style="{ width: LABEL_PX + axis.days.length * DAY_PX + 'px' }">
+                <div class="gantt-canvas" :style="{ width: LABEL_PX + axis.days.length * dayPx + 'px' }">
                   <div class="gantt-row gantt-head">
                     <div class="gantt-label"></div>
-                    <div class="gantt-track" :style="{ width: axis.days.length * DAY_PX + 'px', '--day': DAY_PX + 'px' }">
+                    <div class="gantt-track" :style="{ width: axis.days.length * dayPx + 'px', '--day': dayPx + 'px' }">
                       <div
                         v-for="(d, i) in axis.days"
                         :key="d"
                         class="gantt-day"
-                        :style="{ left: i * DAY_PX + 'px', width: DAY_PX + 'px' }"
+                        :style="{ left: i * dayPx + 'px', width: dayPx + 'px' }"
                       >{{ dayLabel(d) }}</div>
                     </div>
                   </div>
@@ -85,7 +89,7 @@
                     :style="{ height: row.lanes * LANE_H + 'px' }"
                   >
                     <div class="gantt-label">{{ row.name }}</div>
-                    <div class="gantt-track" :style="{ width: axis.days.length * DAY_PX + 'px', '--day': DAY_PX + 'px' }">
+                    <div class="gantt-track" :style="{ width: axis.days.length * dayPx + 'px', '--day': dayPx + 'px' }">
                       <button
                         v-for="it in row.items"
                         :key="it.key"

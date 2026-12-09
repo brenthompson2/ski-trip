@@ -201,6 +201,24 @@ body {
 }
 .gantt-item.flight { background: var(--indigo); }
 .gantt-item.lodging { background: var(--matcha); border-radius: 6px; }
+.zoom {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  padding: 0.4rem 0.6rem 0;
+}
+.zoom button {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--indigo);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--indigo);
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.zoom button:disabled { opacity: 0.35; cursor: default; }
 .legend {
   padding: 0.5rem 0.6rem;
   font-size: 0.75rem;

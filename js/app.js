@@ -26,8 +26,9 @@ import { zonedToUtc, localDate, addDays } from "./time.js";
 
 const { createApp, ref, computed } = Vue;
 
-// Timeline layout, in pixels.
-const DAY_PX = 110;
+// Timeline layout, in pixels. ZOOM_DAY_PX lists the width of one day at each zoom level.
+const ZOOM_DAY_PX = [40, 60, 90, 110, 150, 220];
+const ZOOM_DEFAULT = 3;
 const LANE_H = 34;
 const PILL_PX = 96;
 const LABEL_PX = 110;
@@ -149,7 +150,15 @@ createApp({
       return { days, startMs: zonedToUtc(first + "T00:00", tz) };
     });
 
-    const xOf = (ms) => ((ms - axis.value.startMs) / 86400000) * DAY_PX;
+    // Zoom: the day width changes with the zoom level; everything else re-lays out from it.
+    const zoomIndex = ref(ZOOM_DEFAULT);
+    const dayPx = computed(() => ZOOM_DAY_PX[zoomIndex.value]);
+    const canZoomIn = computed(() => zoomIndex.value < ZOOM_DAY_PX.length - 1);
+    const canZoomOut = computed(() => zoomIndex.value > 0);
+    const zoomIn = () => canZoomIn.value && zoomIndex.value++;
+    const zoomOut = () => canZoomOut.value && zoomIndex.value--;
+
+    const xOf = (ms) => ((ms - axis.value.startMs) / 86400000) * dayPx.value;
 
     // One row per member. Items go into lanes so overlapping pills stack instead of hiding each other.
     const ganttRows = computed(() => {
@@ -404,7 +413,11 @@ createApp({
       dayLabel,
       selected,
       selectItem,
-      DAY_PX,
+      dayPx,
+      canZoomIn,
+      canZoomOut,
+      zoomIn,
+      zoomOut,
       LANE_H,
       LABEL_PX,
       myUid,
