@@ -27,7 +27,7 @@ import { zonedToUtc, localDate, addDays } from "./time.js";
 const { createApp, ref, computed } = Vue;
 
 // Timeline layout, in pixels. ZOOM_DAY_PX lists the width of one day at each zoom level.
-const ZOOM_DAY_PX = [40, 60, 90, 110, 150, 220];
+const ZOOM_DAY_PX = [40, 60, 90, 110, 150, 220, 320, 450, 640];
 const ZOOM_DEFAULT = 3;
 const LANE_H = 34;
 const PILL_PX = 96;
