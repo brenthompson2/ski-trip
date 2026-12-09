@@ -251,10 +251,10 @@ python3 -m http.server 8000
 
 <section class="step">
   <div class="step-header"><span class="step-num">4</span><h2>Set up Firebase Auth</h2></div>
-  <p>Create the Firebase project and enable Google sign-in. This is configuration in the Firebase console, not code.</p>
+  <p>Use the Firebase project <code>trips-by-bt</code> and enable Google sign-in. This is configuration in the Firebase console, not code.</p>
   <div class="label">Steps</div>
   <ol>
-    <li>In the Firebase console, create a project on the Spark (free) plan. Do not upgrade to Blaze, since the app does not need it. Disable Google Analytics unless you want it.</li>
+    <li>In the Firebase console, create a project named <code>trips-by-bt</code> on the Spark (free) plan. Do not upgrade to Blaze, since the app does not need it. Disable Google Analytics unless you want it.</li>
     <li>Add a Web app to the project and copy the config object.</li>
     <li>Paste the config into <code>js/firebase-config.js</code> as an exported constant. This config is public and is not a secret; security comes from Auth and Firestore rules.</li>
     <li>Under Authentication, click Get started, then enable the Google provider and set a support email.</li>
@@ -263,9 +263,9 @@ python3 -m http.server 8000
   <div class="label">Config file shape</div>
   <pre><code>export const firebaseConfig = {
   apiKey: "...",
-  authDomain: "your-project.firebaseapp.com",
-  projectId: "your-project",
-  storageBucket: "your-project.firebasestorage.app",
+  authDomain: "trips-by-bt.firebaseapp.com",
+  projectId: "trips-by-bt",
+  storageBucket: "trips-by-bt.firebasestorage.app",
   messagingSenderId: "...",
   appId: "..."
 };</code></pre>
