@@ -7,6 +7,10 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+  </svg>
   <div id="app">
     <header class="site-header">
       <h1>{{ title }}</h1>
@@ -156,9 +160,9 @@
                   Arrives {{ f.arriveLocal.replace('T', ' ') }} ({{ f.arriveTz }})<br>
                   <span v-if="f.confirmation && f.uid === myUid">Confirmation {{ f.confirmation }} · </span>{{ nameOf(f.uid) }}
                 </div>
-                <div v-if="f.uid === myUid" class="actions">
-                  <button type="button" @click="editFlight(f)">Edit</button>
-                  <button type="button" @click="removeFlight(f)">Delete</button>
+                <div v-if="f.uid === myUid" class="entry-actions">
+                  <button type="button" class="icon-btn" title="Edit" aria-label="Edit flight" @click="editFlight(f)"><svg class="icon"><use href="#i-edit"/></svg></button>
+                  <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete flight" @click="removeFlight(f)"><svg class="icon"><use href="#i-trash"/></svg></button>
                 </div>
               </li>
             </ul>
@@ -208,9 +212,9 @@
                   Check out {{ l.checkOutLocal.replace('T', ' ') }} ({{ l.checkOutTz }})<br>
                   <span v-if="l.address">{{ l.address }} · </span>{{ nameOf(l.uid) }}
                 </div>
-                <div v-if="l.uid === myUid" class="actions">
-                  <button type="button" @click="editLodging(l)">Edit</button>
-                  <button type="button" @click="removeLodging(l)">Delete</button>
+                <div v-if="l.uid === myUid" class="entry-actions">
+                  <button type="button" class="icon-btn" title="Edit" aria-label="Edit stay" @click="editLodging(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
+                  <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete stay" @click="removeLodging(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
                 </div>
               </li>
             </ul>
@@ -245,9 +249,9 @@
                   <span>{{ t.text }}</span>
                 </label>
                 <div v-if="t.dueDate" class="meta">Due {{ t.dueDate }}</div>
-                <div class="actions">
-                  <button type="button" @click="editTodo(t)">Edit</button>
-                  <button type="button" @click="removeTodo(t)">Delete</button>
+                <div class="entry-actions">
+                  <button type="button" class="icon-btn" title="Edit" aria-label="Edit todo" @click="editTodo(t)"><svg class="icon"><use href="#i-edit"/></svg></button>
+                  <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete todo" @click="removeTodo(t)"><svg class="icon"><use href="#i-trash"/></svg></button>
                 </div>
               </li>
             </ul>
@@ -346,9 +350,9 @@
                     <span v-if="l.description">{{ l.description }}<br></span>
                     {{ nameOf(l.uid) }}
                   </div>
-                  <div v-if="l.uid === myUid" class="actions">
-                    <button type="button" @click="editLink(l)">Edit</button>
-                    <button type="button" @click="removeLink(l)">Delete</button>
+                  <div v-if="l.uid === myUid" class="entry-actions">
+                    <button type="button" class="icon-btn" title="Edit" aria-label="Edit link" @click="editLink(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
+                    <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete link" @click="removeLink(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
                   </div>
                 </li>
               </ul>

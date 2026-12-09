@@ -131,6 +131,18 @@ body {
   border-radius: 6px;
 }
 .entry .meta { font-size: 0.85rem; color: var(--muted); margin: 0.25rem 0; }
+.entry { position: relative; }
+.entry:has(.entry-actions) { padding-right: 4.5rem; }
+.entry-actions { position: absolute; top: 0.5rem; right: 0.5rem; display: flex; gap: 0.25rem; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; padding: 0;
+  border: 0; border-radius: 6px; background: transparent;
+  color: var(--indigo); cursor: pointer;
+}
+.icon-btn:hover, .icon-btn:focus-visible { background: var(--washi); }
+.icon-btn.danger { color: var(--vermilion); }
+.icon { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pill {
   display: inline-block;
   font-size: 0.75rem;
