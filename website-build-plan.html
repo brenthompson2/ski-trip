@@ -125,12 +125,29 @@
   <h2>Ground rules for the build</h2>
   <ul>
     <li><strong>Everything has to be free.</strong> Every service in this plan must run on a free tier with no billing: GitHub Pages on a public repo, Firebase on the Spark plan (never Blaze), Open-Meteo for non-commercial use, and jsDelivr or Google's gstatic for libraries. Before adding any new dependency or API, confirm it has a free tier that covers this app's use, and do not add anything that requires a credit card, a paid key, or a paid plan. Review Firebase's Spark quotas occasionally, since heavy use could hit daily limits.</li>
+    <li><strong>Trip-agnostic data layer.</strong> The Firestore schema and the JS data layer never hard-code a trip. Each trip's site supplies its own config (trip id, name, location, timezone, link groups, palette), and every site points at the same Firebase project.</li>
+    <li><strong>Mobile-first, English only.</strong> Design for phones first. Temperatures in °F, distances in miles, speeds in mph.</li>
     <li>Do one step at a time and commit at the end of each. Each step has a clear done-when check.</li>
     <li>Test with at least two Google accounts before calling the sharing work finished, including the rules for links and todos.</li>
     <li>Keep everything static. If a feature seems to need a server, look for a Firebase-based or client-side way first.</li>
     <li>Re-check the Firestore rules after every new collection or field, and test them in the Rules Playground.</li>
     <li>Respect the weather API's terms: keep the attribution link visible and avoid frequent automatic requests.</li>
     <li>Record the Vue, Firebase, and self-hosted library versions in the README so future updates are deliberate.</li>
+  </ul>
+</section>
+
+<section class="notes">
+  <h2>Decisions</h2>
+  <ul>
+    <li><strong>One trip per site, one shared database.</strong> Each trip gets its own site, but all sites use the same Firebase project and the same schema.</li>
+    <li><strong>Admins.</strong> Only accounts listed in <code>admins/{uid}</code> (the organizer) can create, edit, or delete trips and invites.</li>
+    <li><strong>Joining.</strong> Invite codes are long random document IDs in <code>invites/{code}</code>. A signed-in user can read an invite only by its exact code, never list them. A joining user may add only their own uid to a trip's <code>memberUids</code>.</li>
+    <li><strong>Ownership.</strong> Each person edits only their own member name, flights, lodging, links, and todos. Everyone in the trip can read them. The itinerary is deferred; members can read and write it for now.</li>
+    <li><strong>Times.</strong> Show every time in its local time. Inputs show the IANA time zone beside each time, so it's clear what is being entered.</li>
+    <li><strong>Travel view.</strong> Flights and other activities are labeled pills, color-coded by category (flight, transit, sleep, activity, and so on). Lodging is a bar.</li>
+    <li><strong>Units.</strong> °F, miles, and mph throughout.</li>
+    <li><strong>Links.</strong> Groups come from a fixed list in the site config.</li>
+    <li><strong>Look.</strong> A Japan-inspired palette (for example indigo, vermilion, washi off-white, and matcha). Exact hex values are chosen in Step 2.</li>
   </ul>
 </section>
 
@@ -298,22 +315,66 @@ service cloud.firestore {
     function isOwnDoc() {
       return isSignedIn() && request.resource.data.uid == request.auth.uid;
     }
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
 
     match /users/{uid} {
       allow read: if isSignedIn();
       allow write: if request.auth.uid == uid;
     }
 
-    match /trips/{tripId} {
-      allow read: if isMember(tripId);
-      allow create: if isSignedIn();
-      allow update, delete: if isMember(tripId);
+    // Invites: readable by exact code only (get, not list); admins manage them.
+    match /invites/{code} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow write: if isAdmin();
     }
 
-    // Flights, lodging, itinerary, members: any member can read and write.
-    match /trips/{tripId}/{coll}/{docId} {
-      allow read: if isMember(tripId) && coll != 'todos' && coll != 'links';
-      allow create, update, delete: if isMember(tripId) && coll != 'todos' && coll != 'links';
+    // Admins: managed in the console, never from the app.
+    match /admins/{uid} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /trips/{tripId} {
+      allow read: if isMember(tripId);
+      allow create, delete: if isAdmin();
+      // Admins edit any trip. A joining user may only append their own uid to memberUids.
+      allow update: if isAdmin()
+        || (isSignedIn()
+            && !(request.auth.uid in resource.data.memberUids)
+            && request.resource.data.memberUids == resource.data.memberUids.concat([request.auth.uid])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids']));
+    }
+
+    // Members: everyone in the trip reads; each person writes only their own member doc.
+    match /trips/{tripId}/members/{uid} {
+      allow read: if isMember(tripId);
+      allow create, update: if isMember(tripId) && request.auth.uid == uid;
+      allow delete: if isAdmin();
+    }
+
+    // Flights and lodging: everyone in the trip reads; only the author writes.
+    match /trips/{tripId}/flights/{docId} {
+      allow read: if isMember(tripId);
+      allow create: if isMember(tripId) && isOwnDoc();
+      allow update, delete: if isMember(tripId)
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    match /trips/{tripId}/lodging/{docId} {
+      allow read: if isMember(tripId);
+      allow create: if isMember(tripId) && isOwnDoc();
+      allow update, delete: if isMember(tripId)
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    // Itinerary: deferred. Members read and write for now.
+    match /trips/{tripId}/itinerary/{docId} {
+      allow read, write: if isMember(tripId);
     }
 
     // Links: all members read; members create their own; only the author edits or deletes.
@@ -333,7 +394,8 @@ service cloud.firestore {
 }</code></pre>
   <div class="label">Notes</div>
   <ul>
-    <li>The sketch is a starting point. Tighten the flight and lodging rules later so members can only edit their own entries, while the shared lodging stays editable by everyone.</li>
+    <li>The sketch is the starting point for the rules. Flights and lodging are owner-only from the start. The join rule is the one narrow exception: a signed-in user may add only their own uid to <code>memberUids</code>, and change nothing else on the trip.</li>
+    <li>Trip IDs are Firestore auto-IDs, and invite codes are long random strings, so joining relies on knowing the code. Test that a non-member cannot list invites or edit a trip.</li>
     <li>Links and todos enforce ownership in the rules, not just in the UI. Test that a non-author update is rejected.</li>
     <li>Test rules in the console's Rules Playground before relying on them.</li>
   </ul>
@@ -347,11 +409,12 @@ service cloud.firestore {
   <p>Build a manual entry form for flights and save entries to Firestore. Confirmation text parsing and .ics import are out of scope for now.</p>
   <div class="label">Steps</div>
   <ol>
-    <li>Create a trip flow: a create-trip form that writes <code>trips/{tripId}</code> with <code>ownerUid</code>, <code>memberUids</code>, a generated <code>inviteCode</code>, and the trip location (name, latitude, longitude, timezone) for the weather page.</li>
-    <li>Add a join flow: enter an invite code, look up the trip, and add your uid to <code>memberUids</code>. Store your display name under <code>trips/{tripId}/members/{uid}</code>.</li>
-    <li>Build a flight form with fields: direction (arrival or departure), airline, flight number, departure and arrival airports, local date and time, IANA timezone, confirmation code, and notes.</li>
+    <li>Admin-only trip setup. The admin creates <code>trips/{tripId}</code> with <code>ownerUid</code>, <code>memberUids</code>, and the trip location (name, latitude, longitude, timezone) for the weather page. Then they write <code>invites/{code}</code> with a long random code as the document ID, pointing at the trip. This can be a console step or a small admin page.</li>
+    <li>Add a join flow: enter an invite code, read <code>invites/{code}</code> to get the <code>tripId</code>, add your uid to <code>memberUids</code>, then store your display name under <code>trips/{tripId}/members/{uid}</code>.</li>
+    <li>Build a flight form with fields: direction (arrival or departure), airline, flight number, departure and arrival airports, and confirmation code and notes. For each end, enter a local date and time with its IANA timezone shown right beside it (for example, "Departs 11:45 · America/Los_Angeles"). The timezone defaults from the airport and can be changed from a dropdown, so it's clear which zone is being entered.</li>
     <li>On submit, write to <code>trips/{tripId}/flights</code> with the current <code>uid</code> and a server timestamp. Validate that required fields are present and that the arrival time is after the departure time.</li>
     <li>Show the signed-in user's own flights in a list with edit and delete actions, and allow editing only entries where <code>uid</code> matches.</li>
+    <li>Add lodging with the same pattern: a form for property name, address, check-in and check-out (each with its own timezone shown beside it), and notes. Write to <code>trips/{tripId}/lodging</code> with the current <code>uid</code>. Only the person who entered a stay can edit or delete it.</li>
   </ol>
   <div class="label">Data shape for one flight</div>
   <pre><code>{
@@ -373,14 +436,14 @@ service cloud.firestore {
 
 <section class="step">
   <div class="step-header"><span class="step-num">8</span><h2>Travel page: all flights in a Gantt-style chart</h2></div>
-  <p>Render one timeline for the whole group with a row per traveler. Flights appear as markers at their arrival or departure times, and lodging stays appear as bars. Build it with plain HTML and CSS or inline SVG, without a charting library.</p>
+  <p>Render one timeline for the whole group with a row per traveler. Flights and other activities appear as labeled pills at their times, and lodging stays appear as bars. Build it mobile-first with plain HTML and CSS or inline SVG, without a charting library.</p>
   <div class="label">Steps</div>
   <ol>
     <li>Load all flights and lodging for the trip with a live Firestore listener, so the chart updates when someone adds an entry.</li>
-    <li>Compute the timeline range from the earliest and latest dates in the data, padded by one day on each side. Show dates in JST.</li>
-    <li>Convert every local time to a UTC instant, then to a position on the JST axis. Use the stored IANA timezone to do this, not a fixed offset.</li>
-    <li>Create one row per member. Within each row, draw lodging as a horizontal bar from check-in to check-out, and draw flights as markers labeled with the flight number.</li>
-    <li>Add a day grid with date labels across the top. Use a distinct color per person and a hover or tap tooltip with the full flight details.</li>
+    <li>Compute the timeline range from the earliest and latest dates in the data, padded by one day on each side. Day labels use the trip's local dates.</li>
+    <li>Convert every stored local time to a UTC instant so positions line up across time zones, using the stored IANA timezone (not a fixed offset). Display each time in its local form.</li>
+    <li>Create one row per member. Within each row, draw lodging as a horizontal bar from check-in to check-out, and draw flights and activities as pills labeled with the flight number or activity name.</li>
+    <li>Add a day grid with date labels across the top. Color pills by category (flight, transit, sleep, activity, and so on) with a legend. Tapping a pill opens a bottom sheet with the full details; use a sheet rather than a hover tooltip, since phones have no hover.</li>
     <li>Make the chart scroll horizontally on small screens so no information is hidden.</li>
   </ol>
   <div class="label">Layout sketch</div>
@@ -391,11 +454,11 @@ Sam     ======= extra night ====
 Jordan  [arr]====================== shared lodging =======</code></pre>
   <div class="label">Notes</div>
   <ul>
-    <li>Flights are points in time, so they are markers. Lodging spans are bars. Keeping these visually distinct avoids confusion.</li>
+    <li>Flights and activities are points in time, so they are pills. Lodging spans are bars. Keeping these visually distinct avoids confusion.</li>
     <li>Early arrivals and late departures show up as separate bars or extended bars, which makes airport pickups easy to spot.</li>
     <li>A sortable table view next to the chart is a later addition, since it's easier to group by airport.</li>
   </ul>
-  <p class="done-when"><strong>Done when:</strong> the chart shows every member's flights and lodging on one page, aligned in JST, and updates within a second of a new entry being saved.</p>
+  <p class="done-when"><strong>Done when:</strong> the chart shows every member's flights and lodging on one page, on one shared time axis, and updates within a second of a new entry being saved.</p>
 </section>
 
 <section class="step">
@@ -416,11 +479,12 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
   &amp;daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,weather_code
   &amp;hourly=temperature_2m,precipitation,wind_speed_10m
   &amp;timezone=Asia%2FTokyo
-  &amp;start_date=2027-02-10&amp;end_date=2027-02-16</code></pre>
+  &amp;start_date=2027-02-10&amp;end_date=2027-02-16
+  &amp;temperature_unit=fahrenheit&amp;wind_speed_unit=mph&amp;precipitation_unit=inch</code></pre>
   <div class="label">Notes</div>
   <ul>
     <li>Open-Meteo's free tier is for non-commercial use. This app qualifies, since it's a private trip planner with no ads or sales.</li>
-    <li>Units are metric by default. Pass <code>temperature_unit</code> and <code>wind_speed_unit</code> if you want Fahrenheit or mph.</li>
+    <li>Units are Fahrenheit, mph, and inches, set with <code>temperature_unit=fahrenheit</code>, <code>wind_speed_unit=mph</code>, and <code>precipitation_unit=inch</code>.</li>
     <li>Forecasts far from the trip date are unreliable, so label the page with the forecast date range.</li>
   </ul>
   <p class="done-when"><strong>Done when:</strong> the page shows daily summaries for the trip dates, the hourly charts switch by day, and the attribution link is visible.</p>
@@ -431,7 +495,7 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
   <p>A shared collection of useful links that anyone in the trip can add to. Each link has a name, description, URL, and group. The group organizes links into sections, such as "Lodging," "Ski resorts," or "Transit."</p>
   <div class="label">Steps</div>
   <ol>
-    <li>Build an add-link form with fields: name, description, URL, and group. Group can be a dropdown of existing groups plus a free-text option for new ones.</li>
+    <li>Build an add-link form with fields: name, description, URL, and group. Group is a dropdown from a fixed list (Lodging, Ski resorts, Transit, and so on) defined in the site's config.</li>
     <li>Validate that the URL starts with <code>https://</code> (or <code>http://</code>) before saving, and that the name and group are not empty.</li>
     <li>Write to <code>trips/{tripId}/links</code> with the current <code>uid</code> and a server timestamp.</li>
     <li>Display links grouped by their <code>group</code> field, with each group as a section and each link showing name, description, and a link that opens in a new tab with <code>rel="noopener"</code>.</li>
