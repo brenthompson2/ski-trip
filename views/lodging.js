@@ -1,6 +1,6 @@
 // Lodging: same pattern as flights. Anyone can add; only the author can change or delete.
 import { db, tripId, TIME_ZONES, missing } from "../js/store.js";
-import { zonedToUtc } from "../js/time.js";
+import { zonedToUtc } from "../js/lib/time.js";
 import {
   addDoc,
   collection,

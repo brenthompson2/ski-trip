@@ -1,5 +1,5 @@
 // Weather: a 16-day forecast for the trip's dates, from Open-Meteo.
-import { zonedToUtc, localDate, addDays } from "../js/time.js";
+import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
 import { weatherLabel, forecastUrl, hourlyForDay, linePoints, barRects } from "../js/lib/weather.js";
 import { dayLabel } from "../js/store.js";
 

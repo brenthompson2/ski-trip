@@ -1,5 +1,5 @@
 // Overview: the travel timeline. Flights and stays are laid out per member on a shared day axis.
-import { zonedToUtc, localDate, addDays } from "../js/time.js";
+import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
 import { dayLabel } from "../js/store.js";
 
 const { ref, computed } = Vue;
