@@ -83,6 +83,22 @@ body {
 }
 .error { color: var(--vermilion); }
 
+.trip-card {
+  background: var(--washi);
+  border: 1px solid var(--matcha);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+.trip-card h3 { margin: 0 0 0.5rem; color: var(--indigo); }
+.trip-card h4 { margin: 0.75rem 0 0.25rem; }
+.role {
+  font-size: 0.8rem;
+  color: var(--matcha);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 main { padding: 1rem; }
 .view h2 { margin: 0 0 0.5rem; color: var(--indigo); }
 .view p { color: var(--muted); }
