@@ -1,0 +1,145 @@
+// Todos: my todos are editable; everyone's are read-only, in one filterable table.
+import { db, tripId } from "../js/store.js";
+import { sortTodos, todoRows, filterRows, sortRows } from "../js/lib/todos.js";
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  serverTimestamp,
+  updateDoc,
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const { ref, computed } = Vue;
+
+const emptyTodo = () => ({ text: "", dueDate: "" });
+
+export default {
+  name: "Todos",
+  view: "views/todos.html",
+  setup({ todos, members, myUid }) {
+    const showTodoForm = ref(false);
+    const editingTodoId = ref(null);
+    const todoForm = ref(emptyTodo());
+    const todoError = ref("");
+    const hideDoneTodos = ref(false);
+    const todoNameFilter = ref("");
+    const todoStatusFilter = ref("all");
+    const todoUserFilter = ref([]);
+    const todoUserOpen = ref(false);
+    const todoSort = ref({ key: "dueDate", dir: "asc" });
+
+    const myTodos = computed(() => {
+      const mine = sortTodos(todos.value.filter((t) => t.uid === myUid.value));
+      return hideDoneTodos.value ? mine.filter((t) => !t.done) : mine;
+    });
+    const everyoneRows = computed(() =>
+      sortRows(
+        filterRows(todoRows(todos.value, members.value), {
+          name: todoNameFilter.value,
+          status: todoStatusFilter.value,
+          uids: todoUserFilter.value,
+        }),
+        todoSort.value.key,
+        todoSort.value.dir
+      )
+    );
+    // Clicking the active column flips its direction; clicking another column sorts by it ascending.
+    function sortBy(key) {
+      const dir = todoSort.value.key === key && todoSort.value.dir === "asc" ? "desc" : "asc";
+      todoSort.value = { key, dir };
+    }
+    const sortArrow = (key) =>
+      todoSort.value.key !== key ? "" : todoSort.value.dir === "asc" ? " ▲" : " ▼";
+
+    // Clicking a name toggles it in the filter. No names selected means everyone.
+    function toggleUser(uid) {
+      const ids = todoUserFilter.value;
+      todoUserFilter.value = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
+    }
+    const userFilterLabel = computed(() => {
+      const picked = members.value.filter((m) => todoUserFilter.value.includes(m.id)).map((m) => m.displayName);
+      if (!picked.length) return "Everyone";
+      return picked.length <= 2 ? picked.join(", ") : picked.length + " people";
+    });
+
+    function editTodo(t) {
+      editingTodoId.value = t.id;
+      todoForm.value = { text: t.text, dueDate: t.dueDate || "" };
+      todoError.value = "";
+    }
+    function cancelTodoEdit() {
+      editingTodoId.value = null;
+      showTodoForm.value = false;
+      todoForm.value = emptyTodo();
+      todoError.value = "";
+    }
+    async function saveTodo() {
+      const text = todoForm.value.text.trim();
+      if (!text) return (todoError.value = "Please enter the todo.");
+      const data = { text, dueDate: todoForm.value.dueDate || "" };
+      try {
+        if (editingTodoId.value) {
+          // Editing keeps the done flag as it is.
+          await updateDoc(doc(db, "trips", tripId, "todos", editingTodoId.value), {
+            ...data,
+            uid: myUid.value,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await addDoc(collection(db, "trips", tripId, "todos"), {
+            ...data,
+            uid: myUid.value,
+            done: false,
+            createdAt: serverTimestamp(),
+          });
+        }
+        cancelTodoEdit();
+      } catch (err) {
+        todoError.value = err.message;
+      }
+    }
+    async function toggleTodo(t) {
+      try {
+        await updateDoc(doc(db, "trips", tripId, "todos", t.id), {
+          done: !t.done,
+          uid: myUid.value,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        todoError.value = err.message;
+      }
+    }
+    async function removeTodo(t) {
+      try {
+        await deleteDoc(doc(db, "trips", tripId, "todos", t.id));
+      } catch (err) {
+        todoError.value = err.message;
+      }
+    }
+
+    return {
+      todos,
+      showTodoForm,
+      editingTodoId,
+      todoForm,
+      todoError,
+      hideDoneTodos,
+      myTodos,
+      everyoneRows,
+      todoNameFilter,
+      todoStatusFilter,
+      todoUserFilter,
+      todoUserOpen,
+      toggleUser,
+      userFilterLabel,
+      sortBy,
+      sortArrow,
+      editTodo,
+      cancelTodoEdit,
+      saveTodo,
+      toggleTodo,
+      removeTodo,
+    };
+  },
+};

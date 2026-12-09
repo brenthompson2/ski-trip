@@ -1,0 +1,11 @@
+  <button v-if="isAdmin" type="button" class="add-btn" @click="createInvite">+ Invite guest</button>
+  <p v-if="newInviteCode" class="invite">New invite code: <code>{{ newInviteCode }}</code></p>
+  <p v-if="inviteError" class="error">{{ inviteError }}</p>
+  <ul class="entries">
+    <li v-for="m in members" :key="m.id" class="entry member">
+      <strong>{{ m.displayName }}</strong>
+      <span class="role">{{ m.role }}</span>
+      <span v-if="m.id === myUid" class="you">(you)</span>
+    </li>
+  </ul>
+  <p v-if="!members.length" class="muted">No members yet.</p>

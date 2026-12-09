@@ -1,0 +1,136 @@
+// Weather: a 16-day forecast for the trip's dates, from Open-Meteo.
+import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
+import { weatherLabel, forecastUrl, hourlyForDay, linePoints, barRects } from "../js/lib/weather.js";
+import { dayLabel } from "../js/store.js";
+
+const { ref, computed, watch } = Vue;
+
+// Kept outside setup so the forecast survives switching tabs. It refetches only when the trip changes.
+const weather = ref(null);
+const selectedDay = ref("");
+let weatherKey = "";
+
+export default {
+  name: "Weather",
+  view: "views/weather.html",
+  setup({ trip, flights, lodging, tripTz }) {
+    const weatherError = ref("");
+    const weatherLoading = ref(false);
+
+    // Trip dates come from the flights and lodging entries, in trip-local dates.
+    const weatherRange = computed(() => {
+      const tz = tripTz.value;
+      const dates = [];
+      for (const f of flights.value) {
+        dates.push(localDate(zonedToUtc(f.departLocal, f.departTz), tz));
+        dates.push(localDate(zonedToUtc(f.arriveLocal, f.arriveTz), tz));
+      }
+      for (const l of lodging.value) {
+        dates.push(localDate(zonedToUtc(l.checkInLocal, l.checkInTz), tz));
+        dates.push(localDate(zonedToUtc(l.checkOutLocal, l.checkOutTz), tz));
+      }
+      if (!dates.length) return null;
+      dates.sort();
+      return { start: dates[0], end: dates[dates.length - 1] };
+    });
+
+    // The forecast covers 16 days from today, so intersect the trip with that window.
+    const forecastWindow = computed(() => {
+      const r = weatherRange.value;
+      if (!r) return null;
+      const today = localDate(Date.now(), tripTz.value);
+      const last = addDays(today, 15);
+      const from = r.start > today ? r.start : today;
+      const to = r.end < last ? r.end : last;
+      return from <= to ? { from, to } : null;
+    });
+
+    // One row per trip day; days outside the forecast window say so.
+    const weatherRows = computed(() => {
+      const r = weatherRange.value;
+      if (!r) return [];
+      const daily = weather.value && weather.value.daily;
+      const rows = [];
+      for (let d = r.start; d <= r.end; d = addDays(d, 1)) {
+        const i = daily ? daily.time.indexOf(d) : -1;
+        if (i < 0) {
+          rows.push({ date: d, label: dayLabel(d), icon: "", summary: "Forecast not available yet" });
+          continue;
+        }
+        const code = weatherLabel(daily.weather_code[i]);
+        rows.push({
+          date: d,
+          label: dayLabel(d),
+          icon: code.icon,
+          summary:
+            code.text + " · " +
+            Math.round(daily.temperature_2m_max[i]) + "° / " + Math.round(daily.temperature_2m_min[i]) + "°F · " +
+            daily.precipitation_sum[i].toFixed(2) + " in · wind " + Math.round(daily.wind_speed_10m_max[i]) + " mph",
+        });
+      }
+      return rows;
+    });
+
+    const hourly = computed(() => hourlyForDay(weather.value && weather.value.hourly, selectedDay.value));
+    const chart = computed(() => ({
+      temp: linePoints(hourly.value.map((r) => r.temp), 300, 60),
+      wind: linePoints(hourly.value.map((r) => r.wind), 300, 60),
+      precip: barRects(hourly.value.map((r) => r.precip), 300, 60),
+    }));
+
+    async function loadWeather() {
+      const t = trip.value;
+      const win = forecastWindow.value;
+      weatherError.value = "";
+      if (!t || !t.location || !win) return;
+      weatherLoading.value = true;
+      try {
+        const res = await fetch(
+          forecastUrl({
+            latitude: t.location.latitude,
+            longitude: t.location.longitude,
+            timeZone: tripTz.value,
+            startDate: win.from,
+            endDate: win.to,
+          })
+        );
+        if (!res.ok) throw new Error("Forecast request failed (" + res.status + ")");
+        const data = await res.json();
+        weather.value = data;
+        selectedDay.value = data.daily.time[0] || "";
+      } catch (err) {
+        weatherError.value = err.message;
+      } finally {
+        weatherLoading.value = false;
+      }
+    }
+
+    // Runs when the tab opens, and again only if the trip, its location, or its dates change.
+    watch(
+      [weatherRange, trip],
+      () => {
+        const r = weatherRange.value;
+        const key = JSON.stringify([tripTz.value, r, trip.value && trip.value.location]);
+        if (r && key !== weatherKey) {
+          weatherKey = key;
+          loadWeather();
+        }
+      },
+      { immediate: true }
+    );
+
+    return {
+      weatherRows,
+      weatherError,
+      weatherLoading,
+      weatherRange,
+      forecastWindow,
+      selectedDay,
+      hourly,
+      chart,
+      loadWeather,
+      trip,
+      dayLabel,
+    };
+  },
+};

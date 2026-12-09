@@ -1,0 +1,48 @@
+  <p v-if="linkError && !showLinkForm && !editingLinkId" class="error">{{ linkError }}</p>
+  <button v-if="!showLinkForm && !editingLinkId" type="button" class="add-btn" @click="showLinkForm = true">+ Add a link</button>
+
+  <form v-if="showLinkForm || editingLinkId" class="form" @submit.prevent="saveLink">
+    <h4>{{ editingLinkId ? 'Edit your link' : 'Add a link' }}</h4>
+    <input v-model="linkForm.name" placeholder="Name">
+    <input v-model="linkForm.description" placeholder="Description (optional)">
+    <input v-model="linkForm.url" type="url" placeholder="https://…" aria-label="Link address">
+    <label>Group
+      <input v-model="linkForm.group" placeholder="Type a new group or tap one below" aria-label="Group">
+    </label>
+    <div v-if="linkGroupNames.length" class="chips">
+      <button
+        v-for="g in linkGroupNames"
+        :key="g"
+        type="button"
+        :class="['chip', { on: linkForm.group.trim().toLowerCase() === g.toLowerCase() }]"
+        @click="linkForm.group = g"
+      >{{ g }}</button>
+    </div>
+    <p v-if="linkError" class="error">{{ linkError }}</p>
+    <div class="actions">
+      <button class="google" type="submit">{{ editingLinkId ? 'Save changes' : 'Add link' }}</button>
+      <button type="button" @click="cancelLinkEdit">Cancel</button>
+    </div>
+  </form>
+
+  <input v-model="linkSearch" class="search" type="search" placeholder="Search links" aria-label="Search links">
+
+  <section v-for="g in groupedLinks" :key="g.group" class="link-group">
+    <h3>{{ g.group }}</h3>
+    <ul class="entries">
+      <li v-for="l in g.items" :key="l.id" class="entry">
+        <a v-if="safeUrl(l.url)" :href="safeUrl(l.url)" target="_blank" rel="noopener">{{ l.name }}</a>
+        <strong v-else>{{ l.name }}</strong>
+        <div class="meta">
+          <span v-if="l.description">{{ l.description }}<br></span>
+          {{ nameOf(l.uid) }}
+        </div>
+        <div v-if="l.uid === myUid" class="entry-actions">
+          <button type="button" class="icon-btn" title="Edit" aria-label="Edit link" @click="editLink(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
+          <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete link" @click="removeLink(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
+        </div>
+      </li>
+    </ul>
+  </section>
+  <p v-if="!links.length" class="muted">No links yet.</p>
+  <p v-else-if="!groupedLinks.length" class="muted">No links match your search.</p>

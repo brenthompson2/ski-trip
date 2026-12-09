@@ -191,7 +191,7 @@
     <li><span class="status-icon">✅</span> <strong>9. Weather page</strong> (done)</li>
     <li><span class="status-icon">✅</span> <strong>10. Links page</strong> (done)</li>
     <li><span class="status-icon">✅</span> <strong>11. Todos page</strong> (done)</li>
-    <li><span class="status-icon">⬜</span> <strong>12. Split pages into templates</strong></li>
+    <li><span class="status-icon">✅</span> <strong>12. Split pages into templates</strong> (done)</li>
     <li><span class="status-icon">⬜</span> <strong>13. Improve admin controls</strong></li>
     <li><span class="status-icon">⬜</span> <strong>14. Trip selection and trip admin</strong></li>
     <li><span class="status-icon">⬜</span> <strong>15. Improve website UX</strong></li>
@@ -207,7 +207,7 @@
   <div class="label">Steps</div>
   <pre><code>git clone https://github.com/&lt;your-username&gt;/ski-trip.git
 cd ski-trip
-mkdir -p css js/vendor js/pages assets
+mkdir -p css js/vendor views assets
 touch index.html css/styles.css js/app.js js/firebase-config.js
 curl -L -o js/vendor/vue.global.prod.js https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js
 printf "node_modules/\n.DS_Store\n" > .gitignore
@@ -218,7 +218,7 @@ git push -u origin main</code></pre>
   index.html
   css/styles.css
   js/app.js              (Vue app, pages, components)
-  js/pages/              (one file per page: travel, weather, links, todos)
+  views/                 (one .html template and one .js component per page)
   js/firebase-config.js  (Firebase web config, public by design)
   js/vendor/vue.global.prod.js
   assets/</code></pre>
@@ -567,13 +567,13 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
 </section>
 
 <section class="step">
-  <div class="step-header"><span class="step-num">12</span><h2>Split pages into templates</h2><span class="badge">⬜ Not started</span></div>
+  <div class="step-header"><span class="step-num">12</span><h2>Split pages into templates</h2><span class="badge done">✅ Done</span></div>
   <p>Give each tab its own component, with its template in its own file, so pages can be changed without editing one large <code>index.html</code>. This uses Vue's runtime compiler, so no build step is needed.</p>
   <div class="label">Steps</div>
   <ol>
     <li><strong>Shared state:</strong> move the signed-in user, trip, members, flights, lodging, admin flag, and the active trip into <code>js/store.js</code>. Each page reads from the store, so components don't need a long list of props.</li>
     <li><strong>Templates:</strong> move each tab's markup to <code>views/overview.html</code>, <code>views/flights.html</code>, <code>views/lodging.html</code>, and <code>views/guests.html</code>. Build the Weather, Links, and Todos pages from the start as <code>views/weather.html</code>, <code>views/links.html</code>, and <code>views/todos.html</code>. If Weather or Links were built inline earlier, move them here too.</li>
-    <li><strong>Components:</strong> one file per page in <code>js/pages/</code>, each exporting a component. Its <code>template</code> is loaded with <code>fetch</code> from its file in <code>views/</code>, and its logic comes from the store plus any helpers it needs.</li>
+    <li><strong>Components:</strong> one <code>.js</code> file per page in <code>views/</code>, next to its <code>.html</code> template. Each exports a component whose <code>template</code> is loaded with <code>fetch</code>, and whose logic comes from the store plus any helpers it needs.</li>
     <li><strong>Loading:</strong> fetch all templates before the app mounts, so a page never renders half-loaded. If a fetch fails, show an error on that page, not a blank screen.</li>
     <li><strong>Shell:</strong> <code>index.html</code> keeps only the header, the sign-in and join gates, the tab bar, and the page slot (<code>&lt;component :is&gt;</code>). It should end up well under 100 lines.</li>
   </ol>

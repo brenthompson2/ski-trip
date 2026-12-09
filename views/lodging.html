@@ -1,0 +1,47 @@
+  <p v-if="lodgingError && !showLodgingForm && !editingLodgingId" class="error">{{ lodgingError }}</p>
+  <button
+    v-if="!showLodgingForm && !editingLodgingId"
+    type="button"
+    class="add-btn"
+    @click="showLodgingForm = true"
+  >+ Add a stay</button>
+
+  <form v-if="showLodgingForm || editingLodgingId" class="form" @submit.prevent="saveLodging">
+    <h4>{{ editingLodgingId ? 'Edit your stay' : 'Add a stay' }}</h4>
+    <input v-model="lodgingForm.propertyName" placeholder="Property name">
+    <input v-model="lodgingForm.address" placeholder="Address">
+    <label>Check-in (local time)
+      <input type="datetime-local" v-model="lodgingForm.checkInLocal">
+      <select v-model="lodgingForm.checkInTz" aria-label="Check-in time zone">
+        <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
+      </select>
+    </label>
+    <label>Check-out (local time)
+      <input type="datetime-local" v-model="lodgingForm.checkOutLocal">
+      <select v-model="lodgingForm.checkOutTz" aria-label="Check-out time zone">
+        <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
+      </select>
+    </label>
+    <textarea v-model="lodgingForm.notes" placeholder="Notes"></textarea>
+    <p v-if="lodgingError" class="error">{{ lodgingError }}</p>
+    <div class="actions">
+      <button class="google" type="submit">{{ editingLodgingId ? 'Save changes' : 'Add stay' }}</button>
+      <button type="button" @click="cancelLodgingEdit">Cancel</button>
+    </div>
+  </form>
+
+  <ul class="entries">
+    <li v-for="l in sortedLodging" :key="l.id" class="entry">
+      <strong>{{ l.propertyName }}</strong>
+      <div class="meta">
+        Check in {{ l.checkInLocal.replace('T', ' ') }} ({{ l.checkInTz }})<br>
+        Check out {{ l.checkOutLocal.replace('T', ' ') }} ({{ l.checkOutTz }})<br>
+        <span v-if="l.address">{{ l.address }} · </span>{{ nameOf(l.uid) }}
+      </div>
+      <div v-if="l.uid === myUid" class="entry-actions">
+        <button type="button" class="icon-btn" title="Edit" aria-label="Edit stay" @click="editLodging(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
+        <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete stay" @click="removeLodging(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
+      </div>
+    </li>
+  </ul>
+  <p v-if="!lodging.length" class="muted">No lodging yet.</p>
