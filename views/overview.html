@@ -1,0 +1,61 @@
+  <h3>Timeline</h3>
+  <div v-if="axis" class="gantt">
+    <div class="zoom">
+      <button type="button" :disabled="!canZoomOut" @click="zoomOut" aria-label="Zoom out">−</button>
+      <button type="button" :disabled="!canZoomIn" @click="zoomIn" aria-label="Zoom in">+</button>
+    </div>
+    <div class="gantt-scroll">
+      <div class="gantt-canvas" :style="{ width: LABEL_PX + axis.days.length * dayPx + 'px' }">
+        <div class="gantt-row gantt-head">
+          <div class="gantt-label"></div>
+          <div class="gantt-track" :style="{ width: axis.days.length * dayPx + 'px', '--day': dayPx + 'px' }">
+            <div
+              v-for="(d, i) in axis.days"
+              :key="d"
+              class="gantt-day"
+              :style="{ left: i * dayPx + 'px', width: dayPx + 'px' }"
+            >{{ dayLabel(d) }}</div>
+          </div>
+        </div>
+        <div
+          v-for="row in ganttRows"
+          :key="row.id"
+          class="gantt-row"
+          :style="{ height: row.lanes * LANE_H + 'px' }"
+        >
+          <div class="gantt-label">{{ row.name }}</div>
+          <div class="gantt-track" :style="{ width: axis.days.length * dayPx + 'px', '--day': dayPx + 'px' }">
+            <button
+              v-for="it in row.items"
+              :key="it.key"
+              type="button"
+              :class="['gantt-item', it.kind]"
+              :style="{ left: it.left + 'px', width: it.width + 'px', top: (it.lane * LANE_H + 4) + 'px' }"
+              @click="selectItem(it)"
+            >{{ it.label }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="swatch flight"></span>Flight
+      <span class="swatch lodging"></span>Lodging
+      · Swipe sideways for more days · Tap an item for details
+    </div>
+  </div>
+  <p v-else class="muted">No flights or lodging yet.</p>
+
+<div v-if="selected" class="sheet-backdrop" @click="selected = null"></div>
+<div v-if="selected" class="sheet" role="dialog" aria-label="Details">
+  <div class="actions">
+    <strong>{{ selected.label }}</strong>
+    <button type="button" @click="selected = null">Close</button>
+  </div>
+  <p class="meta">{{ selected.when }}</p>
+  <p>{{ nameOf(selected.uid) }}</p>
+  <template v-if="selected.kind === 'flight'">
+    <p>{{ selected.data.airline }} {{ selected.data.flightNumber }} · {{ selected.data.fromAirport }} → {{ selected.data.toAirport }}</p>
+    <p v-if="selected.data.confirmation && selected.data.uid === myUid">Confirmation {{ selected.data.confirmation }}</p>
+  </template>
+  <p v-else-if="selected.data.address">{{ selected.data.address }}</p>
+</div>

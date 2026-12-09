@@ -1,0 +1,85 @@
+  <p v-if="todoError && !showTodoForm && !editingTodoId" class="error">{{ todoError }}</p>
+
+  <h3>My todos</h3>
+  <label class="inline"><input type="checkbox" v-model="hideDoneTodos"> Hide completed</label>
+  <button v-if="!showTodoForm && !editingTodoId" type="button" class="add-btn" @click="showTodoForm = true">+ Add a todo</button>
+
+  <form v-if="showTodoForm || editingTodoId" class="form" @submit.prevent="saveTodo">
+    <h4>{{ editingTodoId ? 'Edit todo' : 'Add a todo' }}</h4>
+    <input v-model="todoForm.text" placeholder="What needs doing?" aria-label="Todo">
+    <label>Due (optional)
+      <input type="date" v-model="todoForm.dueDate">
+    </label>
+    <p v-if="todoError" class="error">{{ todoError }}</p>
+    <div class="actions">
+      <button class="google" type="submit">{{ editingTodoId ? 'Save changes' : 'Add todo' }}</button>
+      <button type="button" @click="cancelTodoEdit">Cancel</button>
+    </div>
+  </form>
+
+  <ul class="entries">
+    <li v-for="t in myTodos" :key="t.id" :class="['entry', 'todo', { done: t.done }]">
+      <label class="todo-line">
+        <input type="checkbox" :checked="t.done" @change="toggleTodo(t)" :aria-label="'Mark done: ' + t.text">
+        <span>{{ t.text }}</span>
+      </label>
+      <div v-if="t.dueDate" class="meta">Due {{ t.dueDate }}</div>
+      <div class="entry-actions">
+        <button type="button" class="icon-btn" title="Edit" aria-label="Edit todo" @click="editTodo(t)"><svg class="icon"><use href="#i-edit"/></svg></button>
+        <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete todo" @click="removeTodo(t)"><svg class="icon"><use href="#i-trash"/></svg></button>
+      </div>
+    </li>
+  </ul>
+  <p v-if="!myTodos.length" class="muted">Nothing here yet.</p>
+
+  <h3>Everyone's todos</h3>
+  <div class="grid-wrap">
+    <table class="grid">
+      <thead>
+        <tr>
+          <th><button type="button" class="sort" @click="sortBy('done')">Status{{ sortArrow('done') }}</button></th>
+          <th><button type="button" class="sort" @click="sortBy('text')">Name{{ sortArrow('text') }}</button></th>
+          <th><button type="button" class="sort" @click="sortBy('user')">User{{ sortArrow('user') }}</button></th>
+          <th><button type="button" class="sort" @click="sortBy('dueDate')">Due{{ sortArrow('dueDate') }}</button></th>
+        </tr>
+        <tr class="filter-row">
+          <th>
+            <select v-model="todoStatusFilter" aria-label="Filter by status">
+              <option value="all">All</option>
+              <option value="open">Open</option>
+              <option value="done">Done</option>
+            </select>
+          </th>
+          <th><input v-model="todoNameFilter" type="search" placeholder="Filter" aria-label="Filter by name"></th>
+          <th>
+            <button
+              type="button"
+              class="filter-toggle"
+              :aria-expanded="todoUserOpen ? 'true' : 'false'"
+              @click="todoUserOpen = !todoUserOpen"
+            >{{ userFilterLabel }} <span aria-hidden="true">{{ todoUserOpen ? '▴' : '▾' }}</span></button>
+            <div v-if="todoUserOpen" class="filter-options">
+              <button
+                v-for="m in members"
+                :key="m.id"
+                type="button"
+                :class="['filter-option', { on: todoUserFilter.includes(m.id) }]"
+                :aria-pressed="todoUserFilter.includes(m.id) ? 'true' : 'false'"
+                @click="toggleUser(m.id)"
+              >{{ m.displayName }}</button>
+            </div>
+          </th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="r in everyoneRows" :key="r.id" :class="{ done: r.done }">
+          <td><input type="checkbox" :checked="r.done" disabled :aria-label="r.text + ' done'"></td>
+          <td>{{ r.text }}</td>
+          <td>{{ r.user }}</td>
+          <td>{{ r.dueDate || '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p v-if="!everyoneRows.length" class="muted">{{ todos.length ? 'No todos match.' : 'No todos yet.' }}</p>
