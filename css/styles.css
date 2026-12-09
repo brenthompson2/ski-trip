@@ -327,9 +327,15 @@ body {
   z-index: 2;
   background: #fff;
   border-right: 1px solid #eee;
-  padding: 0.4rem 0.5rem;
+  /* One line, centred in the row: a wrapped name would spill into the next row. */
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem;
   font-size: 0.85rem;
   box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .gantt-track {
   position: relative;
