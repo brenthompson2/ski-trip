@@ -105,24 +105,6 @@
           </template>
 
           <template v-if="currentView === 'Flights'">
-            <ul class="entries">
-              <li v-for="f in sortedFlights" :key="f.id" class="entry">
-                <span class="pill">{{ f.direction }}</span>
-                <strong>{{ f.airline }} {{ f.flightNumber }}</strong>
-                {{ f.fromAirport }} → {{ f.toAirport }}
-                <div class="meta">
-                  Departs {{ f.departLocal.replace('T', ' ') }} ({{ f.departTz }})<br>
-                  Arrives {{ f.arriveLocal.replace('T', ' ') }} ({{ f.arriveTz }})<br>
-                  <span v-if="f.confirmation && f.uid === myUid">Confirmation {{ f.confirmation }} · </span>{{ nameOf(f.uid) }}
-                </div>
-                <div v-if="f.uid === myUid" class="actions">
-                  <button type="button" @click="editFlight(f)">Edit</button>
-                  <button type="button" @click="removeFlight(f)">Delete</button>
-                </div>
-              </li>
-            </ul>
-            <p v-if="!flights.length" class="muted">No flights yet.</p>
-
             <button
               v-if="!showFlightForm && !editingFlightId"
               type="button"
@@ -163,25 +145,28 @@
               </div>
             </form>
 
-          </template>
-
-          <template v-if="currentView === 'Lodging'">
             <ul class="entries">
-              <li v-for="l in sortedLodging" :key="l.id" class="entry">
-                <strong>{{ l.propertyName }}</strong>
+              <li v-for="f in sortedFlights" :key="f.id" class="entry">
+                <span class="pill">{{ f.direction }}</span>
+                <strong>{{ f.airline }} {{ f.flightNumber }}</strong>
+                {{ f.fromAirport }} → {{ f.toAirport }}
                 <div class="meta">
-                  Check in {{ l.checkInLocal.replace('T', ' ') }} ({{ l.checkInTz }})<br>
-                  Check out {{ l.checkOutLocal.replace('T', ' ') }} ({{ l.checkOutTz }})<br>
-                  <span v-if="l.address">{{ l.address }} · </span>{{ nameOf(l.uid) }}
+                  Departs {{ f.departLocal.replace('T', ' ') }} ({{ f.departTz }})<br>
+                  Arrives {{ f.arriveLocal.replace('T', ' ') }} ({{ f.arriveTz }})<br>
+                  <span v-if="f.confirmation && f.uid === myUid">Confirmation {{ f.confirmation }} · </span>{{ nameOf(f.uid) }}
                 </div>
-                <div v-if="l.uid === myUid" class="actions">
-                  <button type="button" @click="editLodging(l)">Edit</button>
-                  <button type="button" @click="removeLodging(l)">Delete</button>
+                <div v-if="f.uid === myUid" class="actions">
+                  <button type="button" @click="editFlight(f)">Edit</button>
+                  <button type="button" @click="removeFlight(f)">Delete</button>
                 </div>
               </li>
             </ul>
-            <p v-if="!lodging.length" class="muted">No lodging yet.</p>
+            <p v-if="!flights.length" class="muted">No flights yet.</p>
 
+
+          </template>
+
+          <template v-if="currentView === 'Lodging'">
             <button
               v-if="!showLodgingForm && !editingLodgingId"
               type="button"
@@ -212,6 +197,23 @@
                 <button v-if="editingLodgingId" type="button" @click="cancelLodgingEdit">Cancel</button>
               </div>
             </form>
+
+            <ul class="entries">
+              <li v-for="l in sortedLodging" :key="l.id" class="entry">
+                <strong>{{ l.propertyName }}</strong>
+                <div class="meta">
+                  Check in {{ l.checkInLocal.replace('T', ' ') }} ({{ l.checkInTz }})<br>
+                  Check out {{ l.checkOutLocal.replace('T', ' ') }} ({{ l.checkOutTz }})<br>
+                  <span v-if="l.address">{{ l.address }} · </span>{{ nameOf(l.uid) }}
+                </div>
+                <div v-if="l.uid === myUid" class="actions">
+                  <button type="button" @click="editLodging(l)">Edit</button>
+                  <button type="button" @click="removeLodging(l)">Delete</button>
+                </div>
+              </li>
+            </ul>
+            <p v-if="!lodging.length" class="muted">No lodging yet.</p>
+
           </template>
 
           <template v-if="currentView === 'Members'">
