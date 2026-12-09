@@ -21,8 +21,8 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { tripId, linkGroups as LINK_GROUPS } from "./site-config.js";
-import { safeUrl, groupLinks } from "./links.js";
+import { tripId } from "./site-config.js";
+import { safeUrl, groupLinks, groupNames, canonicalGroup } from "./links.js";
 import { zonedToUtc, localDate, addDays } from "./time.js";
 import { weatherLabel, forecastUrl, hourlyForDay, linePoints, barRects } from "./weather.js";
 
@@ -321,7 +321,9 @@ createApp({
     }
 
     // ---- Links ----
-    const groupedLinks = computed(() => groupLinks(links.value, LINK_GROUPS, linkSearch.value));
+    // Groups are whatever the links use, so the picker always offers the groups already in the trip.
+    const linkGroupNames = computed(() => groupNames(links.value));
+    const groupedLinks = computed(() => groupLinks(links.value, linkSearch.value));
 
     function editLink(l) {
       editingLinkId.value = l.id;
@@ -336,12 +338,13 @@ createApp({
       linkError.value = "";
     }
     async function saveLink() {
-      linkError.value = missing(linkForm.value, ["name", "group", "url"]);
-      if (linkError.value) return;
       const l = linkForm.value;
+      const group = canonicalGroup(l.group || "", linkGroupNames.value);
+      linkError.value = missing({ ...l, group }, ["name", "group", "url"]);
+      if (linkError.value) return;
       const url = safeUrl(l.url);
       if (!url) return (linkError.value = "The link must start with https:// or http://.");
-      const data = { name: l.name.trim(), description: (l.description || "").trim(), url, group: l.group };
+      const data = { name: l.name.trim(), description: (l.description || "").trim(), url, group };
       try {
         if (editingLinkId.value) {
           await updateDoc(doc(db, "trips", tripId, "links", editingLinkId.value), {
@@ -640,7 +643,7 @@ createApp({
       linkForm,
       linkError,
       linkSearch,
-      linkGroups: LINK_GROUPS,
+      linkGroupNames,
       groupedLinks,
       safeUrl,
       editLink,

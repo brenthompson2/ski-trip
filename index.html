@@ -225,11 +225,17 @@
               <input v-model="linkForm.description" placeholder="Description (optional)">
               <input v-model="linkForm.url" type="url" placeholder="https://…" aria-label="Link address">
               <label>Group
-                <select v-model="linkForm.group">
-                  <option value="" disabled>Choose a group</option>
-                  <option v-for="g in linkGroups" :key="g" :value="g">{{ g }}</option>
-                </select>
+                <input v-model="linkForm.group" placeholder="Type a new group or tap one below" aria-label="Group">
               </label>
+              <div v-if="linkGroupNames.length" class="chips">
+                <button
+                  v-for="g in linkGroupNames"
+                  :key="g"
+                  type="button"
+                  :class="['chip', { on: linkForm.group.trim().toLowerCase() === g.toLowerCase() }]"
+                  @click="linkForm.group = g"
+                >{{ g }}</button>
+              </div>
               <p v-if="linkError" class="error">{{ linkError }}</p>
               <div class="actions">
                 <button class="google" type="submit">{{ editingLinkId ? 'Save changes' : 'Add link' }}</button>
