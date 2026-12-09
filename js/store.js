@@ -1,4 +1,4 @@
-// Shared state for every page: sign-in, the trip, its members and data, and joining.
+// Shared state for every page: sign-in, the trips the user can open, the selected trip and its data, and joining.
 // Loaded as a module so it can import Firebase. Vue is the classic global from index.html.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
@@ -20,11 +20,9 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { tripId } from "./site-config.js";
+import { tripId as siteTripId } from "./site-config.js";
 
-const { ref, computed } = Vue;
-
-export { tripId };
+const { ref, computed, watch } = Vue;
 
 export const TIME_ZONES = [
   "Asia/Tokyo",
@@ -54,85 +52,92 @@ const auth = getAuth(fbApp);
 export const db = getFirestore(fbApp);
 const provider = new GoogleAuthProvider();
 
+const LAST_TRIP_KEY = "lastTripId";
+
+// The selected trip's id. Pages import this binding and read it when they save, so it always
+// points at the trip on screen.
+export let tripId = localStorage.getItem(LAST_TRIP_KEY) || siteTripId;
+
 const user = ref(null);
 const authReady = ref(false);
 const authError = ref("");
-const trip = ref(null);
+const currentTripId = ref(tripId);
+const trip = ref(null); // the selected trip's document, or null
 const members = ref([]);
 const flights = ref([]);
 const lodging = ref([]);
 const links = ref([]);
 const todos = ref([]);
 const dataError = ref("");
-// True once the trip read has answered (with data or a denial), so non-members don't see a flash of join form.
+// True once the selected trip's read has answered (with data or a denial), so non-members don't see a flash of the join form.
 const tripLoaded = ref(false);
+const membershipIds = ref([]); // trips the user belongs to
+const membershipsLoaded = ref(false);
+const tripNames = ref({}); // id -> name, for the trips the user belongs to
+const allTrips = ref([]); // admins only: every trip in the database
 const isAdmin = ref(false);
 const inviteCode = ref("");
 const joinError = ref("");
 
-let stopListeners = [];
+let stopUser = [];
+let stopTrip = [];
+let stopAllTrips = null;
+const stopNames = new Map();
 
-// A user is a member when the trip lists their uid. Non-members get no trip data.
+// A user is a member when the selected trip lists their uid. Admins can open any trip without joining.
 const isMember = computed(() =>
   Boolean(user.value && trip.value && trip.value.memberUids.includes(user.value.uid))
 );
+const canView = computed(() => isMember.value || isAdmin.value);
 const myUid = computed(() => (user.value ? user.value.uid : null));
-const tripTz = computed(() => (trip.value && trip.value.timezone) || "Asia/Tokyo");
+const myRole = computed(() => {
+  const m = members.value.find((x) => x.id === myUid.value);
+  return m ? m.role : null;
+});
+const isOwner = computed(() => Boolean(trip.value && myUid.value === trip.value.ownerUid));
 // Authors can change their own entries; admins can change any entry in the trip.
 const canManage = (entry) => Boolean(entry.uid === myUid.value || isAdmin.value);
+const canEdit = computed(() => isAdmin.value || myRole.value === "owner" || myRole.value === "cohost");
+const tripTz = computed(() => (trip.value && trip.value.timezone) || "Asia/Tokyo");
 
 const nameOf = (uid) => {
   const m = members.value.find((x) => x.id === uid);
   return m ? m.displayName : "Unknown member";
 };
 
-// (Re)attach the trip listeners. Called on sign-in and again after joining, because
-// a read that failed for a non-member does not recover on its own.
-function startListeners(u) {
-  stopListeners.forEach((stop) => stop());
-  stopListeners = [];
-  trip.value = null;
-  members.value = [];
-  flights.value = [];
-  lodging.value = [];
-  links.value = [];
-  todos.value = [];
-  dataError.value = "";
-  tripLoaded.value = false;
+// The dropdown lists every trip for admins, otherwise the trips the user belongs to.
+// A trip the user is a member of is listed even if its membership entry is missing.
+const tripOptions = computed(() => {
+  if (isAdmin.value) return allTrips.value;
+  const opts = membershipIds.value.map((id) => ({ id, name: tripNames.value[id] || "Trip" }));
+  if (isMember.value && !opts.some((o) => o.id === currentTripId.value)) {
+    opts.unshift({ id: currentTripId.value, name: trip.value.name || "Untitled trip" });
+  }
+  return opts;
+});
+
+// Listeners that depend on the signed-in user: their trip list and admin flag.
+function attachUser(u) {
+  stopUser.forEach((stop) => stop());
+  stopUser = [];
+  stopNames.forEach((stop) => stop());
+  stopNames.clear();
+  membershipIds.value = [];
+  membershipsLoaded.value = false;
+  tripNames.value = {};
   isAdmin.value = false;
   if (!u) return;
 
-  // Only members see errors; a non-member is shown the join form instead.
-  const onError = (err) => {
-    tripLoaded.value = true;
-    if (isMember.value) dataError.value = err.message;
-  };
-  const listen = (ref_, target) =>
+  stopUser.push(
     onSnapshot(
-      target,
+      collection(db, "users", u.uid, "memberships"),
       (snap) => {
-        ref_.value = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        membershipIds.value = snap.docs.map((d) => d.id);
+        membershipsLoaded.value = true;
       },
-      onError
-    );
-
-  stopListeners.push(
-    onSnapshot(
-      doc(db, "trips", tripId),
-      (snap) => {
-        trip.value = snap.exists() ? snap.data() : null;
-        tripLoaded.value = true;
-      },
-      onError
+      () => (membershipsLoaded.value = true)
     ),
-    listen(members, collection(db, "trips", tripId, "members")),
-    listen(flights, collection(db, "trips", tripId, "flights")),
-    listen(lodging, collection(db, "trips", tripId, "lodging")),
-    listen(links, collection(db, "trips", tripId, "links")),
-    listen(todos, collection(db, "trips", tripId, "todos"))
-  );
-  // Only admins can read their own admins/{uid} doc, so a denial means "not an admin".
-  stopListeners.push(
+    // Only admins can read their own admins/{uid} doc, so a denial means "not an admin".
     onSnapshot(
       doc(db, "admins", u.uid),
       (snap) => (isAdmin.value = snap.exists()),
@@ -141,11 +146,105 @@ function startListeners(u) {
   );
 }
 
+// Listeners for the selected trip: its document and everything under it.
+// Called whenever the user or the selected trip changes.
+function attachTrip() {
+  stopTrip.forEach((stop) => stop());
+  stopTrip = [];
+  trip.value = null;
+  members.value = [];
+  flights.value = [];
+  lodging.value = [];
+  links.value = [];
+  todos.value = [];
+  dataError.value = "";
+  tripLoaded.value = false;
+  if (!user.value) return;
+
+  const id = currentTripId.value;
+  // Only people who can see the trip see errors; anyone else is shown the join form instead.
+  const onError = (err) => {
+    tripLoaded.value = true;
+    if (canView.value) dataError.value = err.message;
+  };
+  const listen = (target, list) =>
+    onSnapshot(
+      target,
+      (snap) => (list.value = snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      onError
+    );
+
+  stopTrip.push(
+    onSnapshot(
+      doc(db, "trips", id),
+      (snap) => {
+        trip.value = snap.exists() ? snap.data() : null;
+        tripLoaded.value = true;
+      },
+      onError
+    ),
+    listen(collection(db, "trips", id, "members"), members),
+    listen(collection(db, "trips", id, "flights"), flights),
+    listen(collection(db, "trips", id, "lodging"), lodging),
+    listen(collection(db, "trips", id, "links"), links),
+    listen(collection(db, "trips", id, "todos"), todos)
+  );
+}
+
+// Switch the whole app to another trip, and remember the choice on this device.
+function selectTrip(id) {
+  currentTripId.value = id;
+  tripId = id;
+  localStorage.setItem(LAST_TRIP_KEY, id);
+  attachTrip();
+}
+
+// Admins: keep the list of every trip while they are an admin.
+watch(isAdmin, (admin) => {
+  if (stopAllTrips) stopAllTrips();
+  stopAllTrips = null;
+  allTrips.value = [];
+  if (!admin || !user.value) return;
+  stopAllTrips = onSnapshot(
+    collection(db, "trips"),
+    (snap) => (allTrips.value = snap.docs.map((d) => ({ id: d.id, name: d.data().name || "Untitled trip" }))),
+    (err) => (dataError.value = err.message)
+  );
+});
+
+// One listener per trip the user belongs to, so the dropdown can show names.
+watch(membershipIds, (ids) => {
+  for (const [id, stop] of stopNames) {
+    if (!ids.includes(id)) {
+      stop();
+      stopNames.delete(id);
+    }
+  }
+  for (const id of ids) {
+    if (stopNames.has(id)) continue;
+    stopNames.set(
+      id,
+      onSnapshot(
+        doc(db, "trips", id),
+        (snap) => (tripNames.value = { ...tripNames.value, [id]: snap.exists() ? snap.data().name || "Untitled trip" : "" }),
+        () => {}
+      )
+    );
+  }
+});
+
+// If the selected trip can't be opened (not a member, not an admin), move to the first trip that can.
+watch([tripOptions, canView, tripLoaded, membershipsLoaded], () => {
+  const opts = tripOptions.value;
+  if (membershipsLoaded.value && tripLoaded.value && !canView.value && opts.length) selectTrip(opts[0].id);
+});
+
 // Fires on load and on every sign-in or sign-out; Firebase restores a session on refresh.
 onAuthStateChanged(auth, (u) => {
   user.value = u;
   authReady.value = true;
-  startListeners(u);
+  attachUser(u);
+  attachTrip();
   if (u) {
     // Profile copy for the members list. A failure here shouldn't block the trip.
     setDoc(
@@ -165,7 +264,7 @@ async function signIn() {
   }
 }
 
-// Join: check the invite, add my uid to the trip, then write my member doc and membership.
+// Join: check the invite, add my uid to its trip, write my member doc and membership, then open that trip.
 async function joinTrip() {
   joinError.value = "";
   const code = inviteCode.value.trim();
@@ -173,17 +272,17 @@ async function joinTrip() {
   try {
     const invite = await getDoc(doc(db, "invites", code));
     if (!invite.exists()) return (joinError.value = "That invite code was not found.");
-    if (invite.data().tripId !== tripId) return (joinError.value = "That invite is for a different trip.");
+    const target = invite.data().tripId;
 
     const u = user.value;
-    await updateDoc(doc(db, "trips", tripId), { memberUids: arrayUnion(u.uid) });
-    await setDoc(doc(db, "trips", tripId, "members", u.uid), {
+    await updateDoc(doc(db, "trips", target), { memberUids: arrayUnion(u.uid) });
+    await setDoc(doc(db, "trips", target, "members", u.uid), {
       displayName: u.displayName || u.email || "Member",
       role: "member",
     });
-    await setDoc(doc(db, "users", u.uid, "memberships", tripId), { joinedAt: serverTimestamp() });
+    await setDoc(doc(db, "users", u.uid, "memberships", target), { joinedAt: serverTimestamp() });
     inviteCode.value = "";
-    startListeners(u);
+    selectTrip(target);
   } catch (err) {
     joinError.value = err.message;
   }
@@ -202,12 +301,21 @@ export const store = {
   todos,
   dataError,
   tripLoaded,
+  membershipsLoaded,
   isAdmin,
   isMember,
+  canView,
+  canEdit,
+  canManage,
+  isOwner,
+  myRole,
   myUid,
   tripTz,
   nameOf,
-  canManage,
+  currentTripId,
+  tripOptions,
+  allTrips,
+  selectTrip,
   inviteCode,
   joinError,
   joinTrip,

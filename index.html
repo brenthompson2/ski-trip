@@ -13,11 +13,33 @@
   </svg>
   <div id="app">
     <header class="site-header">
-      <h1>{{ title }}</h1>
-      <p class="tagline">{{ tagline }}</p>
-      <div v-if="user" class="user-bar">
-        <span>Signed in as {{ user.displayName || user.email }}</span>
-        <button class="linklike" @click="logout">Sign out</button>
+      <div class="header-bar">
+        <h1 class="header-title">
+          <select v-if="user && tripOptions.length" v-model="selectedTripId" class="trip-title" aria-label="Trip">
+            <option v-for="t in tripOptions" :key="t.id" :value="t.id">{{ t.name }}</option>
+          </select>
+          <template v-else>{{ trip && trip.name ? trip.name : title }}</template>
+        </h1>
+        <div v-if="user" class="user-menu">
+          <button
+            type="button"
+            class="user-btn"
+            aria-label="Account"
+            :aria-expanded="userMenuOpen ? 'true' : 'false'"
+            @click="userMenuOpen = !userMenuOpen"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+            </svg>
+          </button>
+          <template v-if="userMenuOpen">
+            <div class="user-backdrop" @click="userMenuOpen = false"></div>
+            <div class="user-panel">
+              <p class="user-name">{{ user.displayName || user.email }}</p>
+              <button type="button" class="linklike" @click="logout">Sign out</button>
+            </div>
+          </template>
+        </div>
       </div>
     </header>
 
@@ -31,11 +53,11 @@
       <p v-if="authError" class="error">{{ authError }}</p>
     </section>
 
-    <section v-else-if="!tripLoaded" class="signin">
+    <section v-else-if="!membershipsLoaded || !tripLoaded" class="signin">
       <p>Loading trip…</p>
     </section>
 
-    <section v-else-if="!isMember" class="signin">
+    <section v-else-if="!canView && !isAdmin" class="signin">
       <h2>Join the trip</h2>
       <form class="form" @submit.prevent="joinTrip">
         <input v-model="inviteCode" placeholder="Invite code" aria-label="Invite code" autocomplete="off">

@@ -16,6 +16,10 @@ export default {
   setup({ trip, flights, lodging, tripTz }) {
     const weatherError = ref("");
     const weatherLoading = ref(false);
+    // The forecast needs coordinates; a location name alone is not enough.
+    const hasCoords = computed(() =>
+      Boolean(trip.value && trip.value.location && trip.value.location.latitude != null)
+    );
 
     // Trip dates come from the flights and lodging entries, in trip-local dates.
     const weatherRange = computed(() => {
@@ -82,7 +86,7 @@ export default {
       const t = trip.value;
       const win = forecastWindow.value;
       weatherError.value = "";
-      if (!t || !t.location || !win) return;
+      if (!t || !hasCoords.value || !win) return;
       weatherLoading.value = true;
       try {
         const res = await fetch(
@@ -130,6 +134,7 @@ export default {
       chart,
       loadWeather,
       trip,
+      hasCoords,
       dayLabel,
     };
   },

@@ -8,10 +8,11 @@ import guests from "../views/guests.js";
 import weather from "../views/weather.js";
 import links from "../views/links.js";
 import todos from "../views/todos.js";
+import trip from "../views/trip.js";
 
-const { createApp, ref } = Vue;
+const { createApp, ref, computed } = Vue;
 
-const pages = [overview, flights, lodging, guests, weather, links, todos];
+const pages = [overview, flights, lodging, guests, weather, links, todos, trip];
 
 // Fetch every template before mounting, so a page never renders half-loaded.
 // A page whose template fails shows its own error; the other pages still work.
@@ -32,12 +33,23 @@ await Promise.all(
 const app = createApp({
   setup() {
     const currentView = ref("Overview");
+    const userMenuOpen = ref(false);
     return {
       ...store,
       title: "Japan Ski Trip Planner",
-      tagline: "Planning the trip, together",
       currentView,
+      userMenuOpen,
       views: pages.map((p) => p.name),
+      // Closing the account panel first, so it doesn't reopen when the next user signs in.
+      logout: () => {
+        userMenuOpen.value = false;
+        return store.logout();
+      },
+      // The header's trip dropdown: reads the selected trip and switches it.
+      selectedTripId: computed({
+        get: () => store.currentTripId.value,
+        set: (id) => store.selectTrip(id),
+      }),
     };
   },
 });
