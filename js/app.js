@@ -317,6 +317,8 @@ createApp({
       authError,
       trip,
       members,
+      flights,
+      lodging,
       isMember,
       tripLoaded,
       nameOf,
