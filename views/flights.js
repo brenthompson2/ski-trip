@@ -1,6 +1,7 @@
 // Flights: anyone in the trip can add; only the author can change or delete.
 import { db, tripId, TIME_ZONES, missing } from "../js/store.js";
 import { zonedToUtc } from "../js/lib/time.js";
+import { flightRows, filterFlightRows, sortFlightRows } from "../js/lib/flights.js";
 import {
   addDoc,
   collection,
@@ -29,18 +30,54 @@ const emptyFlight = () => ({
 export default {
   name: "Flights",
   view: "views/flights.html",
-  setup({ flights, myUid, nameOf, canManage }) {
+  setup({ flights, members, myUid, nameOf, canManage }) {
     const flightForm = ref(emptyFlight());
     const editingFlightId = ref(null);
     const flightError = ref("");
     const showFlightForm = ref(false);
 
-    // Flights sorted by departure instant, so the list reads in trip order across zones.
-    const sortedFlights = computed(() =>
+    // My flights are the cards, in departure order across zones.
+    const myFlights = computed(() =>
       flights.value
+        .filter((f) => f.uid === myUid.value)
         .slice()
         .sort((a, b) => zonedToUtc(a.departLocal, a.departTz) - zonedToUtc(b.departLocal, b.departTz))
     );
+
+    // All flights grid: sorted by departure unless a column is picked; filters narrow the rows.
+    const flightTextFilter = ref("");
+    const flightDirFilter = ref("all");
+    const flightUserFilter = ref([]);
+    const flightUserOpen = ref(false);
+    const flightSort = ref({ key: "departs", dir: "asc" });
+    const allFlightsRows = computed(() =>
+      sortFlightRows(
+        filterFlightRows(flightRows(flights.value, members.value), {
+          text: flightTextFilter.value,
+          direction: flightDirFilter.value,
+          uids: flightUserFilter.value,
+        }),
+        flightSort.value.key,
+        flightSort.value.dir
+      )
+    );
+    // Clicking the active column flips its direction; clicking another column sorts by it ascending.
+    function sortBy(key) {
+      const dir = flightSort.value.key === key && flightSort.value.dir === "asc" ? "desc" : "asc";
+      flightSort.value = { key, dir };
+    }
+    const sortArrow = (key) =>
+      flightSort.value.key !== key ? "" : flightSort.value.dir === "asc" ? " ▲" : " ▼";
+    // Clicking a name toggles it in the filter. No names selected means everyone.
+    function toggleUser(uid) {
+      const ids = flightUserFilter.value;
+      flightUserFilter.value = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
+    }
+    const userFilterLabel = computed(() => {
+      const picked = members.value.filter((m) => flightUserFilter.value.includes(m.id)).map((m) => m.displayName);
+      if (!picked.length) return "Everyone";
+      return picked.length <= 2 ? picked.join(", ") : picked.length + " people";
+    });
 
     function editFlight(f) {
       editingFlightId.value = f.id;
@@ -95,7 +132,16 @@ export default {
       editingFlightId,
       flightError,
       showFlightForm,
-      sortedFlights,
+      myFlights,
+      allFlightsRows,
+      flightTextFilter,
+      flightDirFilter,
+      flightUserFilter,
+      flightUserOpen,
+      sortBy,
+      sortArrow,
+      toggleUser,
+      userFilterLabel,
       timeZones: TIME_ZONES,
       myUid,
       nameOf,
