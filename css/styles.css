@@ -144,6 +144,19 @@ body {
 }
 .muted { color: var(--muted); }
 
+/* Todos */
+.inline { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0.25rem 0 0.5rem; font-size: 0.9rem; }
+.todo-line { display: flex; align-items: flex-start; gap: 0.6rem; cursor: pointer; }
+.todo-line input { margin-top: 0.3rem; width: 1.1rem; height: 1.1rem; }
+.todo.done span { text-decoration: line-through; color: var(--muted); }
+.member-todos { margin: 0.5rem 0; }
+.member-todos summary {
+  cursor: pointer;
+  padding: 0.5rem 0;
+  font-weight: 600;
+  color: var(--indigo);
+}
+
 /* Links */
 .search {
   width: 100%;

@@ -23,6 +23,7 @@ import {
 import { firebaseConfig } from "./firebase-config.js";
 import { tripId } from "./site-config.js";
 import { safeUrl, groupLinks, groupNames, canonicalGroup } from "./links.js";
+import { sortTodos, todosByMember } from "./todos.js";
 import { zonedToUtc, localDate, addDays } from "./time.js";
 import { weatherLabel, forecastUrl, hourlyForDay, linePoints, barRects } from "./weather.js";
 
@@ -76,6 +77,7 @@ const emptyLodging = () => ({
 });
 
 const emptyLink = () => ({ name: "", description: "", url: "", group: "" });
+const emptyTodo = () => ({ text: "", dueDate: "" });
 
 // Required-field check shared by the forms. Returns an error message or "".
 function missing(form, fields) {
@@ -113,6 +115,12 @@ createApp({
     const linkForm = ref(emptyLink());
     const linkError = ref("");
     const linkSearch = ref("");
+    const todos = ref([]);
+    const showTodoForm = ref(false);
+    const editingTodoId = ref(null);
+    const todoForm = ref(emptyTodo());
+    const todoError = ref("");
+    const hideDoneTodos = ref(false);
     const isAdmin = ref(false);
     const newInviteCode = ref("");
     const inviteError = ref("");
@@ -372,6 +380,69 @@ createApp({
       }
     }
 
+    // ---- Todos ----
+    // My todos are editable; everyone's are read-only and grouped by member.
+    const myTodos = computed(() => {
+      const mine = sortTodos(todos.value.filter((t) => t.uid === myUid.value));
+      return hideDoneTodos.value ? mine.filter((t) => !t.done) : mine;
+    });
+    const everyoneTodos = computed(() => todosByMember(todos.value, members.value, hideDoneTodos.value));
+
+    function editTodo(t) {
+      editingTodoId.value = t.id;
+      todoForm.value = { text: t.text, dueDate: t.dueDate || "" };
+      todoError.value = "";
+    }
+    function cancelTodoEdit() {
+      editingTodoId.value = null;
+      showTodoForm.value = false;
+      todoForm.value = emptyTodo();
+      todoError.value = "";
+    }
+    async function saveTodo() {
+      const text = todoForm.value.text.trim();
+      if (!text) return (todoError.value = "Please enter the todo.");
+      const data = { text, dueDate: todoForm.value.dueDate || "" };
+      try {
+        if (editingTodoId.value) {
+          // Editing keeps the done flag as it is.
+          await updateDoc(doc(db, "trips", tripId, "todos", editingTodoId.value), {
+            ...data,
+            uid: myUid.value,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await addDoc(collection(db, "trips", tripId, "todos"), {
+            ...data,
+            uid: myUid.value,
+            done: false,
+            createdAt: serverTimestamp(),
+          });
+        }
+        cancelTodoEdit();
+      } catch (err) {
+        todoError.value = err.message;
+      }
+    }
+    async function toggleTodo(t) {
+      try {
+        await updateDoc(doc(db, "trips", tripId, "todos", t.id), {
+          done: !t.done,
+          uid: myUid.value,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        todoError.value = err.message;
+      }
+    }
+    async function removeTodo(t) {
+      try {
+        await deleteDoc(doc(db, "trips", tripId, "todos", t.id));
+      } catch (err) {
+        todoError.value = err.message;
+      }
+    }
+
     const nameOf = (uid) => {
       const m = members.value.find((x) => x.id === uid);
       return m ? m.displayName : "Unknown member";
@@ -399,6 +470,7 @@ createApp({
       flights.value = [];
       lodging.value = [];
       links.value = [];
+      todos.value = [];
       dataError.value = "";
       tripLoaded.value = false;
       isAdmin.value = false;
@@ -431,7 +503,8 @@ createApp({
         listen(members, collection(db, "trips", tripId, "members")),
         listen(flights, collection(db, "trips", tripId, "flights")),
         listen(lodging, collection(db, "trips", tripId, "lodging")),
-        listen(links, collection(db, "trips", tripId, "links"))
+        listen(links, collection(db, "trips", tripId, "links")),
+        listen(todos, collection(db, "trips", tripId, "todos"))
       );
       // Only admins can read their own admins/{uid} doc, so a denial means "not an admin".
       stopListeners.push(
@@ -644,6 +717,19 @@ createApp({
       linkError,
       linkSearch,
       linkGroupNames,
+      todos,
+      showTodoForm,
+      editingTodoId,
+      todoForm,
+      todoError,
+      hideDoneTodos,
+      myTodos,
+      everyoneTodos,
+      editTodo,
+      cancelTodoEdit,
+      saveTodo,
+      toggleTodo,
+      removeTodo,
       groupedLinks,
       safeUrl,
       editLink,

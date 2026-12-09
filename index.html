@@ -218,6 +218,57 @@
 
           </template>
 
+          <template v-if="currentView === 'Todos'">
+            <p v-if="todoError && !showTodoForm && !editingTodoId" class="error">{{ todoError }}</p>
+
+            <h3>My todos</h3>
+            <label class="inline"><input type="checkbox" v-model="hideDoneTodos"> Hide completed</label>
+            <button v-if="!showTodoForm && !editingTodoId" type="button" class="add-btn" @click="showTodoForm = true">+ Add a todo</button>
+
+            <form v-if="showTodoForm || editingTodoId" class="form" @submit.prevent="saveTodo">
+              <h4>{{ editingTodoId ? 'Edit todo' : 'Add a todo' }}</h4>
+              <input v-model="todoForm.text" placeholder="What needs doing?" aria-label="Todo">
+              <label>Due (optional)
+                <input type="date" v-model="todoForm.dueDate">
+              </label>
+              <p v-if="todoError" class="error">{{ todoError }}</p>
+              <div class="actions">
+                <button class="google" type="submit">{{ editingTodoId ? 'Save changes' : 'Add todo' }}</button>
+                <button type="button" @click="cancelTodoEdit">Cancel</button>
+              </div>
+            </form>
+
+            <ul class="entries">
+              <li v-for="t in myTodos" :key="t.id" :class="['entry', 'todo', { done: t.done }]">
+                <label class="todo-line">
+                  <input type="checkbox" :checked="t.done" @change="toggleTodo(t)" :aria-label="'Mark done: ' + t.text">
+                  <span>{{ t.text }}</span>
+                </label>
+                <div v-if="t.dueDate" class="meta">Due {{ t.dueDate }}</div>
+                <div class="actions">
+                  <button type="button" @click="editTodo(t)">Edit</button>
+                  <button type="button" @click="removeTodo(t)">Delete</button>
+                </div>
+              </li>
+            </ul>
+            <p v-if="!myTodos.length" class="muted">Nothing here yet.</p>
+
+            <h3>Everyone's todos</h3>
+            <details v-for="g in everyoneTodos" :key="g.uid" class="member-todos">
+              <summary>{{ g.name }} <span class="meta">{{ g.open }} open · {{ g.done }} done</span></summary>
+              <ul class="entries">
+                <li v-for="t in g.items" :key="t.id" :class="['entry', 'todo', { done: t.done }]">
+                  <label class="todo-line">
+                    <input type="checkbox" :checked="t.done" disabled>
+                    <span>{{ t.text }}</span>
+                  </label>
+                  <div v-if="t.dueDate" class="meta">Due {{ t.dueDate }}</div>
+                </li>
+              </ul>
+              <p v-if="!g.items.length" class="muted">Nothing to show.</p>
+            </details>
+          </template>
+
           <template v-if="currentView === 'Links'">
             <p v-if="linkError && !showLinkForm && !editingLinkId" class="error">{{ linkError }}</p>
             <button v-if="!showLinkForm && !editingLinkId" type="button" class="add-btn" @click="showLinkForm = true">+ Add a link</button>
@@ -340,7 +391,7 @@
             <p v-else-if="selected.data.address">{{ selected.data.address }}</p>
           </div>
 
-          <p v-if="!['Overview', 'Flights', 'Lodging', 'Guests', 'Weather', 'Links'].includes(currentView)">Coming soon.</p>
+          <p v-if="!['Overview', 'Flights', 'Lodging', 'Guests', 'Weather', 'Links', 'Todos'].includes(currentView)">Coming soon.</p>
         </section>
       </main>
     </template>
