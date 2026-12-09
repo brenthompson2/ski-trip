@@ -54,9 +54,6 @@
         <section class="view">
           <h2>{{ currentView }}</h2>
           <p v-if="dataError" class="error">{{ dataError }}</p>
-          <div v-if="trip" class="trip-card">
-            <h3>{{ trip.name }}</h3>
-          </div>
 
           <template v-if="currentView === 'Overview'">
             <h3>Timeline</h3>
