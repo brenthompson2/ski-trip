@@ -11,26 +11,42 @@
     <header class="site-header">
       <h1>{{ title }}</h1>
       <p class="tagline">{{ tagline }}</p>
+      <div v-if="user" class="user-bar">
+        <span>Signed in as {{ user.displayName || user.email }}</span>
+        <button class="linklike" @click="logout">Sign out</button>
+      </div>
     </header>
 
-    <nav class="site-nav">
-      <button
-        v-for="view in views"
-        :key="view"
-        :class="{ active: currentView === view }"
-        @click="currentView = view"
-      >{{ view }}</button>
-    </nav>
+    <section v-if="!authReady" class="signin">
+      <p>Loading…</p>
+    </section>
 
-    <main>
-      <section class="view">
-        <h2>{{ currentView }}</h2>
-        <p>Coming soon.</p>
-      </section>
-    </main>
+    <section v-else-if="!user" class="signin">
+      <h2>Sign in to plan the trip</h2>
+      <button class="google" @click="signIn">Sign in with Google</button>
+      <p v-if="authError" class="error">{{ authError }}</p>
+    </section>
+
+    <template v-else>
+      <nav class="site-nav">
+        <button
+          v-for="view in views"
+          :key="view"
+          :class="{ active: currentView === view }"
+          @click="currentView = view"
+        >{{ view }}</button>
+      </nav>
+
+      <main>
+        <section class="view">
+          <h2>{{ currentView }}</h2>
+          <p>Coming soon.</p>
+        </section>
+      </main>
+    </template>
   </div>
 
   <script src="js/vendor/vue.global.prod.js"></script>
-  <script src="js/app.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
