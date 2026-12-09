@@ -128,13 +128,6 @@ body {
 }
 .error { color: var(--vermilion); }
 
-.trip-card {
-  background: var(--washi);
-  border: 1px solid var(--matcha);
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
-}
 .trip-card h3 { margin: 0 0 0.5rem; color: var(--indigo); }
 .trip-card h4 { margin: 0.75rem 0 0.25rem; }
 .form {
@@ -166,6 +159,7 @@ body {
   font: inherit;
   cursor: pointer;
 }
+.form .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .form .actions .google { background: var(--vermilion); border-color: var(--vermilion); color: var(--washi); }
 .entries { list-style: none; padding: 0; margin: 0.5rem 0; }
 .entry {
@@ -477,3 +471,13 @@ body {
 main { padding: 1rem; }
 .view h2 { margin: 0 0 0.5rem; color: var(--indigo); }
 .view p { color: var(--muted); }
+
+/* Trip details card on the Overview page */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.card-head h3 { margin: 0.5rem 0; }
+
+
+/* Header dialogs: join a trip, or create one */
+.dialog-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.3); z-index: 20; display: flex; justify-content: center; align-items: flex-start; padding: 4rem 1rem 1rem; overflow-y: auto; }
+.dialog { width: min(32rem, 100%); background: var(--washi); border-radius: 10px; padding: 1rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+.dialog .card-head h3 { margin: 0; }
