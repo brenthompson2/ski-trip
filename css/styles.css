@@ -162,6 +162,11 @@ body {
 .form .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .form .actions .google { background: var(--vermilion); border-color: var(--vermilion); color: var(--washi); }
 .entries { list-style: none; padding: 0; margin: 0.5rem 0; }
+/* Wide screens: arrivals and departures side by side. Phones stack them. */
+.flight-columns { display: grid; gap: 0 1.5rem; }
+@media (min-width: 900px) {
+  .flight-columns { grid-template-columns: 1fr 1fr; align-items: start; }
+}
 .entry {
   border-left: 4px solid var(--indigo);
   background: #fff;
