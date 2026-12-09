@@ -190,8 +190,8 @@
     <li><span class="status-icon">✅</span> <strong>8. Travel page (Gantt chart)</strong> (done; built as the Overview timeline)</li>
     <li><span class="status-icon">⬜</span> <strong>9. Weather page</strong></li>
     <li><span class="status-icon">⬜</span> <strong>10. Links page</strong></li>
-    <li><span class="status-icon">⬜</span> <strong>11. Split pages into templates</strong></li>
-    <li><span class="status-icon">⬜</span> <strong>12. Todos page</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>11. Todos page</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>12. Split pages into templates</strong></li>
     <li><span class="status-icon">⬜</span> <strong>13. Improve admin controls</strong></li>
     <li><span class="status-icon">⬜</span> <strong>14. Trip selection and trip admin</strong></li>
     <li><span class="status-icon">⬜</span> <strong>15. Trip theme and cover image</strong></li>
@@ -538,27 +538,7 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
 </section>
 
 <section class="step">
-  <div class="step-header"><span class="step-num">11</span><h2>Split pages into templates</h2><span class="badge">⬜ Not started</span></div>
-  <p>Give each tab its own component, with its template in its own file, so pages can be changed without editing one large <code>index.html</code>. This uses Vue's runtime compiler, so no build step is needed.</p>
-  <div class="label">Steps</div>
-  <ol>
-    <li><strong>Shared state:</strong> move the signed-in user, trip, members, flights, lodging, admin flag, and the active trip into <code>js/store.js</code>. Each page reads from the store, so components don't need a long list of props.</li>
-    <li><strong>Templates:</strong> move each tab's markup to <code>views/overview.html</code>, <code>views/flights.html</code>, <code>views/lodging.html</code>, and <code>views/guests.html</code>. Build the Weather, Links, and Todos pages from the start as <code>views/weather.html</code>, <code>views/links.html</code>, and <code>views/todos.html</code>. If Weather or Links were built inline earlier, move them here too.</li>
-    <li><strong>Components:</strong> one file per page in <code>js/pages/</code>, each exporting a component. Its <code>template</code> is loaded with <code>fetch</code> from its file in <code>views/</code>, and its logic comes from the store plus any helpers it needs.</li>
-    <li><strong>Loading:</strong> fetch all templates before the app mounts, so a page never renders half-loaded. If a fetch fails, show an error on that page, not a blank screen.</li>
-    <li><strong>Shell:</strong> <code>index.html</code> keeps only the header, the sign-in and join gates, the tab bar, and the page slot (<code>&lt;component :is&gt;</code>). It should end up well under 100 lines.</li>
-  </ol>
-  <div class="label">Notes</div>
-  <ul>
-    <li>This needs a local server or GitHub Pages, the same as now. <code>fetch</code> doesn't work from <code>file://</code>.</li>
-    <li>Single-file <code>.vue</code> components are not used, since they need a build step, which the plan rules out.</li>
-    <li>The blank-page bug from earlier (a render error that wiped the whole view) is less likely with small components. A failed page should still show its own error message.</li>
-  </ul>
-  <p class="done-when"><strong>Done when:</strong> each page renders from its own template file, the behavior matches the current app, <code>index.html</code> is the shell only, and a missing template file shows an error on its page rather than a blank screen.</p>
-</section>
-
-<section class="step">
-  <div class="step-header"><span class="step-num">12</span><h2>Todos page</h2><span class="badge">⬜ Not started</span></div>
+  <div class="step-header"><span class="step-num">11</span><h2>Todos page</h2><span class="badge">⬜ Not started</span></div>
   <p>Each person maintains their own todo list. Everyone in the trip can read everyone's todos, but only the owner can create, edit, check off, or delete their own items.</p>
   <div class="label">Steps</div>
   <ol>
@@ -583,6 +563,26 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
     <li>Member names come from the <code>members</code> subcollection, so todos display the person's name rather than a raw uid.</li>
   </ul>
   <p class="done-when"><strong>Done when:</strong> one member sees another's todos as read-only, cannot edit them even through the console or a modified client, and changes made on one screen appear on the other without a refresh.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">12</span><h2>Split pages into templates</h2><span class="badge">⬜ Not started</span></div>
+  <p>Give each tab its own component, with its template in its own file, so pages can be changed without editing one large <code>index.html</code>. This uses Vue's runtime compiler, so no build step is needed.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li><strong>Shared state:</strong> move the signed-in user, trip, members, flights, lodging, admin flag, and the active trip into <code>js/store.js</code>. Each page reads from the store, so components don't need a long list of props.</li>
+    <li><strong>Templates:</strong> move each tab's markup to <code>views/overview.html</code>, <code>views/flights.html</code>, <code>views/lodging.html</code>, and <code>views/guests.html</code>. Build the Weather, Links, and Todos pages from the start as <code>views/weather.html</code>, <code>views/links.html</code>, and <code>views/todos.html</code>. If Weather or Links were built inline earlier, move them here too.</li>
+    <li><strong>Components:</strong> one file per page in <code>js/pages/</code>, each exporting a component. Its <code>template</code> is loaded with <code>fetch</code> from its file in <code>views/</code>, and its logic comes from the store plus any helpers it needs.</li>
+    <li><strong>Loading:</strong> fetch all templates before the app mounts, so a page never renders half-loaded. If a fetch fails, show an error on that page, not a blank screen.</li>
+    <li><strong>Shell:</strong> <code>index.html</code> keeps only the header, the sign-in and join gates, the tab bar, and the page slot (<code>&lt;component :is&gt;</code>). It should end up well under 100 lines.</li>
+  </ol>
+  <div class="label">Notes</div>
+  <ul>
+    <li>This needs a local server or GitHub Pages, the same as now. <code>fetch</code> doesn't work from <code>file://</code>.</li>
+    <li>Single-file <code>.vue</code> components are not used, since they need a build step, which the plan rules out.</li>
+    <li>The blank-page bug from earlier (a render error that wiped the whole view) is less likely with small components. A failed page should still show its own error message.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> each page renders from its own template file, the behavior matches the current app, <code>index.html</code> is the shell only, and a missing template file shows an error on its page rather than a blank screen.</p>
 </section>
 
 <div class="group-title">Admin</div>
