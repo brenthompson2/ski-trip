@@ -316,10 +316,9 @@ body {
   overflow: hidden;
 }
 .gantt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-/* Fill most of the screen, so a few members need no vertical scroll; the rows share the extra height. */
-.gantt-canvas { position: relative; display: flex; flex-direction: column; min-height: 70vh; }
-.gantt-row { display: flex; border-top: 1px solid #eee; flex: 1 0 auto; }
-.gantt-head { border-top: 0; font-size: 0.75rem; color: var(--muted); flex: none; }
+.gantt-canvas { position: relative; }
+.gantt-row { display: flex; border-top: 1px solid #eee; }
+.gantt-head { border-top: 0; font-size: 0.75rem; color: var(--muted); }
 .gantt-label {
   flex: none;
   width: 110px;
