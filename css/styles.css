@@ -160,6 +160,20 @@ body {
 }
 .filters input { flex: 1 1 10rem; }
 .grid-wrap { overflow-x: auto; border: 1px solid var(--matcha); border-radius: 8px; background: #fff; }
+.grid .filter-row th { background: var(--washi); padding: 0.4rem 0.6rem; }
+.grid .filter-row input, .grid .filter-row select {
+  font: inherit;
+  font-size: 0.85rem;
+  width: 100%;
+  min-width: 6rem;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid var(--matcha);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--sumi);
+  text-transform: none;
+  letter-spacing: normal;
+}
 .grid { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .grid th, .grid td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid #eee; white-space: nowrap; }
 .grid th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }

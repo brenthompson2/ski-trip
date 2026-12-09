@@ -254,22 +254,31 @@
             <p v-if="!myTodos.length" class="muted">Nothing here yet.</p>
 
             <h3>Everyone's todos</h3>
-            <div class="filters">
-              <input v-model="todoNameFilter" type="search" placeholder="Filter by name" aria-label="Filter by name">
-              <select v-model="todoStatusFilter" aria-label="Filter by status">
-                <option value="all">All</option>
-                <option value="open">Open</option>
-                <option value="done">Done</option>
-              </select>
-            </div>
             <div class="grid-wrap">
               <table class="grid">
                 <thead>
                   <tr>
-                    <th>Status</th>
-                    <th>Name</th>
-                    <th>User</th>
-                    <th><button type="button" class="sort" @click="toggleDueSort">Due {{ todoDueDir === 'asc' ? '▲' : '▼' }}</button></th>
+                    <th><button type="button" class="sort" @click="sortBy('done')">Status{{ sortArrow('done') }}</button></th>
+                    <th><button type="button" class="sort" @click="sortBy('text')">Name{{ sortArrow('text') }}</button></th>
+                    <th><button type="button" class="sort" @click="sortBy('user')">User{{ sortArrow('user') }}</button></th>
+                    <th><button type="button" class="sort" @click="sortBy('dueDate')">Due{{ sortArrow('dueDate') }}</button></th>
+                  </tr>
+                  <tr class="filter-row">
+                    <th>
+                      <select v-model="todoStatusFilter" aria-label="Filter by status">
+                        <option value="all">All</option>
+                        <option value="open">Open</option>
+                        <option value="done">Done</option>
+                      </select>
+                    </th>
+                    <th><input v-model="todoNameFilter" type="search" placeholder="Filter" aria-label="Filter by name"></th>
+                    <th>
+                      <select v-model="todoUserFilter" aria-label="Filter by user">
+                        <option value="">Everyone</option>
+                        <option v-for="m in members" :key="m.id" :value="m.id">{{ m.displayName }}</option>
+                      </select>
+                    </th>
+                    <th></th>
                   </tr>
                 </thead>
                 <tbody>

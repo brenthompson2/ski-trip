@@ -23,23 +23,34 @@ export function todoRows(todos, members) {
     }));
 }
 
-// Keep rows whose name contains the text (case-insensitive) and whose status matches: "all", "open", or "done".
-export function filterRows(rows, { name = "", status = "all" }) {
+// Keep rows matching all filters:
+//  name: text contained in the todo name (case-insensitive)
+//  status: "all", "open", or "done"
+//  uid: the owner's uid, or "" for everyone
+export function filterRows(rows, { name = "", status = "all", uid = "" } = {}) {
   const q = name.trim().toLowerCase();
   return rows.filter(
     (r) =>
       (!q || r.text.toLowerCase().includes(q)) &&
-      (status === "all" || (status === "open" ? !r.done : r.done))
+      (status === "all" || (status === "open" ? !r.done : r.done)) &&
+      (!uid || r.uid === uid)
   );
 }
 
-// Sort by due date, "asc" or "desc". Undated rows always go last.
-export function sortByDue(rows, dir) {
+// Sort by a column: "done" (open first when asc), "text", "user", or "dueDate".
+// Undated rows always go last, whichever way the due date is sorted.
+export function sortRows(rows, key, dir) {
   const sign = dir === "desc" ? -1 : 1;
+  const compare = {
+    done: (a, b) => Number(a.done) - Number(b.done),
+    text: (a, b) => a.text.localeCompare(b.text),
+    user: (a, b) => a.user.localeCompare(b.user),
+    dueDate: (a, b) => a.dueDate.localeCompare(b.dueDate),
+  }[key];
   return rows.slice().sort((a, b) => {
-    if (!a.dueDate && !b.dueDate) return 0;
-    if (!a.dueDate) return 1;
-    if (!b.dueDate) return -1;
-    return sign * a.dueDate.localeCompare(b.dueDate);
+    if (key === "dueDate" && (!a.dueDate || !b.dueDate)) {
+      return (a.dueDate ? 0 : 1) - (b.dueDate ? 0 : 1);
+    }
+    return sign * compare(a, b) || a.text.localeCompare(b.text);
   });
 }

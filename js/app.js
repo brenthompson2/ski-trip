@@ -23,7 +23,7 @@ import {
 import { firebaseConfig } from "./firebase-config.js";
 import { tripId } from "./site-config.js";
 import { safeUrl, groupLinks, groupNames, canonicalGroup } from "./links.js";
-import { sortTodos, todoRows, filterRows, sortByDue } from "./todos.js";
+import { sortTodos, todoRows, filterRows, sortRows } from "./todos.js";
 import { zonedToUtc, localDate, addDays } from "./time.js";
 import { weatherLabel, forecastUrl, hourlyForDay, linePoints, barRects } from "./weather.js";
 
@@ -123,7 +123,8 @@ createApp({
     const hideDoneTodos = ref(false);
     const todoNameFilter = ref("");
     const todoStatusFilter = ref("all");
-    const todoDueDir = ref("asc");
+    const todoUserFilter = ref("");
+    const todoSort = ref({ key: "dueDate", dir: "asc" });
     const isAdmin = ref(false);
     const newInviteCode = ref("");
     const inviteError = ref("");
@@ -390,15 +391,23 @@ createApp({
       return hideDoneTodos.value ? mine.filter((t) => !t.done) : mine;
     });
     const everyoneRows = computed(() =>
-      sortByDue(
+      sortRows(
         filterRows(todoRows(todos.value, members.value), {
           name: todoNameFilter.value,
           status: todoStatusFilter.value,
+          uid: todoUserFilter.value,
         }),
-        todoDueDir.value
+        todoSort.value.key,
+        todoSort.value.dir
       )
     );
-    const toggleDueSort = () => (todoDueDir.value = todoDueDir.value === "asc" ? "desc" : "asc");
+    // Clicking the active column flips its direction; clicking another column sorts by it ascending.
+    function sortBy(key) {
+      const dir = todoSort.value.key === key && todoSort.value.dir === "asc" ? "desc" : "asc";
+      todoSort.value = { key, dir };
+    }
+    const sortArrow = (key) =>
+      todoSort.value.key !== key ? "" : todoSort.value.dir === "asc" ? " ▲" : " ▼";
 
     function editTodo(t) {
       editingTodoId.value = t.id;
@@ -739,8 +748,9 @@ createApp({
       everyoneRows,
       todoNameFilter,
       todoStatusFilter,
-      todoDueDir,
-      toggleDueSort,
+      todoUserFilter,
+      sortBy,
+      sortArrow,
       editTodo,
       cancelTodoEdit,
       saveTodo,
