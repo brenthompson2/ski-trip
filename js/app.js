@@ -21,7 +21,8 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { tripId } from "./site-config.js";
+import { tripId, linkGroups as LINK_GROUPS } from "./site-config.js";
+import { safeUrl, groupLinks } from "./links.js";
 import { zonedToUtc, localDate, addDays } from "./time.js";
 import { weatherLabel, forecastUrl, hourlyForDay, linePoints, barRects } from "./weather.js";
 
@@ -74,7 +75,9 @@ const emptyLodging = () => ({
   notes: "",
 });
 
-// Required-field check shared by both forms. Returns an error message or "".
+const emptyLink = () => ({ name: "", description: "", url: "", group: "" });
+
+// Required-field check shared by the forms. Returns an error message or "".
 function missing(form, fields) {
   const empty = fields.filter((f) => !form[f]);
   return empty.length ? "Please fill in: " + empty.join(", ") : "";
@@ -104,6 +107,12 @@ createApp({
     const editingLodgingId = ref(null);
     const lodgingError = ref("");
     const showLodgingForm = ref(false);
+    const links = ref([]);
+    const showLinkForm = ref(false);
+    const editingLinkId = ref(null);
+    const linkForm = ref(emptyLink());
+    const linkError = ref("");
+    const linkSearch = ref("");
     const isAdmin = ref(false);
     const newInviteCode = ref("");
     const inviteError = ref("");
@@ -311,6 +320,55 @@ createApp({
       }
     }
 
+    // ---- Links ----
+    const groupedLinks = computed(() => groupLinks(links.value, LINK_GROUPS, linkSearch.value));
+
+    function editLink(l) {
+      editingLinkId.value = l.id;
+      const { id, uid, createdAt, updatedAt, ...fields } = l;
+      linkForm.value = fields;
+      linkError.value = "";
+    }
+    function cancelLinkEdit() {
+      editingLinkId.value = null;
+      showLinkForm.value = false;
+      linkForm.value = emptyLink();
+      linkError.value = "";
+    }
+    async function saveLink() {
+      linkError.value = missing(linkForm.value, ["name", "group", "url"]);
+      if (linkError.value) return;
+      const l = linkForm.value;
+      const url = safeUrl(l.url);
+      if (!url) return (linkError.value = "The link must start with https:// or http://.");
+      const data = { name: l.name.trim(), description: (l.description || "").trim(), url, group: l.group };
+      try {
+        if (editingLinkId.value) {
+          await updateDoc(doc(db, "trips", tripId, "links", editingLinkId.value), {
+            ...data,
+            uid: myUid.value,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await addDoc(collection(db, "trips", tripId, "links"), {
+            ...data,
+            uid: myUid.value,
+            createdAt: serverTimestamp(),
+          });
+        }
+        cancelLinkEdit();
+      } catch (err) {
+        linkError.value = err.message;
+      }
+    }
+    async function removeLink(l) {
+      try {
+        await deleteDoc(doc(db, "trips", tripId, "links", l.id));
+      } catch (err) {
+        linkError.value = err.message;
+      }
+    }
+
     const nameOf = (uid) => {
       const m = members.value.find((x) => x.id === uid);
       return m ? m.displayName : "Unknown member";
@@ -337,6 +395,7 @@ createApp({
       members.value = [];
       flights.value = [];
       lodging.value = [];
+      links.value = [];
       dataError.value = "";
       tripLoaded.value = false;
       isAdmin.value = false;
@@ -368,7 +427,8 @@ createApp({
         ),
         listen(members, collection(db, "trips", tripId, "members")),
         listen(flights, collection(db, "trips", tripId, "flights")),
-        listen(lodging, collection(db, "trips", tripId, "lodging"))
+        listen(lodging, collection(db, "trips", tripId, "lodging")),
+        listen(links, collection(db, "trips", tripId, "links"))
       );
       // Only admins can read their own admins/{uid} doc, so a denial means "not an admin".
       stopListeners.push(
@@ -574,6 +634,19 @@ createApp({
       flightError,
       showFlightForm,
       showLodgingForm,
+      links,
+      showLinkForm,
+      editingLinkId,
+      linkForm,
+      linkError,
+      linkSearch,
+      linkGroups: LINK_GROUPS,
+      groupedLinks,
+      safeUrl,
+      editLink,
+      cancelLinkEdit,
+      saveLink,
+      removeLink,
       isAdmin,
       newInviteCode,
       inviteError,

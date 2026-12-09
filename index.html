@@ -216,6 +216,50 @@
 
           </template>
 
+          <template v-if="currentView === 'Links'">
+            <button v-if="!showLinkForm && !editingLinkId" type="button" class="add-btn" @click="showLinkForm = true">+ Add a link</button>
+
+            <form v-if="showLinkForm || editingLinkId" class="form" @submit.prevent="saveLink">
+              <h4>{{ editingLinkId ? 'Edit your link' : 'Add a link' }}</h4>
+              <input v-model="linkForm.name" placeholder="Name">
+              <input v-model="linkForm.description" placeholder="Description (optional)">
+              <input v-model="linkForm.url" type="url" placeholder="https://…" aria-label="Link address">
+              <label>Group
+                <select v-model="linkForm.group">
+                  <option value="" disabled>Choose a group</option>
+                  <option v-for="g in linkGroups" :key="g" :value="g">{{ g }}</option>
+                </select>
+              </label>
+              <p v-if="linkError" class="error">{{ linkError }}</p>
+              <div class="actions">
+                <button class="google" type="submit">{{ editingLinkId ? 'Save changes' : 'Add link' }}</button>
+                <button type="button" @click="cancelLinkEdit">Cancel</button>
+              </div>
+            </form>
+
+            <input v-model="linkSearch" class="search" type="search" placeholder="Search links" aria-label="Search links">
+
+            <section v-for="g in groupedLinks" :key="g.group" class="link-group">
+              <h3>{{ g.group }}</h3>
+              <ul class="entries">
+                <li v-for="l in g.items" :key="l.id" class="entry">
+                  <a v-if="safeUrl(l.url)" :href="safeUrl(l.url)" target="_blank" rel="noopener">{{ l.name }}</a>
+                  <strong v-else>{{ l.name }}</strong>
+                  <div class="meta">
+                    <span v-if="l.description">{{ l.description }}<br></span>
+                    {{ nameOf(l.uid) }}
+                  </div>
+                  <div v-if="l.uid === myUid" class="actions">
+                    <button type="button" @click="editLink(l)">Edit</button>
+                    <button type="button" @click="removeLink(l)">Delete</button>
+                  </div>
+                </li>
+              </ul>
+            </section>
+            <p v-if="!links.length" class="muted">No links yet.</p>
+            <p v-else-if="!groupedLinks.length" class="muted">No links match your search.</p>
+          </template>
+
           <template v-if="currentView === 'Guests'">
             <button v-if="isAdmin" type="button" class="add-btn" @click="createInvite">+ Invite guest</button>
             <p v-if="newInviteCode" class="invite">New invite code: <code>{{ newInviteCode }}</code></p>
@@ -287,7 +331,7 @@
             <p v-else-if="selected.data.address">{{ selected.data.address }}</p>
           </div>
 
-          <p v-if="!['Overview', 'Flights', 'Lodging', 'Guests', 'Weather'].includes(currentView)">Coming soon.</p>
+          <p v-if="!['Overview', 'Flights', 'Lodging', 'Guests', 'Weather', 'Links'].includes(currentView)">Coming soon.</p>
         </section>
       </main>
     </template>
