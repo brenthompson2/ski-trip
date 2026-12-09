@@ -40,6 +40,15 @@
       <main>
         <section class="view">
           <h2>{{ currentView }}</h2>
+          <p v-if="dataError" class="error">{{ dataError }}</p>
+          <div v-if="trip" class="trip-card">
+            <h3>{{ trip.name }}</h3>
+            <h4>Members</h4>
+            <ul>
+              <li v-for="m in members" :key="m.id">{{ m.displayName }} <span class="role">{{ m.role }}</span></li>
+            </ul>
+          </div>
+          <p v-else-if="!dataError">Loading trip…</p>
           <p>Coming soon.</p>
         </section>
       </main>
