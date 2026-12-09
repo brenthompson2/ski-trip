@@ -15,8 +15,10 @@
     <header class="site-header">
       <div class="header-bar">
         <h1 class="header-title">
-          <select v-if="user && tripOptions.length" v-model="selectedTripId" class="trip-title" aria-label="Trip">
+          <select v-if="user && (tripOptions.length || isAdmin)" :value="currentTripId" class="trip-title" aria-label="Trip" @change="pickTrip">
             <option v-for="t in tripOptions" :key="t.id" :value="t.id">{{ t.name }}</option>
+            <option value="__join">Join a trip…</option>
+            <option v-if="isAdmin" value="__new">New trip…</option>
           </select>
           <template v-else>{{ trip && trip.name ? trip.name : title }}</template>
         </h1>
@@ -78,12 +80,29 @@
 
       <main>
         <section class="view">
-          <h2>{{ currentView }}</h2>
+          <h2>{{ currentView === 'Overview' && trip && trip.name ? trip.name : currentView }}</h2>
           <p v-if="dataError" class="error">{{ dataError }}</p>
           <component :is="currentView" />
         </section>
       </main>
     </template>
+
+    <div v-if="tripDialog" class="dialog-backdrop" @click.self="closeDialog">
+      <div class="dialog" role="dialog" :aria-label="tripDialog === 'join' ? 'Join a trip' : 'New trip'">
+        <div class="card-head">
+          <h3>{{ tripDialog === 'join' ? 'Join a trip' : 'New trip' }}</h3>
+          <button type="button" class="linklike" @click="closeDialog">Close</button>
+        </div>
+        <template v-if="tripDialog === 'join'">
+          <form class="form" @submit.prevent="joinFromDialog">
+            <input v-model="inviteCode" placeholder="Invite code" aria-label="Invite code" autocomplete="off">
+            <div class="actions"><button class="google" type="submit">Join</button></div>
+          </form>
+          <p v-if="joinError" class="error">{{ joinError }}</p>
+        </template>
+        <TripForm v-else mode="create" :done="closeDialog" />
+      </div>
+    </div>
   </div>
 
   <script src="js/vendor/vue.global.prod.js"></script>

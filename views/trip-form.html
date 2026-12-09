@@ -1,0 +1,33 @@
+<form class="form" @submit.prevent="save">
+  <h4>{{ mode === 'create' ? 'New trip' : 'Edit trip details' }}</h4>
+  <label>Name
+    <input v-model="form.name" placeholder="e.g. 2027-02 Japan Ski Trip" aria-label="Name">
+  </label>
+  <label>Timezone
+    <select v-model="form.timezone" aria-label="Trip timezone">
+      <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
+    </select>
+  </label>
+  <div class="dates">
+    <label>Start date
+      <input v-model="form.startDate" type="date" aria-label="Start date">
+    </label>
+    <label>End date
+      <input v-model="form.endDate" type="date" aria-label="End date">
+    </label>
+  </div>
+  <label>Location
+    <input v-model="form.locationName" placeholder="e.g. Sapporo, Japan" aria-label="Location">
+  </label>
+  <label>Latitude (optional, for the forecast)
+    <input v-model="form.latitude" inputmode="decimal" placeholder="e.g. 43.0618" aria-label="Latitude">
+  </label>
+  <label>Longitude (optional, for the forecast)
+    <input v-model="form.longitude" inputmode="decimal" placeholder="e.g. 141.3545" aria-label="Longitude">
+  </label>
+  <p v-if="formError" class="error">{{ formError }}</p>
+  <div class="actions">
+    <button class="google" type="submit">{{ mode === 'create' ? 'Create trip' : 'Save changes' }}</button>
+    <button type="button" @click="cancel">Cancel</button>
+  </div>
+</form>

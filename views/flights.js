@@ -44,6 +44,12 @@ export default {
         .sort((a, b) => zonedToUtc(a.departLocal, a.departTz) - zonedToUtc(b.departLocal, b.departTz))
     );
 
+    // On wide screens the cards split into two columns: arrivals on the left, departures on the right.
+    const flightGroups = computed(() => [
+      { title: "Arrivals", empty: "No arrivals yet.", items: myFlights.value.filter((f) => f.direction === "arrival") },
+      { title: "Departures", empty: "No departures yet.", items: myFlights.value.filter((f) => f.direction === "departure") },
+    ]);
+
     // All flights grid: sorted by departure unless a column is picked; filters narrow the rows.
     const flightTextFilter = ref("");
     const flightDirFilter = ref("all");
@@ -133,6 +139,7 @@ export default {
       flightError,
       showFlightForm,
       myFlights,
+      flightGroups,
       allFlightsRows,
       flightTextFilter,
       flightDirFilter,
