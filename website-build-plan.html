@@ -193,9 +193,10 @@
     <li><span class="status-icon">✅</span> <strong>11. Todos page</strong> (done)</li>
     <li><span class="status-icon">✅</span> <strong>12. Split pages into templates</strong> (done)</li>
     <li><span class="status-icon">✅</span> <strong>13. Improve admin controls</strong> (done)</li>
-    <li><span class="status-icon">⬜</span> <strong>14. Trip selection and trip admin</strong></li>
-    <li><span class="status-icon">⬜</span> <strong>15. Improve website UX</strong></li>
-    <li><span class="status-icon">⬜</span> <strong>16. Trip theme and cover image</strong></li>
+    <li><span class="status-icon">✅</span> <strong>14. Add data grid for flights</strong> (done)</li>
+    <li><span class="status-icon">⬜</span> <strong>15. Trip selection and trip admin</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>16. Improve website UX</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>17. Trip theme and cover image</strong></li>
   </ul>
 </section>
 
@@ -611,35 +612,56 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
 <div class="group-title">Trips</div>
 
 <section class="step">
-  <div class="step-header"><span class="step-num">14</span><h2>Trip selection and trip admin</h2><span class="badge">⬜ Not started</span></div>
+  <div class="step-header"><span class="step-num">14</span><h2>Add data grid for flights</h2><span class="badge done">✅ Done</span></div>
+  <p>On the Flights tab, show <strong>My flights</strong> as the existing cards, and <strong>All flights</strong> as a sortable, filterable grid, the same way the Todos page does for todos.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li><strong>Layout:</strong> the Flights tab has two sections. "My flights" keeps the existing cards and their edit controls. "All flights" is the grid.</li>
+    <li><strong>Columns:</strong> direction, flight (airline and number), route (from → to), departs and arrives (local time with the zone labelled), and booked by (the member's name). Confirmation codes stay off the grid, as they are off the cards for everyone but the author.</li>
+    <li><strong>Sorting:</strong> click a column header to sort, and click it again to reverse. The default is departure time as an instant, so flights line up in trip order across time zones, as the cards do.</li>
+    <li><strong>Filters:</strong> direction, free text (airline, flight number, airports), and member, using the same tap-to-toggle picker as the Todos page.</li>
+    <li><strong>Admin controls:</strong> admins get Edit and Delete on each row, following the same rules as the cards (Step 13).</li>
+  </ol>
+  <div class="label">Notes</div>
+  <ul>
+    <li>Reuse the sort and filter approach from the Todos grid, so both grids behave the same. Shared helpers go in <code>js/lib/</code> if the code repeats.</li>
+    <li>No rules changes: the grid reads the same flight documents the cards already read.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> the Flights tab shows my flights as cards and all flights in a sortable, filterable grid, and the grid's Edit and Delete follow the same rules as the cards.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">15</span><h2>Trip selection and trip admin</h2><span class="badge">⬜ Not started</span></div>
   <p>Let a user switch between the trips they belong to, and let admins manage every trip. The site stops being tied to one trip; the trip shown is chosen by the user.</p>
   <div class="label">Steps</div>
   <ol>
     <li><strong>No trips:</strong> if a signed-in user has no entries under <code>users/{uid}/memberships</code>, show a prompt to enter an invite code. This reuses the join flow from Step 7.</li>
     <li><strong>Trip dropdown:</strong> if the user has one or more trips, show a dropdown in the top-left of the header listing those trip names. Changing it switches the whole app to that trip, including the timeline, flights, lodging, and guests. Remember the last choice on the device.</li>
     <li><strong>Trip list:</strong> load the trips named in the user's memberships, one listener per trip doc. Entries under a trip are read from <code>trips/{tripId}</code> only after the trip is selected.</li>
-    <li><strong>Admin list:</strong> admins see every trip in <code>trips</code>, not just the ones they're in, and can open any of them.</li>
-    <li><strong>Admin create and edit:</strong> an admin form for a trip's name, timezone, location, and owner. Creating a trip writes <code>trips/{tripId}</code> with <code>ownerUid</code> and <code>memberUids</code>, then the owner's member doc with <code>role: "owner"</code> and a membership entry.</li>
-    <li><strong>Admin delete:</strong> deleting a trip removes its subcollections (members, flights, lodging, itinerary, links, todos) and its invites, then the trip doc and the memberships that point at it.</li>
+    <li><strong>Admin list:</strong> admins see every trip in <code>trips</code>, not just the ones they're in, and can view and edit any of them without joining.</li>
+    <li><strong>Admin create and edit:</strong> an admin form for a trip's name, timezone, and location. The location is entered by name (for example, "Sapporo, Japan"); latitude and longitude are optional and only needed for the forecast. Creating a trip makes the admin its owner: it writes <code>trips/{tripId}</code> with <code>ownerUid</code> and <code>memberUids</code>, then the admin's member doc with <code>role: "owner"</code> and a membership entry. Ownership can be transferred to another member, and the admin can then leave the trip.</li>
+    <li><strong>Admin delete:</strong> deleting a trip works child first, so no subrecords are orphaned. Delete the subcollections (members, flights, lodging, itinerary, links, todos) and the trip's invites, then the memberships that point at the trip, and the trip doc last. If a step fails, the trip doc still exists, so the admin can retry.</li>
+    <li><strong>Last trip:</strong> remember the last trip selected in <code>localStorage</code>, per device.</li>
     <li><strong>Site config:</strong> keep <code>js/site-config.js</code> as an optional default trip, used only when the user has none selected yet.</li>
   </ol>
   <div class="label">Rules changes</div>
   <ul>
-    <li><code>trips/{tripId}</code>: allow read and list for admins (<code>isAdmin()</code>), in addition to members.</li>
+    <li><code>trips/{tripId}</code>: allow read and update for admins (<code>isAdmin()</code>), in addition to members. Subcollections (members, flights, lodging, links, todos, itinerary) get the same admin read access, so admins can view and edit a trip they haven't joined.</li>
     <li><code>invites/{code}</code>: admins list invites, as in Step 13.</li>
     <li>Creating a trip stays admin-only. This is the same rule that was already in place for the trip-creation step.</li>
   </ul>
   <div class="label">Notes</div>
   <ul>
-    <li><strong>This changes an earlier decision.</strong> The Decisions section says each trip gets its own site. Step 14 makes one site show many trips. The per-site trip ID becomes a fallback only.</li>
+    <li><strong>This changes an earlier decision.</strong> The Decisions section says each trip gets its own site. Step 15 makes one site show many trips. The per-site trip ID becomes a fallback only.</li>
     <li>Deleting a trip from the client means deleting subcollection docs one by one. That works for a small trip, but a full recursive delete is safer with the Firebase CLI later. <code>shortcut: client-side subcollection delete, upgrade to a recursive delete tool if trips grow large</code></li>
-    <li>Membership entries pointing at a deleted trip should be removed in the same flow, or the dropdown will show a dead entry.</li>
+    <li>Memberships are removed before the trip doc, so no user's dropdown is left pointing at a deleted trip.</li>
+    <li>Admins need delete access to every subcollection, including itinerary, for the child-first delete to work. The itinerary rule currently allows members only, so the rules change covers it.</li>
   </ul>
   <p class="done-when"><strong>Done when:</strong> a new user with no trips is asked for an invite code and lands on that trip after joining; a user with two trips can switch between them from the top-left dropdown; an admin can see, create, edit, and delete trips, including trips they aren't a member of, and a non-admin can't.</p>
 </section>
 
 <section class="step">
-  <div class="step-header"><span class="step-num">15</span><h2>Improve website UX</h2><span class="badge">⬜ Not started</span></div>
+  <div class="step-header"><span class="step-num">16</span><h2>Improve website UX</h2><span class="badge">⬜ Not started</span></div>
   <p>Make the app feel like one streamlined surface. Adding and editing should happen on the card the data lives on, not in a separate form far from it. Design the pattern once, then apply it to every entity page.</p>
   <div class="label">Steps</div>
   <ol>
@@ -662,13 +684,13 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
 </section>
 
 <section class="step">
-  <div class="step-header"><span class="step-num">16</span><h2>Trip theme and cover image</h2><span class="badge">⬜ Not started</span></div>
+  <div class="step-header"><span class="step-num">17</span><h2>Trip theme and cover image</h2><span class="badge">⬜ Not started</span></div>
   <p>Let the trip's owner choose a color scheme and a cover image for the trip. The theme applies to that trip's pages and to the trip picker, so each trip looks like its own.</p>
   <div class="label">Steps</div>
   <ol>
     <li><strong>Data:</strong> add a <code>theme</code> map to <code>trips/{tripId}</code>: <code>palette</code> (a key from a fixed list of palettes, such as the current indigo, vermilion, washi, and matcha set plus a few more) and <code>coverUrl</code> (an https link, or empty for none).</li>
     <li><strong>Palettes:</strong> define the palette list in <code>js/themes.js</code>. Each palette sets the same CSS variables the app already uses (<code>--indigo</code>, <code>--vermilion</code>, <code>--washi</code>, <code>--matcha</code>, <code>--sumi</code>, <code>--muted</code>), so no page needs changes.</li>
-    <li><strong>Apply:</strong> when a trip loads, set those variables on the root element. Switching trips in the Step 14 dropdown switches the theme too.</li>
+    <li><strong>Apply:</strong> when a trip loads, set those variables on the root element. Switching trips in the Step 15 dropdown switches the theme too.</li>
     <li><strong>Cover:</strong> show the cover image as a banner at the top of the Overview tab, with the trip name over it. Use a fixed height, <code>object-fit: cover</code>, and a plain background if the image fails to load.</li>
     <li><strong>Owner form:</strong> on the Overview tab, the owner sees an "Edit theme" button that opens a small form: palette picker with a live preview, and a cover URL field. Validate that the URL starts with <code>https://</code> before saving.</li>
     <li><strong>Contrast check:</strong> each palette must pass a contrast check for its text on its background, so the theme is still readable. Check this when the palette list is written, not at runtime.</li>
@@ -676,7 +698,7 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
   <div class="label">Rules changes</div>
   <ul>
     <li><code>trips/{tripId}</code> update: the owner can change <code>theme</code>. Co-hosts cannot, so add <code>theme</code> to the list of fields co-hosts may not change, alongside <code>ownerUid</code> and <code>memberUids</code>.</li>
-    <li>Admins can change the theme too, as part of Step 14's trip admin.</li>
+    <li>Admins can change the theme too, as part of Step 15's trip admin.</li>
   </ul>
   <div class="label">Notes</div>
   <ul>
