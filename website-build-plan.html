@@ -308,7 +308,7 @@ python3 -m http.server 8000
   <p>Create the database and write security rules before any data is stored. Rules are what keep trip data private to members and protect each person's todos.</p>
   <div class="label">Steps</div>
   <ol>
-    <li>In the Firebase console, create a Firestore database in production mode. Pick a region close to the group, such as <code>asia-northeast1</code> (Tokyo).</li>
+    <li>In the Firebase console, create a Firestore database in production mode. Use the location <code>us-west3</code> (Salt Lake City), chosen because most users are in the US. The location is permanent once set, so it can't be changed later.</li>
     <li>Replace the default rules with the rules below.</li>
     <li>Create the core collections: <code>users</code> (with <code>users/{uid}/memberships</code>), and under each trip <code>members</code>, <code>flights</code>, <code>lodging</code>, <code>itinerary</code>, <code>links</code>, and <code>todos</code>.</li>
     <li>Create one test trip manually in the console with your uid in <code>memberUids</code> and <code>ownerUid</code>, add <code>trips/{tripId}/members/{uid}</code> for yourself with <code>role: "owner"</code>, and confirm your app can read it.</li>
