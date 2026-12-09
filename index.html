@@ -72,7 +72,7 @@
                 <div class="meta">
                   Departs {{ f.departLocal.replace('T', ' ') }} ({{ f.departTz }})<br>
                   Arrives {{ f.arriveLocal.replace('T', ' ') }} ({{ f.arriveTz }})<br>
-                  <span v-if="f.confirmation">Confirmation {{ f.confirmation }} · </span>{{ nameOf(f.uid) }}
+                  <span v-if="f.confirmation && f.uid === myUid">Confirmation {{ f.confirmation }} · </span>{{ nameOf(f.uid) }}
                 </div>
                 <div v-if="f.uid === myUid" class="actions">
                   <button type="button" @click="editFlight(f)">Edit</button>
@@ -106,7 +106,7 @@
                   <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
                 </select>
               </label>
-              <input v-model="flightForm.confirmation" placeholder="Confirmation code">
+              <input v-model="flightForm.confirmation" placeholder="Confirmation code (optional)" aria-label="Confirmation code, optional">
               <textarea v-model="flightForm.notes" placeholder="Notes"></textarea>
               <p v-if="flightError" class="error">{{ flightError }}</p>
               <div class="actions">
