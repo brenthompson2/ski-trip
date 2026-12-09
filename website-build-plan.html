@@ -151,7 +151,8 @@
   <h2>Decisions</h2>
   <ul>
     <li><strong>Multi-trip database, one trip per site for now.</strong> Every trip's data lives under <code>trips/{tripId}</code>, so the database already holds many trips. Each user's trip list lives in <code>users/{uid}/memberships/{tripId}</code>, written when they join. This site shows only the Japan trip, set by its <code>tripId</code> in the site config.</li>
-    <li><strong>Admins.</strong> Only accounts listed in <code>admins/{uid}</code> (the organizer) can create, edit, or delete trips and invites.</li>
+    <li><strong>Admins.</strong> Accounts listed in <code>admins/{uid}</code> (the organizer) can create, edit, or delete trips and invites. Trip creation stays admin-only until the feature opens to users; then the creator becomes the owner.</li>
+    <li><strong>Roles per trip.</strong> Each member doc in <code>trips/{tripId}/members/{uid}</code> has a <code>role</code>: <code>owner</code> (full control, including ownership and membership), <code>cohost</code> (edits trip details such as name, dates, location, and link groups, but not <code>ownerUid</code> or <code>memberUids</code>), or <code>member</code>. Only the owner sets roles. Anyone can change their own display name, not their role.</li>
     <li><strong>Joining.</strong> Invite codes are long random document IDs in <code>invites/{code}</code>. A signed-in user can read an invite only by its exact code, never list them. A joining user may add only their own uid to a trip's <code>memberUids</code>.</li>
     <li><strong>Ownership.</strong> Each person edits only their own member name, flights, lodging, links, and todos. Everyone in the trip can read them. The itinerary is deferred; members can read and write it for now.</li>
     <li><strong>Times.</strong> Show every time in its local time. Inputs show the IANA time zone beside each time, so it's clear what is being entered.</li>
@@ -310,7 +311,7 @@ python3 -m http.server 8000
     <li>In the Firebase console, create a Firestore database in production mode. Pick a region close to the group, such as <code>asia-northeast1</code> (Tokyo).</li>
     <li>Replace the default rules with the rules below.</li>
     <li>Create the core collections: <code>users</code> (with <code>users/{uid}/memberships</code>), and under each trip <code>members</code>, <code>flights</code>, <code>lodging</code>, <code>itinerary</code>, <code>links</code>, and <code>todos</code>.</li>
-    <li>Create one test trip manually in the console with your uid in <code>memberUids</code>, and confirm your app can read it.</li>
+    <li>Create one test trip manually in the console with your uid in <code>memberUids</code> and <code>ownerUid</code>, add <code>trips/{tripId}/members/{uid}</code> for yourself with <code>role: "owner"</code>, and confirm your app can read it.</li>
   </ol>
   <div class="label">Rule sketch</div>
   <pre><code>rules_version = '2';
@@ -423,7 +424,7 @@ service cloud.firestore {
   <div class="label">Steps</div>
   <ol>
     <li>Admin-only trip setup. The admin creates <code>trips/{tripId}</code> with <code>ownerUid</code>, <code>memberUids</code>, and the trip location (name, latitude, longitude, timezone) for the weather page. Then they write <code>invites/{code}</code> with a long random code as the document ID, pointing at the trip. This can be a console step or a small admin page.</li>
-    <li>Add a join flow: enter an invite code, read <code>invites/{code}</code> to get the <code>tripId</code>, add your uid to <code>memberUids</code>, then store your display name under <code>trips/{tripId}/members/{uid}</code>, and finally write <code>users/{uid}/memberships/{tripId}</code> so the trip shows in your list.</li>
+    <li>Add a join flow: enter an invite code, read <code>invites/{code}</code> to get the <code>tripId</code>, add your uid to <code>memberUids</code>, then store your display name and <code>role: "member"</code> under <code>trips/{tripId}/members/{uid}</code>, and finally write <code>users/{uid}/memberships/{tripId}</code> so the trip shows in your list.</li>
     <li>Build a flight form with fields: direction (arrival or departure), airline, flight number, departure and arrival airports, and confirmation code and notes. For each end, enter a local date and time with its IANA timezone shown right beside it (for example, "Departs 11:45 · America/Los_Angeles"). The timezone defaults from the airport and can be changed from a dropdown, so it's clear which zone is being entered.</li>
     <li>On submit, write to <code>trips/{tripId}/flights</code> with the current <code>uid</code> and a server timestamp. Validate that required fields are present and that the arrival time is after the departure time.</li>
     <li>Show the signed-in user's own flights in a list with edit and delete actions, and allow editing only entries where <code>uid</code> matches.</li>

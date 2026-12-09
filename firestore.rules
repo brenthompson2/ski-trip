@@ -9,6 +9,13 @@ service cloud.firestore {
       return isSignedIn()
         && request.auth.uid in get(/databases/$(database)/documents/trips/$(tripId)).data.memberUids;
     }
+    // True if the signed-in user's member doc on this trip has one of the given roles.
+    // Roles: 'owner' (full control), 'cohost' (edit trip details), 'member'.
+    function roleIn(tripId, roles) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid)).data.role in roles;
+    }
     function isOwnDoc() {
       return isSignedIn() && request.resource.data.uid == request.auth.uid;
     }
@@ -45,20 +52,44 @@ service cloud.firestore {
 
     match /trips/{tripId} {
       allow read: if isMember(tripId);
-      allow create, delete: if isAdmin();
-      // Admins edit any trip. A joining user may only append their own uid to memberUids.
+
+      // Creating trips is admin-only for now. To open it to users later, allow
+      // create when ownerUid and memberUids name the creator, e.g.
+      // request.resource.data.ownerUid == request.auth.uid.
+      allow create: if isAdmin();
+      allow delete: if isAdmin() || roleIn(tripId, ['owner']);
+
       allow update: if isAdmin()
+        // Owner edits anything, including ownerUid and memberUids.
+        || roleIn(tripId, ['owner'])
+        // Co-hosts edit trip details (name, dates, location, link groups) but not ownership or membership.
+        || (roleIn(tripId, ['cohost'])
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerUid', 'memberUids']))
+        // Joining: a signed-in non-member may only append their own uid to memberUids.
         || (isSignedIn()
             && !(request.auth.uid in resource.data.memberUids)
             && request.resource.data.memberUids == resource.data.memberUids.concat([request.auth.uid])
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids']));
     }
 
-    // Members: everyone in the trip reads; each person writes only their own member doc.
+    // Members: everyone in the trip reads. Role is set by the owner.
+    //  - A user can join as 'member' if the trip lists them in memberUids.
+    //  - The creator of a trip can write their own doc as 'owner'.
+    //  - Owner changes other people's roles (including promoting to 'cohost').
+    //  - Anyone can change their own display name, but not their role.
     match /trips/{tripId}/members/{uid} {
       allow read: if isMember(tripId);
-      allow create, update: if isMember(tripId) && request.auth.uid == uid;
-      allow delete: if isAdmin();
+
+      allow create: if request.auth.uid == uid && (
+           (request.resource.data.role == 'member'
+             && request.auth.uid in get(/databases/$(database)/documents/trips/$(tripId)).data.memberUids)
+        || (request.resource.data.role == 'owner'
+             && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerUid == request.auth.uid));
+
+      allow update: if (roleIn(tripId, ['owner']) && request.auth.uid != uid)
+        || (request.auth.uid == uid && request.resource.data.role == resource.data.role);
+
+      allow delete: if isAdmin() || roleIn(tripId, ['owner']);
     }
 
     // Flights and lodging: everyone in the trip reads; only the author writes.
