@@ -1,3 +1,6 @@
+/* Hides the app until Vue mounts, so raw {{ }} templates never flash on load. */
+[v-cloak] { display: none !important; }
+
 /* Japan-inspired palette: indigo, vermilion, washi, matcha. Mobile-first. */
 :root {
   --indigo: #2b3a67;
