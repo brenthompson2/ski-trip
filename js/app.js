@@ -124,6 +124,7 @@ createApp({
     const todoNameFilter = ref("");
     const todoStatusFilter = ref("all");
     const todoUserFilter = ref([]);
+    const todoUserOpen = ref(false);
     const todoSort = ref({ key: "dueDate", dir: "asc" });
     const isAdmin = ref(false);
     const newInviteCode = ref("");
@@ -408,6 +409,17 @@ createApp({
     }
     const sortArrow = (key) =>
       todoSort.value.key !== key ? "" : todoSort.value.dir === "asc" ? " ▲" : " ▼";
+
+    // Clicking a name toggles it in the filter. No names selected means everyone.
+    function toggleUser(uid) {
+      const ids = todoUserFilter.value;
+      todoUserFilter.value = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
+    }
+    const userFilterLabel = computed(() => {
+      const picked = members.value.filter((m) => todoUserFilter.value.includes(m.id)).map((m) => m.displayName);
+      if (!picked.length) return "Everyone";
+      return picked.length <= 2 ? picked.join(", ") : picked.length + " people";
+    });
 
     function editTodo(t) {
       editingTodoId.value = t.id;
@@ -749,6 +761,9 @@ createApp({
       todoNameFilter,
       todoStatusFilter,
       todoUserFilter,
+      todoUserOpen,
+      toggleUser,
+      userFilterLabel,
       sortBy,
       sortArrow,
       editTodo,

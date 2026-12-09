@@ -161,7 +161,35 @@ body {
 .filters input { flex: 1 1 10rem; }
 .grid-wrap { overflow-x: auto; border: 1px solid var(--matcha); border-radius: 8px; background: #fff; }
 .grid .filter-row th { background: var(--washi); padding: 0.4rem 0.6rem; }
-.grid .filter-row select.multi { height: 5.5rem; }
+.filter-toggle {
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--matcha);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--sumi);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.filter-options { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.4rem; }
+.filter-option {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--indigo);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--indigo);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.filter-option.on { background: var(--indigo); color: var(--washi); }
 .grid .filter-row input, .grid .filter-row select {
   font: inherit;
   font-size: 0.85rem;

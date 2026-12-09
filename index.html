@@ -273,9 +273,22 @@
                     </th>
                     <th><input v-model="todoNameFilter" type="search" placeholder="Filter" aria-label="Filter by name"></th>
                     <th>
-                      <select v-model="todoUserFilter" multiple class="multi" aria-label="Filter by user (choose one or more; none shows everyone)">
-                        <option v-for="m in members" :key="m.id" :value="m.id">{{ m.displayName }}</option>
-                      </select>
+                      <button
+                        type="button"
+                        class="filter-toggle"
+                        :aria-expanded="todoUserOpen ? 'true' : 'false'"
+                        @click="todoUserOpen = !todoUserOpen"
+                      >{{ userFilterLabel }} <span aria-hidden="true">{{ todoUserOpen ? '▴' : '▾' }}</span></button>
+                      <div v-if="todoUserOpen" class="filter-options">
+                        <button
+                          v-for="m in members"
+                          :key="m.id"
+                          type="button"
+                          :class="['filter-option', { on: todoUserFilter.includes(m.id) }]"
+                          :aria-pressed="todoUserFilter.includes(m.id) ? 'true' : 'false'"
+                          @click="toggleUser(m.id)"
+                        >{{ m.displayName }}</button>
+                      </div>
                     </th>
                     <th></th>
                   </tr>
