@@ -1,2 +1,3 @@
-# ski-trip
-Website for planning a ski trip
+# Trips by BT
+
+Website for planning trips
