@@ -100,7 +100,7 @@
           </form>
           <p v-if="joinError" class="error">{{ joinError }}</p>
         </template>
-        <TripForm v-else mode="create" :done="closeDialog" />
+        <trip-form v-else mode="create" :done="closeDialog" />
       </div>
     </div>
   </div>
