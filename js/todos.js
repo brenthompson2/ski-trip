@@ -26,14 +26,14 @@ export function todoRows(todos, members) {
 // Keep rows matching all filters:
 //  name: text contained in the todo name (case-insensitive)
 //  status: "all", "open", or "done"
-//  uid: the owner's uid, or "" for everyone
-export function filterRows(rows, { name = "", status = "all", uid = "" } = {}) {
+//  uids: owner uids to keep; an empty list keeps everyone
+export function filterRows(rows, { name = "", status = "all", uids = [] } = {}) {
   const q = name.trim().toLowerCase();
   return rows.filter(
     (r) =>
       (!q || r.text.toLowerCase().includes(q)) &&
       (status === "all" || (status === "open" ? !r.done : r.done)) &&
-      (!uid || r.uid === uid)
+      (!uids.length || uids.includes(r.uid))
   );
 }
 

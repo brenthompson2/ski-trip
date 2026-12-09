@@ -273,8 +273,7 @@
                     </th>
                     <th><input v-model="todoNameFilter" type="search" placeholder="Filter" aria-label="Filter by name"></th>
                     <th>
-                      <select v-model="todoUserFilter" aria-label="Filter by user">
-                        <option value="">Everyone</option>
+                      <select v-model="todoUserFilter" multiple class="multi" aria-label="Filter by user (choose one or more; none shows everyone)">
                         <option v-for="m in members" :key="m.id" :value="m.id">{{ m.displayName }}</option>
                       </select>
                     </th>

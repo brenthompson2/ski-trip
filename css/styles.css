@@ -161,6 +161,7 @@ body {
 .filters input { flex: 1 1 10rem; }
 .grid-wrap { overflow-x: auto; border: 1px solid var(--matcha); border-radius: 8px; background: #fff; }
 .grid .filter-row th { background: var(--washi); padding: 0.4rem 0.6rem; }
+.grid .filter-row select.multi { height: 5.5rem; }
 .grid .filter-row input, .grid .filter-row select {
   font: inherit;
   font-size: 0.85rem;

@@ -123,7 +123,7 @@ createApp({
     const hideDoneTodos = ref(false);
     const todoNameFilter = ref("");
     const todoStatusFilter = ref("all");
-    const todoUserFilter = ref("");
+    const todoUserFilter = ref([]);
     const todoSort = ref({ key: "dueDate", dir: "asc" });
     const isAdmin = ref(false);
     const newInviteCode = ref("");
@@ -395,7 +395,7 @@ createApp({
         filterRows(todoRows(todos.value, members.value), {
           name: todoNameFilter.value,
           status: todoStatusFilter.value,
-          uid: todoUserFilter.value,
+          uids: todoUserFilter.value,
         }),
         todoSort.value.key,
         todoSort.value.dir
