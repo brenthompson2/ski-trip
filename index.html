@@ -7,6 +7,10 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+  </svg>
   <div id="app">
     <header class="site-header">
       <h1>{{ title }}</h1>
@@ -142,7 +146,7 @@
               <p v-if="flightError" class="error">{{ flightError }}</p>
               <div class="actions">
                 <button class="google" type="submit">{{ editingFlightId ? 'Save changes' : 'Add flight' }}</button>
-                <button v-if="editingFlightId" type="button" @click="cancelFlightEdit">Cancel</button>
+                <button type="button" @click="cancelFlightEdit">Cancel</button>
               </div>
             </form>
 
@@ -156,9 +160,9 @@
                   Arrives {{ f.arriveLocal.replace('T', ' ') }} ({{ f.arriveTz }})<br>
                   <span v-if="f.confirmation && f.uid === myUid">Confirmation {{ f.confirmation }} · </span>{{ nameOf(f.uid) }}
                 </div>
-                <div v-if="f.uid === myUid" class="actions">
-                  <button type="button" @click="editFlight(f)">Edit</button>
-                  <button type="button" @click="removeFlight(f)">Delete</button>
+                <div v-if="f.uid === myUid" class="entry-actions">
+                  <button type="button" class="icon-btn" title="Edit" aria-label="Edit flight" @click="editFlight(f)"><svg class="icon"><use href="#i-edit"/></svg></button>
+                  <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete flight" @click="removeFlight(f)"><svg class="icon"><use href="#i-trash"/></svg></button>
                 </div>
               </li>
             </ul>
@@ -196,7 +200,7 @@
               <p v-if="lodgingError" class="error">{{ lodgingError }}</p>
               <div class="actions">
                 <button class="google" type="submit">{{ editingLodgingId ? 'Save changes' : 'Add stay' }}</button>
-                <button v-if="editingLodgingId" type="button" @click="cancelLodgingEdit">Cancel</button>
+                <button type="button" @click="cancelLodgingEdit">Cancel</button>
               </div>
             </form>
 
@@ -208,14 +212,102 @@
                   Check out {{ l.checkOutLocal.replace('T', ' ') }} ({{ l.checkOutTz }})<br>
                   <span v-if="l.address">{{ l.address }} · </span>{{ nameOf(l.uid) }}
                 </div>
-                <div v-if="l.uid === myUid" class="actions">
-                  <button type="button" @click="editLodging(l)">Edit</button>
-                  <button type="button" @click="removeLodging(l)">Delete</button>
+                <div v-if="l.uid === myUid" class="entry-actions">
+                  <button type="button" class="icon-btn" title="Edit" aria-label="Edit stay" @click="editLodging(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
+                  <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete stay" @click="removeLodging(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
                 </div>
               </li>
             </ul>
             <p v-if="!lodging.length" class="muted">No lodging yet.</p>
 
+          </template>
+
+          <template v-if="currentView === 'Todos'">
+            <p v-if="todoError && !showTodoForm && !editingTodoId" class="error">{{ todoError }}</p>
+
+            <h3>My todos</h3>
+            <label class="inline"><input type="checkbox" v-model="hideDoneTodos"> Hide completed</label>
+            <button v-if="!showTodoForm && !editingTodoId" type="button" class="add-btn" @click="showTodoForm = true">+ Add a todo</button>
+
+            <form v-if="showTodoForm || editingTodoId" class="form" @submit.prevent="saveTodo">
+              <h4>{{ editingTodoId ? 'Edit todo' : 'Add a todo' }}</h4>
+              <input v-model="todoForm.text" placeholder="What needs doing?" aria-label="Todo">
+              <label>Due (optional)
+                <input type="date" v-model="todoForm.dueDate">
+              </label>
+              <p v-if="todoError" class="error">{{ todoError }}</p>
+              <div class="actions">
+                <button class="google" type="submit">{{ editingTodoId ? 'Save changes' : 'Add todo' }}</button>
+                <button type="button" @click="cancelTodoEdit">Cancel</button>
+              </div>
+            </form>
+
+            <ul class="entries">
+              <li v-for="t in myTodos" :key="t.id" :class="['entry', 'todo', { done: t.done }]">
+                <label class="todo-line">
+                  <input type="checkbox" :checked="t.done" @change="toggleTodo(t)" :aria-label="'Mark done: ' + t.text">
+                  <span>{{ t.text }}</span>
+                </label>
+                <div v-if="t.dueDate" class="meta">Due {{ t.dueDate }}</div>
+                <div class="entry-actions">
+                  <button type="button" class="icon-btn" title="Edit" aria-label="Edit todo" @click="editTodo(t)"><svg class="icon"><use href="#i-edit"/></svg></button>
+                  <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete todo" @click="removeTodo(t)"><svg class="icon"><use href="#i-trash"/></svg></button>
+                </div>
+              </li>
+            </ul>
+            <p v-if="!myTodos.length" class="muted">Nothing here yet.</p>
+
+            <h3>Everyone's todos</h3>
+            <div class="grid-wrap">
+              <table class="grid">
+                <thead>
+                  <tr>
+                    <th><button type="button" class="sort" @click="sortBy('done')">Status{{ sortArrow('done') }}</button></th>
+                    <th><button type="button" class="sort" @click="sortBy('text')">Name{{ sortArrow('text') }}</button></th>
+                    <th><button type="button" class="sort" @click="sortBy('user')">User{{ sortArrow('user') }}</button></th>
+                    <th><button type="button" class="sort" @click="sortBy('dueDate')">Due{{ sortArrow('dueDate') }}</button></th>
+                  </tr>
+                  <tr class="filter-row">
+                    <th>
+                      <select v-model="todoStatusFilter" aria-label="Filter by status">
+                        <option value="all">All</option>
+                        <option value="open">Open</option>
+                        <option value="done">Done</option>
+                      </select>
+                    </th>
+                    <th><input v-model="todoNameFilter" type="search" placeholder="Filter" aria-label="Filter by name"></th>
+                    <th>
+                      <button
+                        type="button"
+                        class="filter-toggle"
+                        :aria-expanded="todoUserOpen ? 'true' : 'false'"
+                        @click="todoUserOpen = !todoUserOpen"
+                      >{{ userFilterLabel }} <span aria-hidden="true">{{ todoUserOpen ? '▴' : '▾' }}</span></button>
+                      <div v-if="todoUserOpen" class="filter-options">
+                        <button
+                          v-for="m in members"
+                          :key="m.id"
+                          type="button"
+                          :class="['filter-option', { on: todoUserFilter.includes(m.id) }]"
+                          :aria-pressed="todoUserFilter.includes(m.id) ? 'true' : 'false'"
+                          @click="toggleUser(m.id)"
+                        >{{ m.displayName }}</button>
+                      </div>
+                    </th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="r in everyoneRows" :key="r.id" :class="{ done: r.done }">
+                    <td><input type="checkbox" :checked="r.done" disabled :aria-label="r.text + ' done'"></td>
+                    <td>{{ r.text }}</td>
+                    <td>{{ r.user }}</td>
+                    <td>{{ r.dueDate || '—' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p v-if="!everyoneRows.length" class="muted">{{ todos.length ? 'No todos match.' : 'No todos yet.' }}</p>
           </template>
 
           <template v-if="currentView === 'Links'">
@@ -258,9 +350,9 @@
                     <span v-if="l.description">{{ l.description }}<br></span>
                     {{ nameOf(l.uid) }}
                   </div>
-                  <div v-if="l.uid === myUid" class="actions">
-                    <button type="button" @click="editLink(l)">Edit</button>
-                    <button type="button" @click="removeLink(l)">Delete</button>
+                  <div v-if="l.uid === myUid" class="entry-actions">
+                    <button type="button" class="icon-btn" title="Edit" aria-label="Edit link" @click="editLink(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
+                    <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete link" @click="removeLink(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
                   </div>
                 </li>
               </ul>
@@ -340,7 +432,7 @@
             <p v-else-if="selected.data.address">{{ selected.data.address }}</p>
           </div>
 
-          <p v-if="!['Overview', 'Flights', 'Lodging', 'Guests', 'Weather', 'Links'].includes(currentView)">Coming soon.</p>
+          <p v-if="!['Overview', 'Flights', 'Lodging', 'Guests', 'Weather', 'Links', 'Todos'].includes(currentView)">Coming soon.</p>
         </section>
       </main>
     </template>
