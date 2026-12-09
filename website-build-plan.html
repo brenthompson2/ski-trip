@@ -618,14 +618,15 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
     <li><strong>No trips:</strong> if a signed-in user has no entries under <code>users/{uid}/memberships</code>, show a prompt to enter an invite code. This reuses the join flow from Step 7.</li>
     <li><strong>Trip dropdown:</strong> if the user has one or more trips, show a dropdown in the top-left of the header listing those trip names. Changing it switches the whole app to that trip, including the timeline, flights, lodging, and guests. Remember the last choice on the device.</li>
     <li><strong>Trip list:</strong> load the trips named in the user's memberships, one listener per trip doc. Entries under a trip are read from <code>trips/{tripId}</code> only after the trip is selected.</li>
-    <li><strong>Admin list:</strong> admins see every trip in <code>trips</code>, not just the ones they're in, and can open any of them.</li>
-    <li><strong>Admin create and edit:</strong> an admin form for a trip's name, timezone, location, and owner. Creating a trip writes <code>trips/{tripId}</code> with <code>ownerUid</code> and <code>memberUids</code>, then the owner's member doc with <code>role: "owner"</code> and a membership entry.</li>
+    <li><strong>Admin list:</strong> admins see every trip in <code>trips</code>, not just the ones they're in, and can view and edit any of them without joining.</li>
+    <li><strong>Admin create and edit:</strong> an admin form for a trip's name, timezone, and location. The location is entered by name (for example, "Sapporo, Japan"); latitude and longitude are optional and only needed for the forecast. Creating a trip makes the admin its owner: it writes <code>trips/{tripId}</code> with <code>ownerUid</code> and <code>memberUids</code>, then the admin's member doc with <code>role: "owner"</code> and a membership entry. Ownership can be transferred to another member, and the admin can then leave the trip.</li>
     <li><strong>Admin delete:</strong> deleting a trip removes its subcollections (members, flights, lodging, itinerary, links, todos) and its invites, then the trip doc and the memberships that point at it.</li>
+    <li><strong>Last trip:</strong> remember the last trip selected in <code>localStorage</code>, per device.</li>
     <li><strong>Site config:</strong> keep <code>js/site-config.js</code> as an optional default trip, used only when the user has none selected yet.</li>
   </ol>
   <div class="label">Rules changes</div>
   <ul>
-    <li><code>trips/{tripId}</code>: allow read and list for admins (<code>isAdmin()</code>), in addition to members.</li>
+    <li><code>trips/{tripId}</code>: allow read and update for admins (<code>isAdmin()</code>), in addition to members. Subcollections (members, flights, lodging, links, todos, itinerary) get the same admin read access, so admins can view and edit a trip they haven't joined.</li>
     <li><code>invites/{code}</code>: admins list invites, as in Step 13.</li>
     <li>Creating a trip stays admin-only. This is the same rule that was already in place for the trip-creation step.</li>
   </ul>
