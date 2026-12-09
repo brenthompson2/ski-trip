@@ -62,7 +62,7 @@
             </ul>
           </div>
 
-          <template v-if="currentView === 'Travel'">
+          <template v-if="currentView === 'Overview'">
             <h3>Timeline</h3>
             <div v-if="axis" class="gantt">
               <div class="zoom">
@@ -109,8 +109,9 @@
               </div>
             </div>
             <p v-else class="muted">No flights or lodging yet.</p>
+          </template>
 
-            <h3>Flights</h3>
+          <template v-if="currentView === 'Flights'">
             <ul class="entries">
               <li v-for="f in sortedFlights" :key="f.id" class="entry">
                 <span class="pill">{{ f.direction }}</span>
@@ -162,7 +163,9 @@
               </div>
             </form>
 
-            <h3>Lodging</h3>
+          </template>
+
+          <template v-if="currentView === 'Lodging'">
             <ul class="entries">
               <li v-for="l in sortedLodging" :key="l.id" class="entry">
                 <strong>{{ l.propertyName }}</strong>
@@ -219,7 +222,7 @@
             <p v-else-if="selected.data.address">{{ selected.data.address }}</p>
           </div>
 
-          <p v-if="currentView !== 'Travel'">Coming soon.</p>
+          <p v-if="!['Overview', 'Flights', 'Lodging'].includes(currentView)">Coming soon.</p>
         </section>
       </main>
     </template>

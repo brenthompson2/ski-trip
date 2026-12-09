@@ -396,8 +396,8 @@ createApp({
     return {
       title: "Japan Ski Trip Planner",
       tagline: "Planning the trip, together",
-      views: ["Travel", "Weather", "Links", "Todos"],
-      currentView: ref("Travel"),
+      views: ["Overview", "Flights", "Lodging", "Weather", "Links", "Todos"],
+      currentView: ref("Overview"),
       user,
       authReady,
       authError,
