@@ -327,16 +327,17 @@ body {
   z-index: 2;
   background: #fff;
   border-right: 1px solid #eee;
-  /* One line, centred in the row: a wrapped name would spill into the next row. */
+  /* Names wrap and sit centred in the row. Member rows are tall enough for two lines (see below). */
   display: flex;
   align-items: center;
-  padding: 0 0.5rem;
+  padding: 0.2rem 0.5rem;
   font-size: 0.85rem;
+  line-height: 1.3;
   box-sizing: border-box;
-  white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
+.gantt-row:not(.gantt-head) { min-height: 2.9rem; }
 .gantt-track {
   position: relative;
   flex: none;
