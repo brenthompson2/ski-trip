@@ -194,7 +194,8 @@
     <li><span class="status-icon">⬜</span> <strong>12. Split pages into templates</strong></li>
     <li><span class="status-icon">⬜</span> <strong>13. Improve admin controls</strong></li>
     <li><span class="status-icon">⬜</span> <strong>14. Trip selection and trip admin</strong></li>
-    <li><span class="status-icon">⬜</span> <strong>15. Trip theme and cover image</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>15. Improve website UX</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>16. Trip theme and cover image</strong></li>
   </ul>
 </section>
 
@@ -638,7 +639,30 @@ Jordan  [arr]====================== shared lodging =======</code></pre>
 </section>
 
 <section class="step">
-  <div class="step-header"><span class="step-num">15</span><h2>Trip theme and cover image</h2><span class="badge">⬜ Not started</span></div>
+  <div class="step-header"><span class="step-num">15</span><h2>Improve website UX</h2><span class="badge">⬜ Not started</span></div>
+  <p>Make the app feel like one streamlined surface. Adding and editing should happen on the card the data lives on, not in a separate form far from it. Design the pattern once, then apply it to every entity page.</p>
+  <div class="label">Steps</div>
+  <ol>
+    <li><strong>Inline editing:</strong> editing an entry turns its card into an editor in place. The fields appear where the text was, with the same layout, so the user sees what they are changing. Save and cancel are icons on the card's top-right, matching the edit and delete icons from the last pass.</li>
+    <li><strong>Inline add:</strong> "+ Add" inserts a blank card at the top of the list, already in edit mode. Saving turns it into a normal card. Cancel removes it. The add button stays where it is, so nothing jumps.</li>
+    <li><strong>One editor at a time:</strong> opening another card's editor closes the current one. Unsaved changes are kept in the card until the user saves or cancels, and the app asks before discarding them.</li>
+    <li><strong>Keyboard:</strong> Enter saves, Escape cancels, and focus moves into the first field when an editor opens.</li>
+    <li><strong>Delete in place:</strong> delete shows a small "Delete? Yes / No" row on the card instead of acting straight away. This replaces the trash icon's immediate action.</li>
+    <li><strong>Apply to every entity:</strong> flights, lodging, links, and todos use the same card editor. Flights and lodging keep their timezone fields, shown inside the card with the zone labelled.</li>
+    <li><strong>Shared pattern:</strong> put the card editor, its icon buttons, and the delete confirm in one helper used by all four pages, so each page only supplies its fields.</li>
+    <li><strong>Visual pass:</strong> review spacing, tap targets (at least 44px), and the empty states on a phone-width screen, and fix anything that looks cramped.</li>
+  </ol>
+  <div class="label">Notes</div>
+  <ul>
+    <li>Do this after Step 12 (templates), so the shared card editor lives in its own template file rather than in the one big page.</li>
+    <li>The data does not change. Writes still go through the same Firestore calls and rules, so no rules changes are needed.</li>
+    <li>Check the two-account behavior still holds after the change: other members' cards must not show edit or delete controls.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> adding and editing a flight, lodging, link, or todo happens on its card without leaving the list; Escape, Enter, and the inline delete confirm work the same everywhere; and the controls are comfortable to tap on a phone.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">16</span><h2>Trip theme and cover image</h2><span class="badge">⬜ Not started</span></div>
   <p>Let the trip's owner choose a color scheme and a cover image for the trip. The theme applies to that trip's pages and to the trip picker, so each trip looks like its own.</p>
   <div class="label">Steps</div>
   <ol>
