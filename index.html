@@ -205,10 +205,10 @@
 
           <template v-if="currentView === 'Members'">
             <ul class="entries">
-              <li v-for="m in members" :key="m.id" class="entry">
+              <li v-for="m in members" :key="m.id" class="entry member">
                 <strong>{{ m.displayName }}</strong>
                 <span class="role">{{ m.role }}</span>
-                <span v-if="m.id === myUid" class="meta"> · you</span>
+                <span v-if="m.id === myUid" class="you">(you)</span>
               </li>
             </ul>
             <p v-if="!members.length" class="muted">No members yet.</p>
