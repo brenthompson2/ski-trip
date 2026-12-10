@@ -203,16 +203,16 @@ body {
 .palette-picker { border: 0; padding: 0; margin: 0.75rem 0; min-width: 0; }
 .palette-picker legend { font-size: 0.9rem; color: var(--ink-2); padding: 0; margin-bottom: 0.4rem; }
 .palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.5rem; }
-.swatch {
+.palette-swatch {
   display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.4rem 0.6rem;
   background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 10px;
   font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer;
 }
-.swatch.on { border-color: var(--action); box-shadow: 0 0 0 2px var(--action); }
-.swatch:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
-.swatch-chip { width: 1.6rem; height: 1.6rem; flex: 0 0 auto; border-radius: 50%; border: 1px solid var(--line-strong); }
+.palette-swatch.on { border-color: var(--action); box-shadow: 0 0 0 2px var(--action); }
+.palette-swatch:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.palette-chip { width: 1.6rem; height: 1.6rem; flex: 0 0 auto; border-radius: 50%; border: 1px solid var(--line-strong); }
 /* Alpine's chip (the other chips are generated at the end of this file). Same values as the Alpine block above. */
-.swatch-chip[data-palette="alpine"] { background: linear-gradient(135deg, #e9f1f9 50%, #1769d1 50%); }
+.palette-chip[data-palette="alpine"] { background: linear-gradient(135deg, #e9f1f9 50%, #1769d1 50%); }
 
 /* Offline: a banner, and the controls that write look dimmed (js/status.js stops them working). */
 .offline-banner {
@@ -1071,7 +1071,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --orb: #a87b10;
 }
 
-.swatch-chip[data-palette="passport"] {
+.palette-chip[data-palette="passport"] {
   background: linear-gradient(135deg, #f3ead2 50%, #17492f 50%);
 }
 
@@ -1145,7 +1145,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --orb: #c47f00;
 }
 
-.swatch-chip[data-palette="lagoon"] {
+.palette-chip[data-palette="lagoon"] {
   background: linear-gradient(135deg, #def2ef 50%, #00757c 50%);
 }
 
@@ -1219,7 +1219,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --orb: #8f5fe8;
 }
 
-.swatch-chip[data-palette="orchid"] {
+.palette-chip[data-palette="orchid"] {
   background: linear-gradient(135deg, #f1ebfa 50%, #6d3fc7 50%);
 }
 
@@ -1293,7 +1293,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --orb: #8a8a8f;
 }
 
-.swatch-chip[data-palette="graphite"] {
+.palette-chip[data-palette="graphite"] {
   background: linear-gradient(135deg, #ececec 50%, #111111 50%);
 }
 
@@ -1367,7 +1367,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --orb: #b8835c;
 }
 
-.swatch-chip[data-palette="terracotta"] {
+.palette-chip[data-palette="terracotta"] {
   background: linear-gradient(135deg, #f6ebe2 50%, #b5502d 50%);
 }
 
@@ -1441,7 +1441,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --orb: #7c9743;
 }
 
-.swatch-chip[data-palette="sage"] {
+.palette-chip[data-palette="sage"] {
   background: linear-gradient(135deg, #e8eee4 50%, #3f6b45 50%);
 }
 
@@ -1515,6 +1515,6 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --orb: #d06d96;
 }
 
-.swatch-chip[data-palette="rosewood"] {
+.palette-chip[data-palette="rosewood"] {
   background: linear-gradient(135deg, #f6e9ec 50%, #9c2f5a 50%);
 }

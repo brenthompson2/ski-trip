@@ -51,14 +51,14 @@
         type="button"
         role="radio"
         :aria-checked="form.palette === p.id ? 'true' : 'false'"
-        :class="['swatch', { on: form.palette === p.id }]"
+        :class="['palette-swatch', { on: form.palette === p.id }]"
         @click="choosePalette(p.id)"
       >
-        <span class="swatch-chip" :data-palette="p.id" aria-hidden="true"></span>
+        <span class="palette-chip" :data-palette="p.id" aria-hidden="true"></span>
         <span>{{ p.label }}</span>
       </button>
     </div>
-    <p class="meta">Everyone on the trip sees these colors. Only you can change them.</p>
+    <p class="meta">Everyone on the trip sees these colors. Owners and co-hosts can change them.</p>
   </fieldset>
   <div class="actions">
     <button class="google" type="submit" :disabled="saving">
