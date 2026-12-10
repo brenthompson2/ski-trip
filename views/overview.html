@@ -1,3 +1,19 @@
+<section v-if="hero" class="hero" :class="'hero-' + hero.state">
+  <div class="hero-orb" aria-hidden="true"></div>
+  <div class="hero-body">
+    <p class="hero-count">{{ hero.text }}</p>
+    <p class="hero-place">{{ location || 'Location not set' }}</p>
+    <p class="hero-dates">{{ datesText }}</p>
+    <ul v-if="travelers.length" class="avatars" aria-label="Travelers">
+      <li v-for="m in travelers" :key="m.id" class="avatar" :style="m.style" :title="m.name">
+        <img v-if="m.photo" :src="m.photo" alt="" referrerpolicy="no-referrer">
+        <span v-else aria-hidden="true">{{ m.initials }}</span>
+        <span class="visually-hidden">{{ m.name }}</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
 <div v-if="trip" class="entry trip-card">
   <div class="meta">Dates {{ trip.startDate && trip.endDate ? trip.startDate + ' to ' + trip.endDate : (trip.startDate || trip.endDate || 'not set') }}</div>
   <div class="meta">Timezone {{ trip.timezone }}</div>
@@ -10,4 +26,7 @@
   <p v-if="canEditTrip" class="muted">To change these, use Edit trip details.</p>
 </div>
 
-<Timeline />
+<!-- Wide screens only. On phones the timeline is the Plan page's Timeline segment. -->
+<div class="overview-timeline">
+  <Timeline />
+</div>

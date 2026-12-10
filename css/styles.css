@@ -753,3 +753,61 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
     border-radius: 14px 14px 0 0;
   }
 }
+
+/* Overview: hero card (countdown, location, travelers). Brand colours; the orb is decorative. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin: 0.5rem 0 1rem;
+  padding: 1.25rem 1.25rem 1.35rem;
+  border-radius: 24px;
+  background: var(--brand-fill);
+  color: var(--on-brand);
+}
+.hero-orb {
+  position: absolute;
+  right: -3.5rem;
+  top: -4rem;
+  width: 11rem;
+  height: 11rem;
+  border-radius: 50%;
+  background: var(--orb);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.hero-body { position: relative; }
+.hero-count { margin: 0; font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
+.hero-nodates .hero-count { font-size: 1.1rem; font-weight: 600; }
+.hero-place, .hero-dates { margin: 0.25rem 0 0; }
+.avatars { display: flex; flex-wrap: wrap; gap: 0.35rem; list-style: none; padding: 0; margin: 1rem 0 0; }
+.avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 2px solid var(--on-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The timeline is part of Overview on wide screens only. */
+.overview-timeline { display: none; }
+@media (min-width: 900px) {
+  .overview-timeline { display: block; }
+}
+
+/* The .view p rule would grey the hero text; the hero keeps its own colour. */
+.view .hero p { color: var(--on-brand); }
