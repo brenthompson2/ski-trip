@@ -14,7 +14,10 @@ import {
   updateDoc,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const { ref, computed } = Vue;
+const { ref, computed, watch } = Vue;
+
+// The last add request this page answered. Kept outside setup so switching Plan segments does not reopen the form.
+let lastAddRequest = 0;
 
 // The form works with separate date and time fields. The stored values are combined in toStored().
 const emptyLodging = (tz) => ({
@@ -34,12 +37,27 @@ const joinLocal = (date, time) => (date ? (time ? date + "T" + time : date) : ""
 export default {
   name: "Lodging",
   view: "views/lodging.html",
-  setup({ lodging, trip, myUid, nameOf, canManage }) {
+  // Plan (phones) bumps addRequest when its + menu picks "Add a stay"; that opens the form here.
+  props: ["addRequest"],
+  setup({ lodging, trip, myUid, nameOf, canManage }, props) {
     const defaultTz = () => (trip.value && trip.value.timezone) || "Asia/Tokyo";
     const lodgingForm = ref(emptyLodging(defaultTz()));
     const editingLodgingId = ref(null);
     const lodgingError = ref("");
     const showLodgingForm = ref(false);
+
+    function openIfRequested(n) {
+      if (!n || n === lastAddRequest) return;
+      lastAddRequest = n;
+      editingLodgingId.value = null;
+      lodgingForm.value = emptyLodging(defaultTz());
+      lodgingError.value = "";
+      showLodgingForm.value = true;
+    }
+    openIfRequested(props.addRequest);
+    watch(() => props.addRequest, openIfRequested);
+    // Inside Plan (phones) the Plan + menu is the add button, so this page hides its own.
+    const embedded = props.addRequest !== undefined;
 
     const sortedLodging = computed(() =>
       lodging.value
@@ -141,6 +159,7 @@ export default {
       editingLodgingId,
       lodgingError,
       showLodgingForm,
+      embedded,
       sortedLodging,
       nights,
       nightsNeedDates,

@@ -15,6 +15,8 @@ const segments = [
   { name: "Lodging", label: "Stays" },
 ];
 
+let addCounter = 0;
+
 export default {
   name: "Plan",
   view: "views/plan.html",
@@ -25,13 +27,14 @@ export default {
     const segment = ref(store.planSegmentRequest || "Timeline");
     store.planSegmentRequest = null;
     const addOpen = ref(false);
-    // Bumped each time "Add a flight" is picked, so the Flights segment opens its form.
-    const addSeq = ref(0);
+    // The last add request: which segment it is for, and a number that is unique for the session.
+    // The number is kept outside setup, so a remounted Plan never reuses one.
+    const addReq = ref({ segment: "", seq: 0 });
     const choose = (name) => {
       segment.value = name;
       addOpen.value = false;
-      if (name === "Flights") addSeq.value++;
+      if (name === "Flights" || name === "Lodging") addReq.value = { segment: name, seq: ++addCounter };
     };
-    return { segments, segment, addChoices, addOpen, addSeq, choose };
+    return { segments, segment, addChoices, addOpen, addReq, choose };
   },
 };

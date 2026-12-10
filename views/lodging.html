@@ -14,7 +14,7 @@
 <p v-else-if="nightsNeedDates" class="muted">Set the trip dates to see which nights are covered.</p>
 
 <button
-  v-if="!showLodgingForm && !editingLodgingId"
+  v-if="!showLodgingForm && !editingLodgingId && !embedded"
   type="button"
   class="add-btn"
   @click="showLodgingForm = true"

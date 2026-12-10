@@ -14,4 +14,4 @@
     @click="segment = s.name"
   >{{ s.label }}</button>
 </div>
-<component :is="segment" :add-request="segment === 'Flights' ? addSeq : 0" />
+<component :is="segment" :add-request="addReq.segment === segment ? addReq.seq : 0" />

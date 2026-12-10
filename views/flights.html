@@ -9,7 +9,10 @@
   </div>
   <p v-if="flightError && !showFlightForm && !editingFlightId" class="error">{{ flightError }}</p>
 
-  <form v-if="showFlightForm || editingFlightId" class="form" @submit.prevent="saveFlight">
+  <!-- Add and edit: a dialog on wide screens, a bottom sheet on phones. -->
+  <div v-if="showFlightForm || editingFlightId" class="dialog-backdrop" @click.self="cancelFlightEdit">
+  <div class="dialog" role="dialog" :aria-label="editingFlightId ? 'Edit flight' : 'Add a flight'">
+  <form class="form" @submit.prevent="saveFlight">
     <h4>{{ editingFlightId ? 'Edit flight' : 'Add a flight' }}</h4>
     <label>Direction
       <select v-model="flightForm.direction">
@@ -41,6 +44,8 @@
       <button type="button" @click="cancelFlightEdit">Cancel</button>
     </div>
   </form>
+  </div>
+  </div>
 
   <div class="flight-filter-bar">
     <input v-model="flightTextFilter" type="search" placeholder="Search flights" aria-label="Search flights by airline, flight number, or airport">
