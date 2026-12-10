@@ -199,6 +199,29 @@ body {
 .form input[aria-invalid="true"], .form select[aria-invalid="true"] { border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text); }
 .field-error { display: block; margin-top: 0.25rem; font-size: 0.85rem; color: var(--accent-text); }
 
+/* Offline: a banner, and the controls that write look dimmed (js/status.js stops them working). */
+.offline-banner {
+  padding: 0.5rem 1rem; background: var(--danger-bg); color: var(--ink);
+  border-bottom: 1px solid var(--danger-line); font-size: 0.9rem;
+}
+#app.is-offline :is(.add-btn, .danger-btn, .icon-btn.danger, .google, button[type="submit"], .todo-check, .toast-btn) {
+  opacity: 0.5; cursor: not-allowed;
+}
+
+/* Save failed: a toast above the tab bar on phones, bottom right on desktop. */
+.toast {
+  position: fixed; left: 1rem; right: 1rem; bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  z-index: 30; display: flex; align-items: center; gap: 0.75rem;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--danger-line);
+  border-radius: 10px; padding: 0.6rem 0.8rem; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+.toast span { flex: 1; }
+.toast-btn { min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--action); border-radius: 8px; background: var(--action); color: var(--on-action); font: inherit; cursor: pointer; }
+@media (min-width: 900px) {
+  .toast { left: auto; right: 1.5rem; bottom: 1.5rem; max-width: 26rem; }
+}
+.missing-trip .actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 0.75rem; }
+
 .trip-card h3 { margin: 0 0 0.5rem; color: var(--brand-text); }
 .trip-card h4 { margin: 0.75rem 0 0.25rem; }
 .form {

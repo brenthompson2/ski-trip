@@ -1,6 +1,7 @@
 // Bootstrap: load every page's template, register the pages, then mount the shell.
 // Loaded as a module; Vue is the classic global from index.html.
 import { store } from "./store.js";
+import { online, toast, dismissToast, retryToast } from "./status.js";
 import overview from "../views/overview.js";
 import flights from "../views/flights.js";
 import lodging from "../views/lodging.js";
@@ -113,6 +114,10 @@ const app = createApp({
 
     return {
       ...store,
+      online,
+      toast,
+      dismissToast,
+      retryToast,
       title: "Japan Ski Trip Planner",
       currentView,
       userMenuOpen,

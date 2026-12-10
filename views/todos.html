@@ -29,7 +29,7 @@
   <ul class="entries">
     <li v-for="t in myTodos" :key="t.id" :class="['entry', 'todo', { done: t.done }]">
       <label class="todo-line">
-        <input type="checkbox" :checked="t.done" @change="toggleTodo(t)" :aria-label="'Mark done: ' + t.text">
+        <input type="checkbox" class="todo-check" :checked="t.done" @change="toggleTodo(t)" :aria-label="'Mark done: ' + t.text">
         <span>{{ t.text }}</span>
       </label>
       <div v-if="t.dueDate" class="meta">Due {{ t.dueDate }}</div>

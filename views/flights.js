@@ -1,5 +1,6 @@
 // Flights: anyone in the trip can add; only the author can change or delete.
 import { db, tripId, TIME_ZONES, missing } from "../js/store.js";
+import { reportSaveError } from "../js/status.js";
 import { zonedToUtc } from "../js/lib/time.js";
 import { flightRows, filterFlightRows, sortFlightRows } from "../js/lib/flights.js";
 import {
@@ -128,7 +129,7 @@ export default {
       try {
         await deleteDoc(doc(db, "trips", tripId, "flights", f.id));
       } catch (err) {
-        flightError.value = err.message;
+        reportSaveError(err, () => removeFlight(f));
       }
     }
 

@@ -1,6 +1,7 @@
 // Lodging: same pattern as flights. Anyone can add; only the author can change or delete.
 // A stay has check-in and check-out dates, with optional times, and one time zone.
 import { db, tripId, TIME_ZONES, missing, dayLabel } from "../js/store.js";
+import { reportSaveError } from "../js/status.js";
 import { zonedToUtc, addDays } from "../js/lib/time.js";
 import { stayTz, stayText } from "../js/lib/lodging.js";
 import {
@@ -130,7 +131,7 @@ export default {
       try {
         await deleteDoc(doc(db, "trips", tripId, "lodging", l.id));
       } catch (err) {
-        lodgingError.value = err.message;
+        reportSaveError(err, () => removeLodging(l));
       }
     }
 

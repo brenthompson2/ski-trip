@@ -3,6 +3,7 @@
 // Owners, co-hosts and admins create and delete invites, as the rules allow.
 import { db, tripId } from "../js/store.js";
 import { avatarStyle, initials } from "../js/lib/people.js";
+import { reportSaveError } from "../js/status.js";
 import {
   addDoc,
   arrayRemove,
@@ -70,7 +71,7 @@ export default {
       try {
         await updateDoc(doc(db, "trips", tripId, "members", m.id), { role });
       } catch (err) {
-        adminError.value = err.message;
+        reportSaveError(err, () => setRole(m, role));
       }
     }
 
@@ -83,7 +84,7 @@ export default {
         await deleteDoc(doc(db, "trips", tripId, "members", m.id));
         await deleteDoc(doc(db, "users", m.id, "memberships", tripId));
       } catch (err) {
-        adminError.value = err.message;
+        reportSaveError(err, () => removeGuest(m));
       }
     }
 
@@ -116,7 +117,7 @@ export default {
         await deleteDoc(doc(db, "trips", tripId, "members", myUid.value));
         await deleteDoc(doc(db, "users", myUid.value, "memberships", tripId));
       } catch (err) {
-        adminError.value = err.message;
+        reportSaveError(err, () => leaveTrip());
       }
     }
 
@@ -125,7 +126,7 @@ export default {
       try {
         await deleteDoc(doc(db, "invites", i.id));
       } catch (err) {
-        adminError.value = err.message;
+        reportSaveError(err, () => removeInvite(i));
       }
     }
 

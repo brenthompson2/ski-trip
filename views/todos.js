@@ -1,5 +1,6 @@
 // Todos: my todos are editable; everyone's are read-only, in one filterable table.
 import { db, tripId } from "../js/store.js";
+import { reportSaveError } from "../js/status.js";
 import { sortTodos, todoRows, filterRows, sortRows } from "../js/lib/todos.js";
 import {
   addDoc,
@@ -139,14 +140,14 @@ export default {
           updatedAt: serverTimestamp(),
         });
       } catch (err) {
-        todoError.value = err.message;
+        reportSaveError(err, () => toggleTodo(t));
       }
     }
     async function removeTodo(t) {
       try {
         await deleteDoc(doc(db, "trips", tripId, "todos", t.id));
       } catch (err) {
-        todoError.value = err.message;
+        reportSaveError(err, () => removeTodo(t));
       }
     }
 
