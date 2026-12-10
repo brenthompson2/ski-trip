@@ -48,7 +48,6 @@
       <div class="bp-head">
         <span :class="['pill', 'dir-' + f.direction]">{{ f.direction }}</span>
         <strong>{{ f.airline }} {{ f.flightNumber }}</strong>
-        <span v-if="f.confirmation" class="bp-conf">Conf {{ f.confirmation }}</span>
       </div>
       <div class="bp-route">
         <div class="bp-end">
@@ -66,6 +65,7 @@
       <div class="bp-perf" aria-hidden="true"></div>
       <div class="bp-foot">
         <div>Departs {{ f.departTz }} · Arrives {{ f.arriveTz }}</div>
+        <div v-if="f.confirmation">Confirmation {{ f.confirmation }}</div>
         <div>{{ nameOf(f.uid) }}</div>
       </div>
       <div v-if="canManage(f)" class="entry-actions">
