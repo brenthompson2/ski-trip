@@ -44,14 +44,29 @@
   <div v-for="group in flightGroups" :key="group.title">
   <h4>{{ group.title }}</h4>
   <ul class="entries">
-    <li v-for="f in group.items" :key="f.id" class="entry">
-      <span class="pill">{{ f.direction }}</span>
-      <strong>{{ f.airline }} {{ f.flightNumber }}</strong>
-      {{ f.fromAirport }} → {{ f.toAirport }}
-      <div class="meta">
-        Departs {{ f.departLocal.replace('T', ' ') }} ({{ f.departTz }})<br>
-        Arrives {{ f.arriveLocal.replace('T', ' ') }} ({{ f.arriveTz }})<br>
-        <span v-if="f.confirmation">Confirmation {{ f.confirmation }} · </span>{{ nameOf(f.uid) }}
+    <li v-for="f in group.items" :key="f.id" :class="['entry', 'boarding', 'dir-' + f.direction]">
+      <div class="bp-head">
+        <span :class="['pill', 'dir-' + f.direction]">{{ f.direction }}</span>
+        <strong>{{ f.airline }} {{ f.flightNumber }}</strong>
+      </div>
+      <div class="bp-route">
+        <div class="bp-end">
+          <span class="bp-code">{{ f.fromAirport }}</span>
+          <span class="bp-time">{{ f.departLocal.slice(11) }}</span>
+          <span class="bp-date">{{ f.departLocal.slice(0, 10) }}</span>
+        </div>
+        <span class="bp-arrow" aria-hidden="true">→</span>
+        <div class="bp-end bp-to">
+          <span class="bp-code">{{ f.toAirport }}</span>
+          <span class="bp-time">{{ f.arriveLocal.slice(11) }}</span>
+          <span class="bp-date">{{ f.arriveLocal.slice(0, 10) }}</span>
+        </div>
+      </div>
+      <div class="bp-perf" aria-hidden="true"></div>
+      <div class="bp-foot">
+        <div>Departs {{ f.departTz }} · Arrives {{ f.arriveTz }}</div>
+        <div v-if="f.confirmation">Confirmation {{ f.confirmation }}</div>
+        <div>{{ nameOf(f.uid) }}</div>
       </div>
       <div v-if="canManage(f)" class="entry-actions">
         <button type="button" class="icon-btn" title="Edit" aria-label="Edit flight" @click="editFlight(f)"><svg class="icon"><use href="#i-edit"/></svg></button>
@@ -64,6 +79,7 @@
   </div>
   <p v-if="!myFlights.length" class="muted">You haven't added a flight yet.</p>
 
+  <div class="all-flights">
   <h3>All flights</h3>
   <div class="grid-wrap">
     <table class="grid">
@@ -112,7 +128,7 @@
       </thead>
       <tbody>
         <tr v-for="r in allFlightsRows" :key="r.id">
-          <td><span class="pill">{{ r.direction }}</span></td>
+          <td><span :class="['pill', 'dir-' + r.direction]">{{ r.direction }}</span></td>
           <td>{{ r.flightLabel }}</td>
           <td>{{ r.route }}</td>
           <td>{{ r.departLabel }}</td>
@@ -129,3 +145,4 @@
     </table>
   </div>
   <p v-if="!allFlightsRows.length" class="muted">{{ flights.length ? 'No flights match.' : 'No flights yet.' }}</p>
+  </div>

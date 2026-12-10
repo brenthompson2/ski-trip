@@ -811,3 +811,57 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 
 /* The .view p rule would grey the hero text; the hero keeps its own colour. */
 .view .hero p { color: var(--on-brand); }
+
+/* Flights: boarding-pass cards for "My flights". Arrivals and departures use different colour tokens
+   and always carry their text label, so colour is not the only cue. */
+.pill.dir-arrival { background: var(--brand-tint); color: var(--brand-text); }
+.pill.dir-departure { background: var(--depart-tint); color: var(--depart-text); }
+
+.entry.boarding,
+.entry.boarding:has(.entry-actions) {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.entry.boarding.dir-arrival { border-left-color: var(--brand-text); }
+.entry.boarding.dir-departure { border-left-color: var(--depart-text); }
+.bp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--surface-2);
+}
+.entry.boarding:has(.entry-actions) .bp-head { padding-right: 4.5rem; }
+.bp-head .pill { margin-right: 0; }
+.bp-conf { margin-left: auto; font-size: 0.8rem; color: var(--muted); }
+.bp-route {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem;
+}
+.bp-end { display: flex; flex-direction: column; min-width: 0; }
+.bp-to { text-align: right; }
+.bp-code { font-size: 1.6rem; font-weight: 700; line-height: 1.1; color: var(--ink); }
+.bp-time { font-size: 0.95rem; color: var(--ink-2); }
+.bp-date { font-size: 0.8rem; color: var(--muted); }
+.bp-arrow { color: var(--muted); }
+.bp-perf { margin: 0 0.9rem; border-top: 2px dashed var(--dash); }
+.bp-foot {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.6rem 0.9rem 0.8rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* The All-flights table is for wide screens; phones show My flights only. */
+.all-flights { display: none; }
+@media (min-width: 900px) {
+  .all-flights { display: block; }
+}
