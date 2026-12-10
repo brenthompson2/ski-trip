@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Japan Ski Trip Planner: Plan 3, Further UX Improvements</title>
+<title>Trip Planner: Plan 3, Further UX Improvements</title>
 <style>
   :root {
     --bg: #f7f8fa;
@@ -121,7 +121,7 @@
 <body>
 <main>
 
-<h1>Japan Ski Trip Planner</h1>
+<h1>Trip Planner</h1>
 <p class="subtitle">Plan 3: further UX improvements. Follows <a href="02-ux-and-theming.html">plan 02</a>, which built the design from the handoff.</p>
 
 <section class="notes">
@@ -198,8 +198,8 @@
   <p>Planned from the phone screenshot of the Timeline segment, compared with the mockup. The Flights and Stays segments are still to be planned from their screenshots.</p>
   <div class="label">What is missing</div>
   <ul>
-    <li><strong>Day list:</strong> the mockup lists each day as a heading with the weekday, date and trip day number ("Thu, Feb 4 · Day 1"), then one card per flight with the traveler's initials. The app shows a time grid. At phone width it fits about two days, and the flight chips are cut to "DL…", "N…" and "NH 11…", so a flight cannot be identified without tapping it.</li>
-    <li><strong>Headcount chart:</strong> the mockup has a bar per day counting travelers in Japan, with the peak ("Peak: 2 of 3 travelers") and a note for anyone without flights ("Filip hasn't added flights yet"). The app has nothing like it, so whether everyone is covered is only visible by reading the grid.</li>
+    <li><strong>Phone grid:</strong> the mockup uses a day list instead of a grid. The app keeps the grid, which fits about two days at phone width, and the flight chips are cut to "DL…", "N…" and "NH 11…", so a flight cannot be identified without tapping it.</li>
+    <li><strong>Headcount chart:</strong> the mockup has a bar per day counting travelers on the trip each day, with the peak ("Peak: 2 of 3 travelers") and a note for anyone without flights ("Filip hasn't added flights yet"). The app has nothing like it, so whether everyone is covered is only visible by reading the grid.</li>
     <li><strong>Quiet days:</strong> the mockup folds runs of empty days into one row ("Sat 6 – Thu 11 · 6 quiet days"). The grid shows every empty day as an empty column.</li>
     <li><strong>Lodging hint:</strong> the mockup has a row under the chart, "No lodging yet · Add where everyone is sleeping", with + Add. The app's Timeline has no lodging prompt. It is the same hint as on Overview, so build it once and use it in both places.</li>
     <li><strong>Add button:</strong> the mockup has a round + in the page header. The app has no add action on the Plan page on phone.</li>
@@ -207,19 +207,23 @@
   </ul>
   <div class="label">What to change</div>
   <ul>
-    <li><strong>Phone timeline becomes the day list:</strong> build it from the existing flight helpers (flightRows, sortFlightRows), grouped by day with dayLabel. Reason: each card shows the code, times and traveler, which the grid cannot show at phone width.</li>
+    <li><strong>Keep the grid on phone:</strong> no day list. Fix the chips so the flight code is readable at phone zoom, and shorten the traveler labels to initials. Reason: the grid is the timeline the team already uses, and it only needs the labels fixed.</li>
     <li><strong>Quiet days collapse:</strong> any run of two or more days with no flights or stays becomes one expandable row. Reason: long empty runs push the next arrival off the screen.</li>
-    <li><strong>Times show their zone:</strong> the mockup shows "Departs 11:35 AM (PST)" for a flight out of Seattle, and plain times for arrivals in Japan. Show the zone name only when it differs from the trip timezone (Asia/Tokyo). Reason: a traveler reads a departure time in the zone of the airport they are leaving from.</li>
+    <li><strong>Times show their zone:</strong> the mockup shows "Departs 11:35 AM (PST)" for a departure from a city in another zone, and plain times for arrivals at the destination. Show the zone name only when it differs from the trip's timezone. Reason: a traveler reads a departure time in the zone of the airport they are leaving from.</li>
     <li><strong>Traveler badges:</strong> show initials in a small circle on each card, in the same avatar style as the Overview header. Reason: it matches the mockup and the avatars the app already uses.</li>
-    <li><strong>Headcount chart:</strong> add it above the list. For each day, count the travelers whose flights have them in Japan on that day. Reason: it shows at a glance whether anyone is still missing before the trip starts.</li>
+    <li><strong>Headcount chart:</strong> add it above the grid, on phone and desktop. For each day, count the members, co-hosts and owners who have a flight or a stay putting them on the trip on that day. Viewers are left out when that role exists. Reason: it shows at a glance whether anyone is still missing before the trip starts.</li>
     <li><strong>Repeated heading:</strong> remove the "Timeline" heading under the segment control, since the selected segment already says it. Same reason as the Overview header.</li>
   </ul>
-  <div class="label">Decisions needed</div>
+  <div class="label">Decided</div>
   <ul>
-    <li><strong>Phone layout:</strong> is the day list the only phone timeline, or does the grid stay as an option? Recommendation: the list only on phone, with the grid kept for wider screens.</li>
-    <li><strong>Headcount source:</strong> count only travelers with flights, as the mockup's note implies, or also those with a stay? Recommendation: flights only for now.</li>
-    <li><strong>Add button:</strong> does + open Add flight directly, or ask whether to add a flight or a stay? Recommendation: ask, because this page holds both.</li>
-    <li><strong>Headcount on desktop:</strong> show the chart on wide screens too? Recommendation: yes, it fits above the grid.</li>
+    <li><strong>Phone layout:</strong> the grid stays on phone. The day list from the mockup is not used.</li>
+    <li><strong>Headcount:</strong> counts every member, co-host and owner who is on the trip by a flight or a stay. Stays count because some guests drive rather than fly. A future viewer role is left out of the count.</li>
+    <li><strong>Add button (phone):</strong> + asks whether to add a flight or a lodging stay.</li>
+    <li><strong>Headcount on desktop:</strong> shown above the grid, as on phone.</li>
+  </ul>
+  <div class="label">Still open</div>
+<ul>
+    <li>None for step 2 right now.</li>
   </ul>
 </section>
 
