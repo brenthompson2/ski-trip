@@ -649,9 +649,14 @@ body {
 .day-head { margin: 0.9rem 0 0.3rem; font-size: 1rem; }
 .day-empty { margin: 0; font-size: 0.9rem; }
 .day-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-.day-item { display: flex; gap: 0.6rem; align-items: center; }
-.day-item .person-avatar { flex: none; }
-.day-item .muted { font-size: 0.85rem; }
+.day-card {
+  display: flex; gap: 0.7rem; align-items: center; padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.day-icon { flex: none; width: 1.1rem; height: 1.1rem; color: var(--brand-text); }
+.day-text { flex: 1; min-width: 0; }
+.day-text .muted { font-size: 0.85rem; }
+.day-card .person-avatar { flex: none; }
 .quiet-row {
   width: 100%; display: flex; justify-content: space-between; align-items: center;
   margin: 0.6rem 0; padding: 0.6rem 0.8rem; border: 1px dashed var(--line-strong); border-radius: 10px;
