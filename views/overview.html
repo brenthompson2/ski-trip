@@ -1,32 +1,58 @@
-<section v-if="hero" class="hero" :class="'hero-' + hero.state">
-  <div class="hero-orb" aria-hidden="true"></div>
-  <div class="hero-body">
-    <p class="hero-count">{{ hero.text }}</p>
-    <p class="hero-place">{{ location || 'Location not set' }}</p>
-    <p class="hero-dates">{{ datesText }}</p>
-    <ul v-if="travelers.length" class="avatars" aria-label="Travelers">
-      <li v-for="m in travelers" :key="m.id" class="avatar" :style="m.style" :title="m.name">
-        <img v-if="m.photo" :src="m.photo" alt="" referrerpolicy="no-referrer">
-        <span v-else aria-hidden="true">{{ m.initials }}</span>
-        <span class="visually-hidden">{{ m.name }}</span>
-      </li>
-    </ul>
+<header class="overview-head">
+  <div v-if="trip">
+    <h2 class="desktop-only">{{ trip.name }}</h2>
+    <p class="muted desktop-only">{{ location || 'Location not set' }} · {{ datesText }} · {{ trip.timezone }}</p>
   </div>
-</section>
+  <div class="overview-actions">
+    <button v-if="canInvite" type="button" class="action-btn" @click="navigate('Guests')">+ Invite guest</button>
+    <button v-if="canAddFlight" type="button" class="action-btn primary" @click="navigate('Flights')">+ Add flight</button>
+  </div>
+</header>
 
-<div v-if="trip" class="entry trip-card">
-  <div class="meta">Dates {{ trip.startDate && trip.endDate ? trip.startDate + ' to ' + trip.endDate : (trip.startDate || trip.endDate || 'not set') }}</div>
-  <div class="meta">Timezone {{ trip.timezone }}</div>
-  <div class="meta">Location {{ (trip.location && trip.location.name) || 'not set' }}</div>
-  <div v-if="trip.location && trip.location.latitude != null" class="meta">
-    Coordinates {{ trip.location.latitude }}, {{ trip.location.longitude }}
-  </div>
-  <div v-else class="meta">No coordinates yet, so the forecast is off.</div>
-  <div class="meta">Owner {{ ownerName }}<span v-if="isOwner"> (you)</span></div>
-  <p v-if="canEditTrip" class="muted">To change these, use Edit trip details.</p>
+<div class="stat-tiles">
+  <button
+    v-for="tile in tiles"
+    :key="tile.key"
+    type="button"
+    class="stat-tile"
+    :class="tile.key === 'trip' && hero ? ['hero', 'hero-' + hero.state] : ''"
+    @click="navigate(tile.page)"
+  >
+    <span v-if="tile.key === 'trip'" class="hero-orb" aria-hidden="true"></span>
+    <span class="stat-label">{{ tile.label }}</span>
+    <span class="stat-value">{{ tile.value }}</span>
+    <span v-if="tile.sub" class="stat-sub">{{ tile.sub }}</span>
+  </button>
 </div>
 
-<!-- Wide screens only. On phones the timeline is the Plan page's Timeline segment. -->
-<div class="overview-timeline">
-  <Timeline />
+<div class="overview-body">
+  <!-- Wide screens only. On phones the timeline is the Plan page's Timeline segment. -->
+  <div class="overview-main">
+    <Timeline />
+  </div>
+
+  <aside class="overview-side">
+    <section class="entry next-up">
+      <div class="card-head">
+        <h3>Next up</h3>
+        <button type="button" class="linklike" @click="navigate('Plan')">See all</button>
+      </div>
+      <ul v-if="nextUp.length" class="next-list">
+        <li v-for="item in nextUp" :key="item.key" class="next-item">
+          <span class="next-text">{{ item.text }}</span>
+          <span class="meta">{{ item.meta }}</span>
+        </li>
+      </ul>
+      <p v-else class="muted">Nothing coming up.</p>
+    </section>
+
+    <section v-if="forecast" class="entry forecast-card">
+      <button type="button" class="forecast-link" @click="navigate('Weather')">
+        <span class="stat-label">Forecast</span>
+        <span class="stat-value">{{ forecast.countdown }}</span>
+        <span class="stat-sub">{{ forecast.open ? 'Open since ' : 'Opens ' }}{{ forecast.date }}</span>
+        <span v-if="forecast.noCoords" class="stat-sub">No coordinates yet, so the forecast is off.</span>
+      </button>
+    </section>
+  </aside>
 </div>

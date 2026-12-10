@@ -3,6 +3,7 @@
 import { store } from "./store.js";
 import { online, toast, dismissToast, retryToast } from "./status.js";
 import { applyPalette } from "./palette.js";
+import { initials } from "./lib/people.js";
 import overview from "../views/overview.js";
 import flights from "../views/flights.js";
 import lodging from "../views/lodging.js";
@@ -50,6 +51,12 @@ const app = createApp({
     const userMenuOpen = ref(false);
     // Header dialog for "Join a trip…" or "New trip…": null when closed, else "join" or "new".
     const tripDialog = ref(null);
+
+    // Pages use this to open another page (for example, the Overview's tiles and header buttons).
+    store.navigate = (view) => (currentView.value = view);
+
+    // The account button shows the user's initials, on phone and desktop.
+    const userInitials = computed(() => initials(store.user.value && (store.user.value.displayName || store.user.value.email)));
 
     const visiblePages = computed(() => pages);
     // If the visible pages change, fall back to Overview.
@@ -133,6 +140,7 @@ const app = createApp({
       title: "Japan Ski Trip Planner",
       currentView,
       userMenuOpen,
+      userInitials,
       tripDialog,
       pickTrip,
       closeDialog,

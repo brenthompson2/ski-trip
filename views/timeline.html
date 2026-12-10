@@ -1,8 +1,15 @@
 <h3>Timeline</h3>
   <div v-if="axis" class="gantt">
-    <div class="zoom">
-      <button type="button" :disabled="!canZoomOut" @click="zoomOut" aria-label="Zoom out">−</button>
-      <button type="button" :disabled="!canZoomIn" @click="zoomIn" aria-label="Zoom in">+</button>
+    <div class="gantt-tools">
+      <div class="legend">
+        <span class="swatch flight"></span>Flight
+        <span class="swatch lodging"></span>Lodging
+        · Swipe sideways for more days · Tap an item for details
+      </div>
+      <div class="zoom">
+        <button type="button" :disabled="!canZoomOut" @click="zoomOut" aria-label="Zoom out">−</button>
+        <button type="button" :disabled="!canZoomIn" @click="zoomIn" aria-label="Zoom in">+</button>
+      </div>
     </div>
     <div class="gantt-scroll">
       <div class="gantt-canvas" :style="{ width: LABEL_PX + axis.days.length * dayPx + 'px' }">
@@ -37,11 +44,7 @@
         </div>
       </div>
     </div>
-    <div class="legend">
-      <span class="swatch flight"></span>Flight
-      <span class="swatch lodging"></span>Lodging
-      · Swipe sideways for more days · Tap an item for details
-    </div>
+    <p v-if="!lodging.length" class="muted lodging-hint">No lodging yet · Add a stay to see it here</p>
   </div>
   <p v-else class="muted">No flights or lodging yet.</p>
 

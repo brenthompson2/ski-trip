@@ -73,7 +73,8 @@ export default {
           .filter((i) => i.uid === m.id)
           .map((i) => {
             const left = xOf(i.start);
-            const width = i.end ? Math.max(xOf(i.end) - left, 24) : PILL_PX;
+            // Flight pills keep at least PILL_PX so the flight code fits; stays keep a small minimum.
+            const width = i.end ? Math.max(xOf(i.end) - left, i.kind === "flight" ? PILL_PX : 24) : PILL_PX;
             return { ...i, left, width };
           })
           .sort((a, b) => a.left - b.left);
@@ -105,6 +106,7 @@ export default {
       selectItem,
       myUid,
       nameOf,
+      lodging,
     };
   },
 };
