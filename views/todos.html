@@ -1,6 +1,15 @@
   <p v-if="todoError && !showTodoForm && !editingTodoId" class="error">{{ todoError }}</p>
 
-  <h3>My todos</h3>
+  <div class="todo-head">
+    <h3>My todos</h3>
+    <div class="ring" role="img" :aria-label="myProgress.done + ' of ' + myProgress.total + ' done'">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <circle class="ring-track" cx="18" cy="18" r="15.9155" />
+        <circle class="ring-fill" cx="18" cy="18" r="15.9155" pathLength="100" :stroke-dasharray="myProgress.pct + ' ' + (100 - myProgress.pct)" stroke-dashoffset="25" />
+      </svg>
+      <span class="ring-text">{{ myProgress.done }}/{{ myProgress.total }}</span>
+    </div>
+  </div>
   <label class="inline"><input type="checkbox" v-model="hideDoneTodos"> Hide completed</label>
   <button v-if="!showTodoForm && !editingTodoId" type="button" class="add-btn" @click="showTodoForm = true">+ Add a todo</button>
 
@@ -33,7 +42,24 @@
   <p v-if="!myTodos.length" class="muted">Nothing here yet.</p>
 
   <h3>Everyone's todos</h3>
-  <div class="grid-wrap">
+  <!-- Phones: everyone else's todos, read-only, grouped by person. -->
+  <div class="everyone-list">
+    <section v-for="g in otherPeople" :key="g.id" class="person">
+      <h4>{{ g.name }}</h4>
+      <ul class="entries">
+        <li v-for="t in g.items" :key="t.id" :class="['entry', 'todo', { done: t.done }]">
+          <label class="todo-line">
+            <input type="checkbox" :checked="t.done" disabled :aria-label="t.text + ' done'">
+            <span>{{ t.text }}</span>
+          </label>
+          <div v-if="t.dueDate" class="meta">Due {{ t.dueDate }}</div>
+        </li>
+      </ul>
+    </section>
+    <p v-if="!otherPeople.length" class="muted">Nothing here yet.</p>
+  </div>
+  <!-- Wide screens: the table, with filters. -->
+  <div class="grid-wrap everyone-table">
     <table class="grid">
       <thead>
         <tr>
@@ -87,4 +113,4 @@
       </tbody>
     </table>
   </div>
-  <p v-if="!everyoneRows.length" class="muted">{{ todos.length ? 'No todos match.' : 'No todos yet.' }}</p>
+  <p v-if="!everyoneRows.length" class="muted everyone-table">{{ todos.length ? 'No todos match.' : 'No todos yet.' }}</p>

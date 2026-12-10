@@ -40,10 +40,29 @@ export default {
           name: todoNameFilter.value,
           status: todoStatusFilter.value,
           uids: todoUserFilter.value,
-        }),
+        }).filter((r) => !(hideDoneTodos.value && r.done)),
         todoSort.value.key,
         todoSort.value.dir
       )
+    );
+
+    // Progress ring for my todos: counts every todo of mine, so hiding completed ones doesn't change it.
+    const myProgress = computed(() => {
+      const mine = todos.value.filter((t) => t.uid === myUid.value);
+      const done = mine.filter((t) => t.done).length;
+      return { done, total: mine.length, pct: mine.length ? Math.round((done / mine.length) * 100) : 0 };
+    });
+
+    // Phones: everyone else's todos as a read-only list, grouped by person. (Desktop uses the table.)
+    const otherPeople = computed(() =>
+      members.value
+        .filter((m) => m.id !== myUid.value)
+        .map((m) => ({
+          id: m.id,
+          name: m.displayName,
+          items: sortTodos(todos.value.filter((t) => t.uid === m.id)).filter((t) => !(hideDoneTodos.value && t.done)),
+        }))
+        .filter((g) => g.items.length)
     );
     // Clicking the active column flips its direction; clicking another column sorts by it ascending.
     function sortBy(key) {
@@ -142,6 +161,8 @@ export default {
       todoError,
       hideDoneTodos,
       myTodos,
+      myProgress,
+      otherPeople,
       everyoneRows,
       todoNameFilter,
       todoStatusFilter,
