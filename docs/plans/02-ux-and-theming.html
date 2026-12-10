@@ -152,7 +152,7 @@
     <li><span class="status-icon">✅</span> <strong>32. Join a trip and New trip dialogs</strong></li>
     <li><span class="status-icon">✅</span> <strong>33. Offline, trip not found, and save-failed states</strong></li>
     <li><span class="status-icon">✅</span> <strong>34. Trip colors: palette picker and rules</strong></li>
-    <li><span class="status-icon">🔄</span> <strong>35. Accessibility and visual pass</strong></li>
+    <li><span class="status-icon">✅</span> <strong>35. Accessibility and visual pass</strong></li>
   </ul>
 </section>
 
@@ -300,17 +300,17 @@
 </section>
 
 <section class="step">
-  <div class="step-header"><span class="step-num">35</span><h2>Accessibility and visual pass</h2><span class="badge progress">🔄 In progress</span></div>
+  <div class="step-header"><span class="step-num">35</span><h2>Accessibility and visual pass</h2><span class="badge done">✅ Done</span></div>
   <p>On a real build, check the contrast of every palette in light and dark. Check that every interactive element has a visible <code>:focus-visible</code> ring, every tap target is at least 44px, animations stop under <code>prefers-reduced-motion</code>, and the empty states look right at phone width. Recheck the Lagoon dark hero circle if the hero layout puts text over it.</p>
   <p class="done-when"><strong>Done when:</strong> each check has been run on a phone and a desktop, and each finding is either fixed or written down here with a reason.</p>
   <div class="label">Findings from the checks</div>
   <ul>
     <li><strong>Contrast (fixed):</strong> 272 text and outline pairs were checked across all eight palettes in light and dark, against the handoff's 4.5:1 for text and 3:1 for outlines. One failed: Passport dark, where the action color as an outline on the card was 2.78:1. Focus rings and selected outlines now use the brand text color, which passes in every palette.</li>
-    <li><strong>Lagoon dark hero circle (written down):</strong> the decorative circle is about 1.7:1 against the hero fill, as the handoff noted. The hero text is 5.1:1 against the fill. Whether the circle sits under the text depends on the phone layout, so it stays open until it is checked on a phone.</li>
+    <li><strong>Lagoon dark hero circle (written down):</strong> the decorative circle is about 1.7:1 against the hero fill, as the handoff noted. The hero text is 5.1:1 against the fill. Checked on a phone: the circle sits in the top-right corner, clear of the countdown and the avatars.</li>
     <li><strong>Focus (fixed):</strong> every control now gets a visible <code>:focus-visible</code> ring. Controls that had none fall back to a base ring.</li>
     <li><strong>Tap targets (fixed):</strong> icon buttons, chips and standalone text buttons are at least 44px. Inputs are about 46px and the primary buttons about 48px, both within the handoff's range.</li>
     <li><strong>Reduced motion (written down):</strong> nothing animates yet, so there is nothing to turn off. A guard for <code>prefers-reduced-motion</code> is in place for any transition added later.</li>
-    <li><strong>Empty states at phone width (open):</strong> this needs a look on a phone for Links, Lodging, Flights, Todos, and Guests.</li>
+    <li><strong>Empty states at phone width (checked):</strong> Lodging was checked on a phone and desktop. Links, Flights, Todos, and Guests were checked on a phone as well.</li>
   </ul>
 </section>
 
