@@ -3,8 +3,12 @@
 import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
 import { stayTz, stayLocalForTimeline, stayText } from "../js/lib/lodging.js";
 import { dayLabel } from "../js/store.js";
+import { initials } from "../js/lib/people.js";
 
 const { ref, computed } = Vue;
+
+// Roles counted in the headcount. A viewer role, when it exists, is left out.
+const COUNTED_ROLES = ["owner", "cohost", "member"];
 
 // Timeline layout, in pixels. ZOOM_DAY_PX lists the width of one day at each zoom level.
 const ZOOM_DAY_PX = [40, 60, 90, 110, 150, 220, 320, 450, 640];
@@ -16,7 +20,7 @@ const LABEL_PX = 110;
 export default {
   name: "Timeline",
   view: "views/timeline.html",
-  setup({ flights, lodging, members, tripTz, myUid, nameOf }) {
+  setup({ trip, flights, lodging, members, tripTz, myUid, nameOf }) {
     const selected = ref(null);
 
     // Each flight gives two markers (departure and arrival); each stay is a span.
@@ -91,6 +95,52 @@ export default {
 
     const selectItem = (it) => (selected.value = it);
 
+    // Headcount: for each day, the counted travelers who are in the trip. A traveler is in the trip from their
+    // first arrival (or stay check-in) to their last departure (or stay check-out). Stays count, since some
+    // guests drive. Days run from the trip dates, widened to cover any flight or stay outside them.
+    const headcount = computed(() => {
+      const counted = members.value.filter((m) => COUNTED_ROLES.includes(m.role || "member"));
+      if (!counted.length) return null;
+      const tripStart = trip.value && trip.value.startDate;
+      const tripEnd = trip.value && (trip.value.endDate || trip.value.startDate);
+      const spans = counted.map((m) => {
+        const starts = [];
+        const ends = [];
+        for (const f of flights.value) {
+          if (f.uid !== m.id) continue;
+          if (f.direction === "arrival") starts.push(f.arriveLocal.slice(0, 10));
+          else ends.push(f.departLocal.slice(0, 10));
+        }
+        for (const l of lodging.value) {
+          if (l.uid !== m.id) continue;
+          if (l.checkInLocal) starts.push(l.checkInLocal.slice(0, 10));
+          if (l.checkOutLocal) ends.push(l.checkOutLocal.slice(0, 10));
+        }
+        // A missing side falls back to the trip dates, so a traveler with only an arrival is still counted.
+        const start = starts.length ? starts.sort()[0] : tripStart;
+        const end = ends.length ? ends.sort().at(-1) : tripEnd;
+        return { name: m.displayName || "Member", hasData: starts.length + ends.length > 0, start, end };
+      });
+      const dated = spans.filter((s) => s.start && s.end && s.hasData);
+      const all = [tripStart, tripEnd, ...dated.flatMap((s) => [s.start, s.end])].filter(Boolean).sort();
+      if (!all.length) return null;
+      const days = [];
+      for (let d = all[0]; d <= all.at(-1); d = addDays(d, 1)) days.push(d);
+      const counts = days.map((d) => dated.filter((s) => s.start <= d && d <= s.end).length);
+      const peak = Math.max(...counts);
+      return {
+        total: counted.length,
+        peak,
+        days: days.map((d, i) => ({
+          date: d,
+          label: d.slice(8),
+          count: counts[i],
+          height: peak ? Math.round((counts[i] / peak) * 100) : 0,
+        })),
+        missing: spans.filter((s) => !s.hasData).map((s) => s.name),
+      };
+    });
+
     return {
       axis,
       ganttRows,
@@ -107,6 +157,8 @@ export default {
       myUid,
       nameOf,
       lodging,
+      headcount,
+      initials,
     };
   },
 };
