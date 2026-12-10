@@ -25,7 +25,7 @@
     </div>
   </form>
 
-  <input v-model="linkSearch" class="search" type="search" placeholder="Search links" aria-label="Search links">
+  <input v-if="links.length" v-model="linkSearch" class="search" type="search" placeholder="Search links" aria-label="Search links">
 
   <section v-for="g in groupedLinks" :key="g.group" class="link-group">
     <h3>{{ g.group }}</h3>
@@ -44,5 +44,7 @@
       </li>
     </ul>
   </section>
-  <p v-if="!links.length" class="muted">No links yet.</p>
+  <div v-if="!links.length" class="empty">
+    <p class="muted">No links yet. Save the pages the group will keep returning to, and group them by topic, such as Rentals or Restaurants.</p>
+  </div>
   <p v-else-if="!groupedLinks.length" class="muted">No links match your search.</p>
