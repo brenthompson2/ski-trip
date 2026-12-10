@@ -1,4 +1,4 @@
-  <div class="flights-head">
+  <div v-if="!embedded" class="flights-head">
     <p class="muted count-line">{{ countLine }}</p>
     <button
       v-if="!showFlightForm && !editingFlightId"
@@ -80,7 +80,6 @@
     </div>
   </div>
 
-  <h3>Flights</h3>
   <div class="flight-columns">
   <div v-for="group in flightGroups" :key="group.title">
   <h4>{{ group.title }}</h4>

@@ -128,6 +128,8 @@ export default {
     }
     openIfRequested(props.addRequest);
     watch(() => props.addRequest, openIfRequested);
+    // Inside Plan (phones) the Plan + menu is the add button, so this page hides its own header row.
+    const embedded = props.addRequest !== undefined;
     async function saveFlight() {
       flightError.value = missing(flightForm.value, [
         "airline", "flightNumber", "fromAirport", "toAirport", "departLocal", "arriveLocal",
@@ -177,6 +179,7 @@ export default {
       flightUserFilter,
       flightFiltersOpen,
       dirChips,
+      embedded,
       guestChips,
       countLine,
       sortBy,
