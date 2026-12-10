@@ -1,5 +1,4 @@
 <form class="form" novalidate @submit.prevent="save">
-  <h4>{{ mode === 'create' ? 'New trip' : 'Edit trip details' }}</h4>
   <div v-if="errorList.length" class="form-summary" role="alert">
     <strong>{{ summary }}</strong>
     <ul>
