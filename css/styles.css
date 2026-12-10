@@ -372,6 +372,22 @@ body {
 .wx-day { cursor: pointer; }
 .wx-icon { display: inline-block; margin-right: 0.4rem; }
 .wx-day.active { background: var(--brand-tint); border-left-color: var(--brand-text); }
+.wx-strip { display: flex; gap: 0.5rem; overflow-x: auto; scroll-snap-type: x proximity; padding: 0.25rem 0 0.75rem; margin: 0.5rem 0; }
+.wx-tile {
+  flex: 0 0 5.5rem; min-height: 44px; scroll-snap-align: start;
+  display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+  padding: 0.6rem 0.4rem; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 12px; font: inherit; cursor: pointer;
+}
+.wx-tile.active { border-color: var(--action); background: var(--brand-tint); }
+.wx-tile.unavailable { opacity: 0.6; cursor: default; }
+.wx-tile:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.wx-tile .wx-icon { margin: 0; font-size: 1.4rem; }
+.wx-tile-day { font-weight: 600; font-size: 0.85rem; }
+.wx-tile-hi { font-weight: 600; }
+.wx-tile-lo, .wx-tile-precip { color: var(--muted); font-size: 0.8rem; }
+.wx-alert { border: 1px solid var(--danger-line); background: var(--danger-bg); border-radius: 12px; padding: 0.75rem 1rem; margin: 0.75rem 0; }
+.wx-alert p { margin: 0 0 0.5rem; }
 .charts { margin-top: 1rem; }
 .chart-block { margin: 0.75rem 0; }
 .chart-label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem; }

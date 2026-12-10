@@ -2,38 +2,64 @@
   <p v-if="trip && !hasCoords" class="muted">Add the trip's latitude and longitude in the trip details on the Overview tab to see the forecast.</p>
   <p v-else-if="!weatherRange" class="muted">Set the trip dates, or add flights or lodging, to see the forecast.</p>
   <template v-else>
-    <button type="button" class="add-btn" :disabled="weatherLoading" @click="loadWeather">
-      {{ weatherLoading ? 'Loading forecast…' : 'Refresh forecast' }}
-    </button>
-    <p v-if="weatherError" class="error">{{ weatherError }}</p>
-    <p v-if="!forecastWindow" class="muted">The forecast covers the next 16 days. Trip dates will show once they're in range.</p>
-    <ul class="entries">
-      <li
-        v-for="d in weatherRows"
-        :key="d.date"
-        :class="['entry', 'wx-day', { active: d.date === selectedDay }]"
-        @click="selectedDay = d.date"
-      >
-        <strong>{{ d.label }}</strong>
-        <div class="meta"><span v-if="d.icon" class="wx-icon" aria-hidden="true">{{ d.icon }}</span>{{ d.summary }}</div>
-      </li>
-    </ul>
-    <div v-if="hourly.length" class="charts">
-      <h4>By the hour · {{ dayLabel(selectedDay) }}</h4>
-      <div class="chart-block">
-        <span class="chart-label">Temperature (°F)</span>
-        <svg viewBox="0 0 300 60" preserveAspectRatio="none"><polyline class="temp" :points="chart.temp" /></svg>
-      </div>
-      <div class="chart-block">
-        <span class="chart-label">Precipitation (in)</span>
-        <svg viewBox="0 0 300 60" preserveAspectRatio="none">
-          <rect v-for="(b, i) in chart.precip" :key="i" class="precip" :x="b.x" :y="b.y" :width="b.w" :height="b.h" />
-        </svg>
-      </div>
-      <div class="chart-block">
-        <span class="chart-label">Wind (mph)</span>
-        <svg viewBox="0 0 300 60" preserveAspectRatio="none"><polyline class="wind" :points="chart.wind" /></svg>
-      </div>
-      <p class="meta">{{ hourly[0].hour }} to {{ hourly[hourly.length - 1].hour }}, local time</p>
+    <div v-if="opensOn" class="empty" role="status">
+      <p class="muted">Forecast opens {{ dayLabel(opensOn) }}.</p>
     </div>
+    <div v-else-if="tripEnded" class="empty">
+      <p class="muted">This trip has ended, so there is no forecast to show.</p>
+    </div>
+
+    <template v-else>
+      <div v-if="weatherError" class="wx-alert" role="alert">
+        <p v-if="weather"><strong>Couldn't refresh the forecast.</strong> Showing the last one loaded. Your trip data is fine.</p>
+        <p v-else><strong>The forecast didn't load.</strong> Your trip data is fine.</p>
+        <p class="meta">{{ weatherError }}</p>
+        <button type="button" class="add-btn" :disabled="weatherLoading" @click="loadWeather">
+          {{ weatherLoading ? 'Trying again…' : 'Try again' }}
+        </button>
+      </div>
+      <p v-else-if="weatherLoading && !weather" class="muted" role="status" aria-busy="true">Loading forecast…</p>
+      <button v-else type="button" class="add-btn" :disabled="weatherLoading" @click="loadWeather">
+        {{ weatherLoading ? 'Loading forecast…' : 'Refresh forecast' }}
+      </button>
+
+      <div v-if="weather && weatherRows.length" class="wx-strip" role="list" aria-label="Daily forecast">
+        <button
+          v-for="d in weatherRows"
+          :key="d.date"
+          type="button"
+          role="listitem"
+          :class="['wx-tile', { active: d.date === selectedDay, unavailable: !d.available }]"
+          :aria-pressed="d.date === selectedDay"
+          :disabled="!d.available"
+          :aria-label="d.label + ': ' + d.text + (d.available ? ', high ' + d.hi + ', low ' + d.lo : '')"
+          @click="selectedDay = d.date"
+        >
+          <span class="wx-tile-day">{{ d.label }}</span>
+          <span class="wx-icon" aria-hidden="true">{{ d.icon }}</span>
+          <span class="wx-tile-hi">{{ d.hi }}</span>
+          <span class="wx-tile-lo">{{ d.lo }}</span>
+          <span class="wx-tile-precip">{{ d.precip }}</span>
+        </button>
+      </div>
+
+      <div v-if="hourly.length" class="charts">
+        <h4>By the hour · {{ dayLabel(selectedDay) }}</h4>
+        <div class="chart-block">
+          <span class="chart-label">Temperature (°F)</span>
+          <svg viewBox="0 0 300 60" preserveAspectRatio="none"><polyline class="temp" :points="chart.temp" /></svg>
+        </div>
+        <div class="chart-block">
+          <span class="chart-label">Precipitation (in)</span>
+          <svg viewBox="0 0 300 60" preserveAspectRatio="none">
+            <rect v-for="(b, i) in chart.precip" :key="i" class="precip" :x="b.x" :y="b.y" :width="b.w" :height="b.h" />
+          </svg>
+        </div>
+        <div class="chart-block">
+          <span class="chart-label">Wind (mph)</span>
+          <svg viewBox="0 0 300 60" preserveAspectRatio="none"><polyline class="wind" :points="chart.wind" /></svg>
+        </div>
+        <p class="meta">{{ hourly[0].hour }} to {{ hourly[hourly.length - 1].hour }}, local time</p>
+      </div>
+    </template>
   </template>
