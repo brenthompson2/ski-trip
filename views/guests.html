@@ -5,22 +5,25 @@
 
 <ul class="entries">
   <li v-for="m in members" :key="m.id" class="entry member">
-    <strong>{{ m.displayName }}</strong>
-    <span v-if="m.id === myUid" class="you">(you)</span>
-    <div class="meta" v-if="canEdit">
-      <select
-        v-if="canEdit && m.role !== 'owner'"
-        :value="m.role"
-        aria-label="Role"
-        @change="setRole(m, $event.target.value)"
-      >
-        <option value="member">member</option>
-        <option value="cohost">cohost</option>
-      </select>
-      <span v-else class="role">{{ m.role }}</span>
-      · <code>{{ m.id }}</code>
+    <div class="member-row">
+      <span class="person-avatar" :style="avatarStyle(m.id)" aria-hidden="true">{{ initials(m.displayName) }}</span>
+      <div class="member-info">
+        <strong>{{ m.displayName }}</strong>
+        <span v-if="m.id === myUid" class="you">(you)</span>
+        <div class="meta">
+          <select
+            v-if="canEdit && m.role !== 'owner'"
+            :value="m.role"
+            aria-label="Role"
+            @change="setRole(m, $event.target.value)"
+          >
+            <option value="member">member</option>
+            <option value="cohost">cohost</option>
+          </select>
+          <span v-else class="pill">{{ m.role }}</span>
+        </div>
+      </div>
     </div>
-    <span v-else class="role">{{ m.role }}</span>
     <div v-if="canEdit && m.role !== 'owner' && m.id !== myUid" class="entry-actions">
       <button type="button" class="icon-btn danger" title="Remove" aria-label="Remove guest" @click="removeGuest(m)"><svg class="icon"><use href="#i-trash"/></svg></button>
     </div>
@@ -42,7 +45,7 @@
   <p v-if="!invites.length" class="muted">No invite codes yet.</p>
 </template>
 
-<template v-if="canEdit">
+<template v-if="isOwner || isAdmin">
   <h3>Ownership</h3>
   <p v-if="!otherMembers.length" class="muted">Add a guest before handing the trip over.</p>
   <form v-else class="form" @submit.prevent="transferOwnership">
