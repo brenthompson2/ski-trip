@@ -11,7 +11,8 @@
 
     <template v-else>
       <div v-if="weatherError" class="wx-alert" role="alert">
-        <p><strong>The forecast didn't load.</strong> Your trip data is fine.</p>
+        <p v-if="weather"><strong>Couldn't refresh the forecast.</strong> Showing the last one loaded. Your trip data is fine.</p>
+        <p v-else><strong>The forecast didn't load.</strong> Your trip data is fine.</p>
         <p class="meta">{{ weatherError }}</p>
         <button type="button" class="add-btn" :disabled="weatherLoading" @click="loadWeather">
           {{ weatherLoading ? 'Trying again…' : 'Try again' }}
