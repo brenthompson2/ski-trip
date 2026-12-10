@@ -1,6 +1,6 @@
 // Weather: a 16-day forecast for the trip's dates, from Open-Meteo.
 import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
-import { weatherLabel, forecastUrl, hourlyForDay, linePoints, barRects } from "../js/lib/weather.js";
+import { weatherLabel, forecastUrl, hourlyForDay, hourlySummary, hourTicks, linePoints, barRects } from "../js/lib/weather.js";
 import { dayLabel } from "../js/store.js";
 
 const { ref, computed, watch } = Vue;
@@ -94,6 +94,8 @@ export default {
     });
 
     const hourly = computed(() => hourlyForDay(weather.value && weather.value.hourly, selectedDay.value));
+    const summary = computed(() => hourlySummary(hourly.value));
+    const ticks = computed(() => hourTicks(hourly.value));
     const chart = computed(() => ({
       temp: linePoints(hourly.value.map((r) => r.temp), 300, 60),
       wind: linePoints(hourly.value.map((r) => r.wind), 300, 60),
@@ -152,6 +154,8 @@ export default {
       tripEnded,
       selectedDay,
       hourly,
+      summary,
+      ticks,
       chart,
       loadWeather,
       trip,

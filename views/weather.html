@@ -46,18 +46,35 @@
       <div v-if="hourly.length" class="charts">
         <h4>By the hour · {{ dayLabel(selectedDay) }}</h4>
         <div class="chart-block">
-          <span class="chart-label">Temperature (°F)</span>
-          <svg viewBox="0 0 300 60" preserveAspectRatio="none"><polyline class="temp" :points="chart.temp" /></svg>
+          <div class="chart-head">
+            <span class="chart-label">Temperature (°F)</span>
+            <span class="chart-range">{{ summary.temp }}</span>
+          </div>
+          <svg viewBox="0 0 300 60" preserveAspectRatio="none" role="img" :aria-label="'Temperature by hour, ' + summary.temp"><polyline class="temp" :points="chart.temp" /></svg>
         </div>
         <div class="chart-block">
-          <span class="chart-label">Precipitation (in)</span>
-          <svg viewBox="0 0 300 60" preserveAspectRatio="none">
+          <div class="chart-head">
+            <span class="chart-label">Precipitation (in)</span>
+            <span class="chart-range">{{ summary.precip }}</span>
+          </div>
+          <svg viewBox="0 0 300 60" preserveAspectRatio="none" role="img" :aria-label="'Precipitation by hour, ' + summary.precip">
             <rect v-for="(b, i) in chart.precip" :key="i" class="precip" :x="b.x" :y="b.y" :width="b.w" :height="b.h" />
           </svg>
         </div>
         <div class="chart-block">
-          <span class="chart-label">Wind (mph)</span>
-          <svg viewBox="0 0 300 60" preserveAspectRatio="none"><polyline class="wind" :points="chart.wind" /></svg>
+          <div class="chart-head">
+            <span class="chart-label">Wind (mph)</span>
+            <span class="chart-range">{{ summary.wind }}</span>
+          </div>
+          <svg viewBox="0 0 300 60" preserveAspectRatio="none" role="img" :aria-label="'Wind speed by hour, ' + summary.wind"><polyline class="wind" :points="chart.wind" /></svg>
+        </div>
+        <div class="chart-axis" aria-hidden="true">
+          <span
+            v-for="t in ticks"
+            :key="t.hour"
+            :class="['chart-tick', { start: t.left === 0 }]"
+            :style="{ left: t.left + '%' }"
+          >{{ t.hour }}</span>
         </div>
         <p class="meta">{{ hourly[0].hour }} to {{ hourly[hourly.length - 1].hour }}, local time</p>
       </div>

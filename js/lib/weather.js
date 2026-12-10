@@ -45,6 +45,28 @@ export function hourlyForDay(hourly, day) {
     .filter((row) => row.time.startsWith(day));
 }
 
+// Readable range for each hourly chart, so the lines have a scale a reader can check.
+export function hourlySummary(rows) {
+  if (!rows.length) return null;
+  const temps = rows.map((r) => r.temp);
+  const winds = rows.map((r) => r.wind);
+  const total = rows.reduce((sum, r) => sum + (r.precip || 0), 0);
+  return {
+    temp: `${Math.round(Math.min(...temps))}° to ${Math.round(Math.max(...temps))}°F`,
+    wind: `${Math.round(Math.min(...winds))} to ${Math.round(Math.max(...winds))} mph`,
+    precip: total > 0 ? `${total.toFixed(2)} in total` : "No precipitation",
+  };
+}
+
+// Axis labels every 6 hours, placed by row index so they line up with the points. The last hour is unlabelled.
+export function hourTicks(rows) {
+  const last = rows.length - 1;
+  if (last < 1) return [];
+  return rows
+    .map((r, i) => ({ hour: r.hour, left: (i / last) * 100 }))
+    .filter((t, i) => Number(t.hour.slice(0, 2)) % 6 === 0 && i !== last);
+}
+
 // SVG polyline points for a series, in a w × h box. Flat series sit mid-height.
 export function linePoints(values, w, h, pad = 4) {
   if (!values.length) return "";

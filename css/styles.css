@@ -403,6 +403,12 @@ body {
 .chart-block polyline.temp { stroke: var(--support-fill); }
 .chart-block polyline.wind { stroke: var(--brand-text); }
 .chart-block rect.precip { fill: var(--support-fill); }
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.25rem; }
+.chart-head .chart-label { margin: 0; }
+.chart-range { font-size: 0.8rem; color: var(--ink-2); text-align: right; }
+.chart-axis { position: relative; height: 1.2rem; margin: 0 0 0.5rem; font-size: 0.75rem; color: var(--muted); }
+.chart-tick { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.chart-tick.start { transform: none; }
 
 .add-btn {
   display: block;
