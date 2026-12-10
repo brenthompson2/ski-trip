@@ -8,7 +8,6 @@ import guests from "../views/guests.js";
 import weather from "../views/weather.js";
 import links from "../views/links.js";
 import todos from "../views/todos.js";
-import admin from "../views/admin.js";
 import tripForm from "../views/trip-form.js";
 import plan from "../views/plan.js";
 import timeline from "../views/timeline.js";
@@ -16,17 +15,16 @@ import editTrip from "../views/edit-trip.js";
 
 const { createApp, ref, computed, watch } = Vue;
 
-// Pages, in nav order. The Admin page is hidden from anyone who is not an owner, co-host or admin.
-// Plan is phone-only (see views/plan.js).
-const pages = [overview, plan, flights, lodging, guests, weather, links, todos, admin];
+// Pages, in nav order. Plan is phone-only (see views/plan.js).
+const pages = [overview, plan, flights, lodging, guests, weather, links, todos];
 // Components that are not pages (the trip form, shown in the Overview and the header dialog;
 // the timeline, shown in the Overview and the Plan page).
 const components = [tripForm, timeline, editTrip];
 
 // Phone bottom bar. Each tab opens a page; More holds the pages that have no tab of their own.
 const PHONE_TABS = ["Overview", "Plan", "Todos", "Weather", "More"];
-const TAB_OF = { Overview: "Overview", Plan: "Plan", Flights: "Plan", Lodging: "Plan", Todos: "Todos", Weather: "Weather", Links: "More", Guests: "More", Admin: "More" };
-const MORE_PAGES = ["Links", "Guests", "Admin"];
+const TAB_OF = { Overview: "Overview", Plan: "Plan", Flights: "Plan", Lodging: "Plan", Todos: "Todos", Weather: "Weather", Links: "More", Guests: "More" };
+const MORE_PAGES = ["Links", "Guests"];
 
 // Fetch every template before mounting, so a page never renders half-loaded.
 // A page whose template fails shows its own error; the other pages still work.
@@ -51,10 +49,8 @@ const app = createApp({
     // Header dialog for "Join a trip…" or "New trip…": null when closed, else "join" or "new".
     const tripDialog = ref(null);
 
-    const visiblePages = computed(() =>
-      pages.filter((p) => !p.managerOnly || store.canEdit.value)
-    );
-    // If the visible pages change (say, the Admin page goes away), fall back to Overview.
+    const visiblePages = computed(() => pages);
+    // If the visible pages change, fall back to Overview.
     // "More" is a shell screen, not a page, so it is not checked.
     watch(visiblePages, (list) => {
       if (currentView.value !== "More" && !list.some((p) => p.name === currentView.value)) {
