@@ -1,7 +1,8 @@
-// Guests: the members of the trip. Admins also manage roles, remove guests, and see invite codes.
-// Owners and admins can hand the trip to another member; members (not owners) can leave.
-// Invites can only be created by admins, since the rules allow only admins to write them.
+// Guests: the members of the trip. Owners, co-hosts and admins manage roles, remove guests, and see invite codes.
+// Owners, co-hosts and admins can hand the trip to another member; members (not owners) can leave.
+// Owners, co-hosts and admins create and delete invites, as the rules allow.
 import { db, tripId } from "../js/store.js";
+import { avatarStyle, initials } from "../js/lib/people.js";
 import {
   addDoc,
   arrayRemove,
@@ -135,6 +136,8 @@ export default {
       isMember,
       myUid,
       canEdit,
+      avatarStyle,
+      initials,
       otherMembers,
       transferTo,
       transferOwnership,
