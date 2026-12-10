@@ -45,6 +45,47 @@ export function hourlyForDay(hourly, day) {
     .filter((row) => row.time.startsWith(day));
 }
 
+// Readable range for each hourly chart, so the lines have a scale a reader can check.
+export function hourlySummary(rows) {
+  if (!rows.length) return null;
+  const temps = rows.map((r) => r.temp);
+  const winds = rows.map((r) => r.wind);
+  const total = rows.reduce((sum, r) => sum + (r.precip || 0), 0);
+  return {
+    temp: `${Math.round(Math.min(...temps))}° to ${Math.round(Math.max(...temps))}°F`,
+    wind: `${Math.round(Math.min(...winds))} to ${Math.round(Math.max(...winds))} mph`,
+    precip: total > 0 ? `${total.toFixed(2)} in total` : "No precipitation",
+  };
+}
+
+// Three labels for each chart's side axis, top to bottom. Lines run from min to max; precipitation runs from 0.
+export function chartAxes(rows) {
+  if (!rows.length) return null;
+  const span = (key) => {
+    const values = rows.map((r) => r[key]);
+    return [Math.min(...values), Math.max(...values)];
+  };
+  const [tLo, tHi] = span("temp");
+  const [wLo, wHi] = span("wind");
+  const [, pHi] = span("precip");
+  const fromTo = (lo, hi, fmt) => [hi, (lo + hi) / 2, lo].map(fmt);
+  return {
+    temp: fromTo(tLo, tHi, (v) => Math.round(v) + "°"),
+    wind: fromTo(wLo, wHi, (v) => String(Math.round(v))),
+    // With no rain all day, one "0" at the baseline says it; repeated "0.00" labels add nothing.
+    precip: pHi === 0 ? ["", "", "0"] : [pHi, pHi / 2, 0].map((v) => v.toFixed(2)),
+  };
+}
+
+// Axis labels every 6 hours, placed by row index so they line up with the points. The last hour is unlabelled.
+export function hourTicks(rows) {
+  const last = rows.length - 1;
+  if (last < 1) return [];
+  return rows
+    .map((r, i) => ({ hour: r.hour, left: (i / last) * 100 }))
+    .filter((t, i) => Number(t.hour.slice(0, 2)) % 6 === 0 && i !== last);
+}
+
 // SVG polyline points for a series, in a w × h box. Flat series sit mid-height.
 export function linePoints(values, w, h, pad = 4) {
   if (!values.length) return "";
