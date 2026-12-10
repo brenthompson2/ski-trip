@@ -45,7 +45,7 @@
   <p v-if="!invites.length" class="muted">No invite codes yet.</p>
 </template>
 
-<template v-if="canEdit">
+<template v-if="isOwner || isAdmin">
   <h3>Ownership</h3>
   <p v-if="!otherMembers.length" class="muted">Add a guest before handing the trip over.</p>
   <form v-else class="form" @submit.prevent="transferOwnership">

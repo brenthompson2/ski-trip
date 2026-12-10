@@ -63,9 +63,10 @@ service cloud.firestore {
       allow create: if isAdmin();
       allow delete: if isAdmin() || roleIn(tripId, ['owner', 'cohost']);
 
-      // Owners and co-hosts edit anything, including ownerUid and memberUids.
+      // Owners and co-hosts edit anything except ownerUid. Only the current owner (or an admin) hands the trip over.
       allow update: if isAdmin()
-        || roleIn(tripId, ['owner', 'cohost'])
+        || (roleIn(tripId, ['owner', 'cohost']) && request.resource.data.ownerUid == resource.data.ownerUid)
+        || request.auth.uid == resource.data.ownerUid
         // Leaving: remove only my own uid, and not while I still own the trip.
         || (isSignedIn()
             && request.auth.uid in resource.data.memberUids
@@ -95,8 +96,11 @@ service cloud.firestore {
              && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerUid == request.auth.uid));
 
       // Owners and co-hosts change other people's roles, but not the current owner's own doc.
+      // Only the owner (or an admin) can make someone the owner; co-hosts cannot.
       allow update: if (roleIn(tripId, ['owner', 'cohost']) && request.auth.uid != uid
-            && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerUid != uid)
+            && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerUid != uid
+            && (request.resource.data.role != 'owner'
+                || get(/databases/$(database)/documents/trips/$(tripId)).data.ownerUid == request.auth.uid))
         || (request.auth.uid == uid && request.resource.data.role == resource.data.role)
         // A former owner (ownership handed to someone else) may step down to member or cohost.
         || (request.auth.uid == uid
