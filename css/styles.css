@@ -441,6 +441,13 @@ body {
   font-size: 0.85rem; pointer-events: none;
 }
 .wx-tip-title { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
+.charts { position: relative; }
+.chart-tip {
+  position: absolute; top: 2.4rem; z-index: 5; min-width: 8.5rem; padding: 0.45rem 0.6rem;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px;
+  font-size: 0.85rem; pointer-events: none;
+}
+.chart-tip-title { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
 .wx-tile {
   flex: 0 0 5.5rem; min-height: 44px; scroll-snap-align: start;
   display: flex; flex-direction: column; align-items: center; gap: 0.2rem;

@@ -124,9 +124,10 @@ export default {
       pinnedDay.value = d;
     }
     const closeTipOutside = (e) => {
-      if (e.target.closest && e.target.closest(".wx-tile")) return;
+      if (e.target.closest && (e.target.closest(".wx-tile") || e.target.closest(".charts"))) return;
       pinnedDay.value = "";
       hoverDay.value = "";
+      hoverIndex.value = null;
     };
     onMounted(() => document.addEventListener("click", closeTipOutside));
     onUnmounted(() => document.removeEventListener("click", closeTipOutside));
@@ -155,8 +156,27 @@ export default {
       if (n < 2) return;
       const rect = e.currentTarget.getBoundingClientRect();
       const x = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
-      hoverIndex.value = Math.round(x * (n - 1));
+      const i = Math.round(x * (n - 1));
+      // A click on the hour already shown closes the tooltip.
+      if (e.type === "pointerdown" && hoverIndex.value === i) {
+        hoverIndex.value = null;
+        return;
+      }
+      hoverIndex.value = i;
     }
+    // One tooltip for all three charts, placed at the hour under the cursor.
+    const hourTip = computed(() => {
+      const r = hourly.value[hoverIndex.value];
+      if (!r) return null;
+      const n = hourly.value.length;
+      return {
+        hour: r.hour,
+        temp: Math.round(r.temp) + "°F",
+        precip: r.precip.toFixed(2) + " in",
+        wind: Math.round(r.wind) + " mph",
+        pct: (hoverIndex.value / (n - 1)) * 100,
+      };
+    });
     // A finger lifting keeps the last hour read; a mouse leaving clears it.
     function leave(e) {
       if (e.pointerType !== "touch") hoverIndex.value = null;
@@ -241,6 +261,7 @@ export default {
       showTip,
       hideTip,
       tapTile,
+      hourTip,
     };
   },
 };
