@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Planner: Plan 3, Further UX Improvements</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --text: #1d2330;
+    --muted: #5b6475;
+    --accent: #2f6fdb;
+    --border: #dfe3ea;
+    --code-bg: #f0f2f6;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171f;
+      --surface: #1c2029;
+      --text: #e6e9f0;
+      --muted: #9aa3b5;
+      --accent: #7ba6ff;
+      --border: #2e3442;
+      --code-bg: #262b35;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1rem 4rem;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 2rem; margin: 0 0 0.25rem; }
+  h2 { font-size: 1.3rem; margin: 0 0 0.5rem; }
+  .subtitle { color: var(--muted); margin: 0 0 2rem; }
+  section.step, .notes {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .step-header { display: flex; gap: 0.75rem; align-items: baseline; }
+  .step-num { flex: none; font-weight: 600; color: var(--accent); min-width: 2rem; }
+  p { margin: 0.5rem 0; }
+  ul, ol { padding-left: 1.25rem; margin: 0.5rem 0; }
+  li { margin: 0.25rem 0; }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+  pre {
+    background: var(--code-bg);
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 0.5rem 0;
+  }
+  pre code { background: none; padding: 0; }
+  .label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-top: 0.75rem;
+  }
+  .done-when {
+    border-left: 3px solid var(--accent);
+    padding-left: 0.75rem;
+    color: var(--muted);
+  }
+  .status-list { list-style: none; padding-left: 0; }
+  .status-list ul { list-style: none; padding-left: 1.75rem; }
+  .status-list li { margin: 0.4rem 0; }
+  .status-icon { display: inline-block; width: 1.5rem; }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+    margin: 0.5rem 0 1rem;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+  }
+  .key-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .badge {
+    margin-left: auto;
+    font-size: 0.75rem;
+    padding: 0.15em 0.6em;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .badge.done { color: #1e7a46; border-color: #1e7a46; }
+  .badge.progress { color: var(--accent); border-color: var(--accent); }
+  .group-title {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 2rem 0 0.75rem;
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Trip Planner</h1>
+<p class="subtitle">Plan 3: further UX improvements. Follows <a href="02-ux-and-theming.html">plan 02</a>, which built the design from the handoff.</p>
+
+<section class="notes">
+  <h2>Status</h2>
+  <div class="key">
+    <span class="key-label">Key</span>
+    <span>✅ Done</span>
+    <span>🔄 In progress</span>
+    <span>⬜ TODO</span>
+  </div>
+  <p>Each page gets its own step. The steps are planned from screenshots of the page as it is now, so the list below is the set of pages to review, not a set of changes yet.</p>
+  <ul class="status-list">
+    <li><span class="status-icon">⬜</span> <strong>1. Overview</strong>: stat tiles, header actions, next up, forecast card, two-column layout. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>2. Plan</strong>: phone timeline as a day list, headcount chart, quiet days, add button. Planned from the Timeline screenshot; decisions needed. Flights and Stays still wait for screenshots.</li>
+    <li><span class="status-icon">⬜</span> <strong>3. Flights</strong>: boarding passes, all-flights table, filter chips. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>4. Lodging</strong>: nights bar, stay cards, empty state, add form. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>5. Todos</strong>: progress card, phone groups, everyone's todos. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>6. Weather</strong>: before-open state, day strip, refresh, footer. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>7. Links</strong>: group chips, link cards, empty state, add form. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>8. Guests</strong>: traveler cards, invite codes, ownership, leave trip. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>9. More</strong>: account row, trip sections, appearance, sheets, desktop popover. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>10. Edit trip</strong>: details form, color previews, danger zone and confirmation. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>11. Join and New trip</strong>: dialogs and sheets. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>12. Sign in, missing trip, offline</strong>: loading, error, offline, form errors and missing trip. Planned; decisions needed.</li>
+  </ul>
+</section>
+
+<section class="notes">
+  <h2>How this plan works</h2>
+  <ul>
+    <li>The user sends a screenshot of each page (phone and desktop where they differ).</li>
+    <li>Each page section lists the problems seen and the improvements proposed, with a reason for each.</li>
+    <li>Steps are small enough for one pull request each, and each one leaves the app working on phone and desktop.</li>
+  </ul>
+</section>
+
+<div class="group-title">Pages</div>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">1</span><h2>Overview</h2><span class="badge">⬜ TODO</span></div>
+  <p>The design mockup (dark mode board) shows an Overview built from a header, a row of stat tiles, a two-column layout on desktop, and a side column. The app today has a hero card, a trip details card, and the timeline. Compared with the mockup, it is missing most of the page.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Stat tiles:</strong> the mockup has five: Departs in (with the countdown), Travelers, Flights, Stays, and Todos open. The app has only the countdown, in the hero. Each tile should open its page when tapped.</li>
+    <li><strong>Header actions:</strong> Invite guest and + Add flight. The app has neither on Overview. They should appear only for people who can use them: invites for owners, co-hosts and admins; add flight for anyone who can add one.</li>
+    <li><strong>Next up:</strong> the next arrivals and departures, and open todos with their due dates. The app shows nothing here.</li>
+    <li><strong>Forecast card:</strong> the forecast status, such as "The forecast opens on Jan 20", linking to Weather. The app shows this only on the Weather page.</li>
+    <li><strong>Two-column layout:</strong> on desktop, the mockup puts the timeline in a wide column and Next up and the forecast in a narrower side column. The app stacks everything in one column.</li>
+    <li><strong>Lodging hint:</strong> the timeline footer in the mockup says "No lodging yet · Add a stay to see it here". The app shows empty lodging rows without that hint.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Hero to header:</strong> the trip title sits above the page, with the dates, place and timezone under it as a subtitle. The countdown moves into the Departs in tile, which keeps the Lagoon orb. The hero overlap check from plan 02 step 35 must be done again, because the tile is smaller.</li>
+    <li><strong>Trip details card:</strong> the mockup drops the card and keeps the dates, place and timezone in the subtitle. The owner and coordinates stay in Edit trip details.</li>
+    <li><strong>Timeline labels:</strong> the mockup labels flights with their codes (DL0167, NH007) where a bar is wide enough. The app truncates them to "DL…" at the current zoom.</li>
+    <li><strong>Legend:</strong> the mockup puts the Flight and Lodging legend at the top right of the timeline, not in the footer.</li>
+    <li><strong>Phone header:</strong> the trip name shows twice, in the top bar and as the page heading below it. Keep the top bar and drop the heading, because the repeat uses a line of a small screen for no new information. The account button shows a generic person icon. The mockup shows the traveler's initials ("BT"), so use the existing initials helper, which keeps it in line with the traveler avatars.</li>
+    <li><strong>Countdown:</strong> the hero says "55 days to go" and the mockup says "Departs in 57 days". The Overview tile counts days till the trip starts, and the Weather pill counts days till the weather window opens. These are two separate countdowns. Use "1 day till" in the singular, never "1 days".</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Header actions:</strong> Invite guest and + Add flight route to the Guests and Flights pages. They do not open a dialog from Overview.</li>
+    <li><strong>Next up:</strong> shows the next three items, with a See all link to the Plan page. Open todos with a due date are listed first, by due date. Open todos without a due date fill the slots left over, so 2 dated and 4 undated shows the 2 dated and 1 undated.</li>
+    <li><strong>Forecast note:</strong> must be accurate. The forecast opens 15 days before the trip start (see step 6). The note counts days till the window opens: "1 day till open" on the day before it opens, "N days till open" otherwise, and "open now" once it has opened.</li>
+    <li><strong>Web sidebar:</strong> needs a brand mark and icons on each nav item. The account row with the theme toggle already exists. This affects every page, so it is its own step, not part of Overview.</li>
+  </ul>
+  <div class="label">Still open</div>
+  <ul>
+    <li>None for step 1 right now.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">2</span><h2>Plan</h2><span class="badge">⬜ TODO</span></div>
+  <p>Planned from the phone screenshot of the Timeline segment, compared with the mockup. The Flights and Stays segments are still to be planned from their screenshots.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Phone grid:</strong> the mockup uses a day list instead of a grid. The app keeps the grid, which fits about two days at phone width, and the flight chips are cut to "DL…", "N…" and "NH 11…", so a flight cannot be identified without tapping it.</li>
+    <li><strong>Headcount chart:</strong> the mockup has a bar per day counting travelers on the trip each day, with the peak ("Peak: 2 of 3 travelers") and a note for anyone without flights ("Filip hasn't added flights yet"). The app has nothing like it, so whether everyone is covered is only visible by reading the grid.</li>
+    <li><strong>Quiet days:</strong> the mockup folds runs of empty days into one row ("Sat 6 – Thu 11 · 6 quiet days"). The grid shows every empty day as an empty column.</li>
+    <li><strong>Lodging hint:</strong> the mockup has a row under the chart, "No lodging yet · Add where everyone is sleeping", with + Add. The app's Timeline has no lodging prompt. It is the same hint as on Overview, so build it once and use it in both places.</li>
+    <li><strong>Add button:</strong> the mockup has a round + in the page header. The app has no add action on the Plan page on phone.</li>
+    <li><strong>Traveler names:</strong> the grid's row labels are full names that wrap to two lines ("Brendan / Thompson") and take about a quarter of the screen width.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Keep the grid on phone:</strong> no day list. Fix the chips so the flight code is readable at phone zoom, and shorten the traveler labels to initials. Reason: the grid is the timeline the team already uses, and it only needs the labels fixed.</li>
+    <li><strong>Quiet days collapse:</strong> any run of two or more days with no flights or stays becomes one expandable row. Reason: long empty runs push the next arrival off the screen.</li>
+    <li><strong>Times show their zone:</strong> the mockup shows "Departs 11:35 AM (PST)" for a departure from a city in another zone, and plain times for arrivals at the destination. Show the zone name only when it differs from the trip's timezone. Reason: a traveler reads a departure time in the zone of the airport they are leaving from.</li>
+    <li><strong>Traveler badges:</strong> show initials in a small circle on each card, in the same avatar style as the Overview header. Reason: it matches the mockup and the avatars the app already uses.</li>
+    <li><strong>Headcount chart:</strong> add it above the grid, on phone and desktop. For each day, count the members, co-hosts and owners who have a flight or a stay putting them on the trip on that day. Viewers are left out when that role exists. Reason: it shows at a glance whether anyone is still missing before the trip starts.</li>
+    <li><strong>Repeated heading:</strong> remove the "Timeline" heading under the segment control, since the selected segment already says it. Same reason as the Overview header.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Phone layout:</strong> the grid stays on phone. The day list from the mockup is not used.</li>
+    <li><strong>Headcount:</strong> counts every member, co-host and owner who is on the trip by a flight or a stay. Stays count because some guests drive rather than fly. A future viewer role is left out of the count.</li>
+    <li><strong>Add button (phone):</strong> + asks whether to add a flight or a lodging stay.</li>
+    <li><strong>Headcount on desktop:</strong> shown above the grid, as on phone.</li>
+  </ul>
+  <div class="label">Still open</div>
+<ul>
+    <li>None for step 2 right now.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">3</span><h2>Flights</h2><span class="badge">⬜ TODO</span></div>
+  <p>Planned from the desktop and phone screenshots of the Flights segment, compared with the mockup.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Filter chips:</strong> the mockup has All, Arrivals, Departures and Mine, each with a count. The app has an Everyone dropdown above the table and no Mine filter. The phone Flights segment has no filter at all. Reason: Mine is the filter most travelers need first.</li>
+    <li><strong>Count line:</strong> the mockup shows "6 flights · 3 arriving, 3 departing" under the title. The app shows no summary.</li>
+    <li><strong>Dates and times:</strong> the cards show "2027-02-04", and the table shows "2027-02-04 11:35 America/Los_Angeles". The mockup shows "Feb 4 · 11:35 AM PST". Reason: travelers read dates in words, not ISO format.</li>
+    <li><strong>Raw timezone names:</strong> cards read "Departs America/Los_Angeles · Arrives Asia/Tokyo", and every table time repeats its zone name. A zone name is not what a traveler reads.</li>
+    <li><strong>Add button position:</strong> the desktop app has a full-width "+ Add a flight" bar above the cards. The mockup puts it top right, beside the title.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Guest is the second column in the all-flights table:</strong> Direction, Guest, Flight, Route, Departs, Arrives, then the edit and delete actions. Reason: as requested, so each traveler's flights sit together.</li>
+    <li><strong>Chips:</strong> add All, Arrivals, Departures and Mine chips with counts. On desktop they show inline, with the guest chips. On phone they sit in the Filters popup.</li>
+    <li><strong>Count line:</strong> add it under the title on desktop.</li>
+    <li><strong>Add button:</strong> move it top right beside the title on desktop, as in the mockup.</li>
+    <li><strong>Dates and times:</strong> show "Feb 4 · 11:35 AM". Show the zone only when it differs from the trip's timezone, the same rule as the Plan page.</li>
+  </ul>
+  <div class="label">Bug</div>
+  <ul>
+    <li><strong>Guest filter is broken:</strong> the Everyone dropdown above the flights table does not filter the list, as reported. Step 5 has the same bug on Todos. Fix both in one step. Not yet traced in the code.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Table column order:</strong> Guest is the second column, after Direction.</li>
+    <li><strong>Guest filter:</strong> keep it, as guest chips inline on desktop and in the Filters popup on phone.</li>
+    <li><strong>Cards layout:</strong> organize cards into Arrivals and Departures, as the app does now, not the mockup's single grid.</li>
+    <li><strong>Add button:</strong> one only. On desktop it sits top right beside the title. On phone, the Plan header + (step 2) is the only add button, so the full-width bar goes.</li>
+    <li><strong>Desktop filters:</strong> direction chips (All, Arrivals, Departures, Mine) and guest chips show inline above the table.</li>
+    <li><strong>Phone filters:</strong> a Filters icon opens a popup with direction chips and guest chips. Chips show counts.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 3 right now.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">4</span><h2>Lodging</h2><span class="badge">⬜ TODO</span></div>
+  <p>Planned from the desktop and phone screenshots of the Lodging page and the Stays segment, compared with the mockup. The app's add-stay form has not been shown yet, so the form is planned from the mockup only.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Nights bar:</strong> the mockup labels the bar with its first and last date, shows "7 of 10", and calls out the gap in red: "No stay for Feb 12 – 15". The app shows an unlabeled bar and "0 of 11" text, with no gap callout. Reason: a traveler needs to see which nights are missing, not only how many.</li>
+    <li><strong>Stay cards:</strong> the app shows raw values: "Check in 2026-12-11 17:00" and "Time zone America/Denver". It has no location, and no nights badge. The mockup shows the name, a "3 NIGHTS" badge, the place with a pin, and check-in and check-out cells with formatted times and the zone beneath each.</li>
+    <li><strong>Guest on a stay:</strong> the app shows "Unknown member" on a stay. A stay should list the guests sleeping there, as a flight lists its traveler, and allow more than one.</li>
+    <li><strong>Empty state:</strong> the app shows one sentence. The mockup shows a card with an icon, "No stays yet", a line on what it is for, and a note that check-in and check-out will show on the timeline.</li>
+    <li><strong>Zone footnote:</strong> the mockup's phone footnote says "Times use the stay's own time zone. This trip defaults to the trip's timezone." The app has no footnote. Reason: it explains why the times differ from the trip's.</li>
+    <li><strong>Add buttons:</strong> the desktop app has a full-width "+ Add a stay" bar, and the phone Stays segment has one too. The mockup puts + Add a stay top right on desktop, and on phone has both the Plan header + and an add button in the empty state.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Nights bar:</strong> one segment per night, labeled with the first and last date, with the count ("7 of 10") on the right. The range starts from the trip dates and grows to cover any flight or stay outside them. Gaps show "No stay for Feb 12 – 15" in red. Reason: as above.</li>
+    <li><strong>Stay cards:</strong> name, nights badge, place, and check-in and check-out cells, with dates and times in words and each stay's zone beneath. Reason: matches the mockup and reads at a glance.</li>
+    <li><strong>Guests:</strong> the add form takes one or more guests, and each stay card lists them by name, as the flights table does. Reason: a stay can house several travelers, and the headcount on Plan counts them.</li>
+    <li><strong>Empty state:</strong> use the mockup's card and copy, "Add where everyone is sleeping. Check-in and check-out will show up on the timeline." Reason: it says what the stay list is for.</li>
+    <li><strong>Zone footnote:</strong> show it under the phone list, using the trip's timezone name.</li>
+    <li><strong>Add form:</strong> the mockup's fields: Property name, Address, Check-in and Check-out, each with its own local time and timezone, Notes, then Add stay and Cancel. Reason: each stay has its own zone, so each date needs one.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Add button placement:</strong> the add button is in the top corner only, on desktop and phone (the Plan header + on phone). The full-width bar goes. The empty state keeps its own add button.</li>
+    <li><strong>Night count:</strong> the count starts from the trip dates and grows to include any flight or stay that falls outside them.</li>
+    <li><strong>Empty state:</strong> keeps an add button in the callout, as in the mockup.</li>
+    <li><strong>Multiple guests on a stay:</strong> a stay can list more than one guest.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 4 right now.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">5</span><h2>Todos</h2><span class="badge">⬜ TODO</span></div>
+  <p>Planned from the desktop screenshots of the app (empty and populated) and the mockup. The app's phone Todos page has not been shown, so the phone section is planned from the mockup only.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Progress card:</strong> the mockup has a card with the ring, "2 left to do" and "No due dates yet". The app has the ring alone, floating in the top right corner, with no words. Reason: the ring is unreadable without the count beside it.</li>
+    <li><strong>Subtitle:</strong> the mockup shows "2 open · 0 done" under the title. The app has none.</li>
+    <li><strong>Add button:</strong> the desktop app has a full-width "+ Add a todo" bar above the lists. The mockup puts it top right, beside the title.</li>
+    <li><strong>Phone grouping:</strong> the mockup splits phone todos into TO DO and DONE, with a Mine and Everyone toggle on top. The app's lists have no phone version shown, and the Hide completed checkbox sits on the list heading, not on the DONE group.</li>
+    <li><strong>Empty DONE state:</strong> the mockup shows a dashed callout, "Nothing done yet. Tick a todo above." The app's empty state is "Nothing here yet."</li>
+    <li><strong>Status column:</strong> the mockup shows an OPEN or DONE pill. The app shows a checkbox there, so the same todo can be ticked from the Everyone table, which is the one place the status isn't clearly a pill.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Progress card:</strong> put the ring and text in one card, "N left to do" with "No due dates yet" (or the count of dated todos), as in the mockup. Reason: the words say what the ring means.</li>
+    <li><strong>Subtitle:</strong> "N open · N done" under the title. Reason: the same count as the card, at a glance.</li>
+    <li><strong>Add button:</strong> one button, top right on desktop, and the Todos header + on phone. The full-width bar goes. Reason: one add button per page, as on Flights and Lodging.</li>
+    <li><strong>Phone list:</strong> a Mine and Everyone toggle. Below it, TO DO and DONE groups. A completed todo moves to DONE. Hide completed hides the DONE group. Reason: as in the mockup, and it keeps finished items out of the way.</li>
+    <li><strong>Empty DONE group:</strong> the dashed callout, "Nothing done yet. Tick a todo above." Reason: tells the user what the group is for.</li>
+    <li><strong>Desktop:</strong> My todos and Everyone's todos side by side, as in the mockup, with the search and status filter above the table.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>One add button:</strong> top right on desktop, and the header + on phone.</li>
+    <li><strong>Phone toggle and groups:</strong> Mine and Everyone toggle, then TO DO and DONE groups, as in the mockup.</li>
+    <li><strong>Who can tick a todo:</strong> an admin can tick any todo. Anyone else can tick only the todos they created. The status pill in the Everyone table is read-only for the rest.</li>
+    <li><strong>User filter on the desktop table:</strong> keep the Everyone dropdown, to match the guest filter on Flights.</li>
+  </ul>
+  <div class="label">Bug</div>
+  <ul>
+    <li><strong>User filter is broken:</strong> the Everyone dropdown on the desktop table does not filter the list, as reported. The same filter on Flights is also broken. Fix both in the same step, since they share the filter. Not yet traced in the code.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 5 right now.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">6</span><h2>Weather</h2><span class="badge">⬜ TODO</span></div>
+  <p>Planned from the app's screenshots: the before-open state on desktop and phone, and the open state on phone and desktop. The Weather mockup is compared with the app and with the forecast rule decided in step 1.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Before-open state:</strong> the page shows one line, "Forecast opens Wed, Jan 20.", with no countdown and no card. Step 1 decided the forecast note counts down ("opens in N days"). This page should use the same wording, so the two never disagree.</li>
+    <li><strong>Day strip range:</strong> the strip shows the next days from today (Dec 11 to 15 in the screenshots), not the trip's dates. A traveler reads it as the trip's weather.</li>
+    <li><strong>Unlabeled temperatures:</strong> each day card shows "60°" and "30°" with no High or Low label. The reader has to guess which is which.</li>
+    <li><strong>Phone strip:</strong> the strip scrolls sideways and shows four days, so the fifth is hidden until the user scrolls. The desktop shows five. Reason: the phone hides days with no cue beyond a thin scrollbar.</li>
+    <li><strong>Refresh button:</strong> a full-width "Refresh forecast" bar sits above the strip on both phone and desktop. It is wider than the content on desktop and takes the first screen on phone.</li>
+    <li><strong>Local time:</strong> the desktop footer says "00:00 to 23:00, local time". The phone shows no footer. "Local" does not say which zone is meant.</li>
+    <li><strong>Selected-day summary:</strong> the mockup shows a card for the selected day: date, high, condition, low, precipitation and wind. The app shows only the "By the hour" heading.</li>
+    <li><strong>Page header:</strong> the mockup shows the place and trip dates under the title ("Sapporo, Japan · Feb 4 – 15, 2027"). The app shows only the attribution line.</li>
+    <li><strong>Empty-state card:</strong> the mockup has a card with an icon, "Forecast opens {date}", an explanation of the forecast window, and a "N days till open" pill. The app shows one line.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Before-open state:</strong> the mockup's card: an icon, "Forecast opens {date}", a "N days till open" pill, and the window explanation. The date comes from the opening setting, and the pill follows the forecast note's wording. Reason: one wording for the same fact.</li>
+    <li><strong>Day cards:</strong> show high and low with a slash in the strip, as the mockup does. The selected-day summary labels "Low" in full. Reason: the mockup's pattern, which the summary card makes clear.</li>
+    <li><strong>Selected-day summary:</strong> add the mockup's card above the charts on phone and desktop. Reason: the reader gets the day's answer before the hourly detail.</li>
+    <li><strong>Refresh:</strong> an icon button in the top right corner, beside the title, as in the mockup. Not a full-width bar. Reason: it is a secondary action, and the corner keeps it out of the content.</li>
+    <li><strong>Footer:</strong> show the trip's timezone name on both phone and desktop, in place of "local time". Reason: the same zone rule as Plan and Flights.</li>
+    <li><strong>Hourly charts:</strong> keep the three stacked charts and the "Move over a chart" hint. Reason: they work on both screens and need no change.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Before-open wording:</strong> matches Overview's countdown.</li>
+    <li><strong>Day strip range:</strong> trip days only, extended when a flight or stay falls outside them.</li>
+    <li><strong>Refresh:</strong> top right corner.</li>
+    <li><strong>Preview button:</strong> dropped. The empty state already says what is coming.</li>
+    <li><strong>Forecast opening:</strong> the forecast opens 15 days before the trip start. Open-Meteo's forecast_days goes up to 16, counting today, so day 1 is in range 15 days out. At 16 days the last day falls past some models' 15-day limit, so 15 is the safe value. The before-open text must say 15 days, and the window explanation must say 15 days, not 16.</li>
+    <li><strong>Countdown:</strong> the pill counts days till the weather window opens, "1 day till open" in the singular. The Overview tile is a separate countdown, to the trip start.</li>
+    <li><strong>Hourly charts:</strong> unchanged.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 6 right now.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">7</span><h2>Links</h2><span class="badge">⬜ TODO</span></div>
+  <p>Planned from the desktop and phone screenshots of the app (empty and populated) and the Links mockup. The phone add form is planned from the mockup only.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Count line:</strong> the mockup shows "5 shared links" under the title. The app shows none.</li>
+    <li><strong>Group chips:</strong> the mockup has All, Reservations, Docs and Maps chips, each with a count. The app has only the search box, so links can be found only by typing.</li>
+    <li><strong>Domain:</strong> the mockup shows each link's domain ("example.com") with its owner. The app shows the owner's name only, so a traveler cannot tell where a link goes.</li>
+    <li><strong>External-link icon:</strong> the mockup puts an icon beside each link title to show it opens outside the app. The app's link titles have no icon.</li>
+    <li><strong>Empty state:</strong> the app has the full-width "+ Add a link" bar and a sentence. The mockup has a card with a link icon, "No links yet", a line on what to save, and an add button.</li>
+    <li><strong>Add buttons:</strong> the desktop app has a full-width "+ Add a link" bar, and the phone page has the same bar. The mockup puts the desktop button top right, and the phone header has a round +.</li>
+    <li><strong>Desktop add form:</strong> the mockup shows the add form permanently beside the list. The app has no inline form, and the add form on phone is a separate full page with a back arrow.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Count line:</strong> "N shared links" under the title. Reason: the total is visible without scrolling.</li>
+    <li><strong>Group chips:</strong> one chip per group in use, with a count, plus All. Tapping a chip filters the list. Search stays beside them. Reason: groups are free text in the form, so the chips follow the groups that exist.</li>
+    <li><strong>Link cards:</strong> show the domain and owner on the second line, and an external-link icon beside the title. Reason: the domain says where the link goes before the user taps it. Use the existing safeUrl helper for the domain.</li>
+    <li><strong>Search:</strong> match on title, description and domain, using the existing matchesLink helper. Reason: the search should find a link by where it goes, not only by its name.</li>
+    <li><strong>Empty state:</strong> the mockup's card and copy, with the add button inside the card. Reason: as decided for Stays, the empty state keeps its own button.</li>
+    <li><strong>Add buttons:</strong> one add button, top right on desktop and the header + on phone. The full-width bars go.</li>
+    <li><strong>Phone add form:</strong> the mockup's full page with a back arrow: Name, Description (optional), Link address, Group (type a new one or tap a chip), then Add link and Cancel.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Empty state keeps its button:</strong> as decided for Stays.</li>
+    <li><strong>Groups are free text:</strong> chips come from the groups in use, not a fixed list.</li>
+    <li><strong>Desktop add form:</strong> the top right button shows the form in a side panel. The form is not permanently on the page.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 7 right now.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">8</span><h2>Guests</h2><span class="badge">⬜ TODO</span></div>
+  <p>Planned from the desktop and phone screenshots of the app and the Guests mockup.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Count line:</strong> the mockup shows "3 travelers · Filip hasn't added flights yet" under the title. The app shows none.</li>
+    <li><strong>Traveler stats:</strong> each traveler shows "4 flights · 2 todos" in the mockup. The app shows no counts. A missing flight is shown in red, "No flights yet", in the mockup; the app shows nothing.</li>
+    <li><strong>Role badge:</strong> the mockup shows a MEMBER badge beside each name and a role select. The app shows a badge only for the owner, and a bare select for everyone else.</li>
+    <li><strong>Invite button:</strong> the desktop app has a full-width "+ Invite guest" bar. The mockup puts it top right, and the phone header has an "Invite" button.</li>
+    <li><strong>Invite codes:</strong> the app shows the full code, a raw timestamp ("12/9/2026, 12:06:55 AM") and no copy button. The mockup has a Copy button, a date in words ("Created Dec 9, 2026") and a dashed "+ New invite code" row.</li>
+    <li><strong>Ownership copy:</strong> the app says "Hand ownership to" with a select. The mockup explains what happens: "Hand the trip to another guest. You'll become a regular member."</li>
+    <li><strong>Leave trip:</strong> the app has the heading and one sentence, with no button. The mockup has a card with a Leave trip button, disabled until the owner hands over the trip.</li>
+    <li><strong>Layout:</strong> the desktop app stacks everything in one column. The mockup puts travelers on the left and invite codes, ownership and leave trip on the right.</li>
+    <li><strong>Remove:</strong> desktop uses a trash icon. The phone mockup uses a text "Remove" beside the role select.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Count line:</strong> "N travelers" and the "Filip hasn't added flights yet" note, computed the same way as the Plan page's note. Reason: the same fact, worded once.</li>
+    <li><strong>Traveler cards:</strong> show the flight and todo counts on the second line. A traveler with no flights shows "No flights yet" in red. Reason: the counts show who is still missing before the trip starts.</li>
+    <li><strong>Role:</strong> show the role badge beside each name, and keep the role select.</li>
+    <li><strong>Invite button:</strong> one button, top right on desktop and the phone header. The full-width bar goes.</li>
+    <li><strong>Invite codes:</strong> one code per trip, shown in short form (for example J4X9-RP2T), with the created date in words, a Copy button and a Refresh button. Refresh replaces the code with a new one, and the old code stops working. No add or delete for codes.</li>
+    <li><strong>Trip ownership:</strong> the mockup's card and copy, with a select and Transfer ownership button.</li>
+    <li><strong>Leave trip:</strong> a card with the explanation and a Leave trip button, disabled for the owner until ownership is handed over. Reason: the reason it is disabled is shown on the page.</li>
+    <li><strong>Layout:</strong> two columns on desktop: travelers on the left, invite codes, ownership and leave trip on the right. Phone stacks them.</li>
+    <li><strong>Remove:</strong> trash icon on desktop, text "Remove" on phone.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Invite button:</strong> top right on desktop, and the phone header.</li>
+    <li><strong>Leave trip:</strong> shown as a disabled button for the owner, with the reason.</li>
+    <li><strong>Invite code:</strong> one per trip, short form. Refresh resets it to a new value. The code is never added or deleted.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 8 right now.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">9</span><h2>More</h2><span class="badge">⬜ TODO</span></div>
+  <p>Planned from the phone screenshots of the app's More page, the desktop account popover in the app, and the More mockup with its sheets and the shared tab bar.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Account row:</strong> the mockup's first card has an avatar with initials, the name, and "Account and appearance" with a chevron, and it opens the account page. The app has the name and "Sign out" in a bottom section, with no avatar and no row.</li>
+    <li><strong>Trips section:</strong> the mockup shows the current trip with its dates and role ("Feb 4 – 15, 2027 · Owner"), then Join a trip and New trip. The app lists every trip as a bordered button, with no role and no dates.</li>
+    <li><strong>This trip section:</strong> the mockup groups Guests (with a count of 3), Links ("Shared with everyone") and Edit trip details ("Name, dates, location"). The app has them under Pages and as bare buttons, with no counts or subtitles.</li>
+    <li><strong>Appearance:</strong> the mockup shows Appearance as a row with its value ("System"). The app shows a System, Light and Dark control on the page itself.</li>
+    <li><strong>Sign out:</strong> the mockup puts Sign out in red, in the App section. The app has a bordered button under Account.</li>
+    <li><strong>Join and New trip:</strong> the mockup opens sheets. Join has an invite code box, XXXX-XXXX, with Join trip disabled until it is filled. New trip has Name, Timezone, Start and end dates, Location, Latitude and longitude, and Create trip. The app's sheets are not in the screenshots.</li>
+    <li><strong>Desktop account popover:</strong> the mockup shows the name with "Owner of [trip]", an Appearance control (Light, Dark, System), Edit trip details, Switch trip, New trip, Join a trip with a code, and Sign out. The app's popover shows the name and Sign out only.</li>
+    <li><strong>Tab bar:</strong> the mockup's shared tab bar has an icon above each label. The app's phone tab bar shows labels only.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Account row:</strong> avatar with initials, name, "Account and appearance", and a chevron. It opens the account page. Reason: the account is the first thing to find on phone.</li>
+    <li><strong>Trips section:</strong> the current trip with its dates and role, Join a trip, and New trip. Reason: one trip is in focus at a time; switching is in the popover on desktop.</li>
+    <li><strong>This trip section:</strong> Guests with its count, Links with its subtitle, and Edit trip details with its subtitle. Reason: these are the pages for the trip in focus.</li>
+    <li><strong>Appearance row:</strong> the row shows its value and opens a choice of System, Light and Dark. Reason: the mockup's row pattern.</li>
+    <li><strong>Sign out:</strong> a red row in the App section. Reason: destructive actions read as destructive.</li>
+    <li><strong>Join a trip sheet:</strong> the mockup's sheet, with the XXXX-XXXX code box and Join trip disabled until it is filled. The code is the short form from step 8.</li>
+    <li><strong>New trip sheet:</strong> the mockup's fields, with the trip dates as the base range (step 10), and Create trip and Cancel.</li>
+    <li><strong>Desktop popover:</strong> the mockup's contents: name, "Owner of [trip]", Appearance control, Edit trip details, Switch trip, New trip, Join a trip with a code, and Sign out. It opens from the account row in the sidebar (step 1).</li>
+    <li><strong>Tab bar:</strong> an icon above each label on phone. This is part of the app shell (step 1), so it is shared with the other pages.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Sections:</strong> Trips, This trip and App, in the mockup's order.</li>
+    <li><strong>Sign out:</strong> red, in the App section.</li>
+    <li><strong>Trips on phone:</strong> the current trip only, with a Switch trip row that lists the user's trips. Not all trips at once.</li>
+    <li><strong>Appearance:</strong> a row showing its value (System, Light or Dark), not an inline control.</li>
+    <li><strong>Join code:</strong> the short form, XXXX-XXXX.</li>
+    <li><strong>Desktop popover:</strong> the mockup's contents.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 9 right now.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">10</span><h2>Edit trip</h2><span class="badge">⬜ TODO</span></div>
+  <p>Planned from the desktop and phone screenshots of the app, and the Edit trip mockup with its delete confirmation. The Account popover in the mockup belongs to step 9 (More).</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Color previews:</strong> the app lists the eight trip colors as names, with a dot. The mockup shows each as a small preview card with a dot, a bar and an accent, so a color can be judged before it is chosen.</li>
+    <li><strong>Coordinates hint:</strong> the app labels each field "(optional, for the forecast)". The mockup says once, under the fields, "Latitude and longitude are optional. They turn on the forecast."</li>
+    <li><strong>Close and footer:</strong> the phone app uses a "Close" text link, and Save and Cancel sit in the middle of the form. The mockup uses a back arrow on phone, and Save and Cancel at the bottom. On desktop the mockup uses a modal with an X and a footer with Cancel and Save.</li>
+    <li><strong>Danger zone text:</strong> the app says "Deletes '2027-02 Japan Ski Trip' and everything in it..." and puts the name box inline on the form. The mockup says "Deleting removes everything for everyone. This can't be undone." and opens a confirmation sheet.</li>
+    <li><strong>Delete confirmation:</strong> the app has no list of what will be deleted. The mockup's sheet lists the counts ("3 guests", "6 flights and 2 todos", "Lodging, links and invite codes"), then a name box, and Keep trip.</li>
+    <li><strong>Color footnote:</strong> the app says owners and co-hosts can change colors. The mockup adds that light and dark mode stay a personal setting.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Color previews:</strong> the mockup's preview cards, with the color name under each. Reason: the preview shows what the trip will look like.</li>
+    <li><strong>Coordinates hint:</strong> one line under the fields, as in the mockup. Reason: the fields are optional together, so the hint is said once.</li>
+    <li><strong>Layout:</strong> desktop uses a modal with an X and a Cancel and Save footer. Phone uses a page with a back arrow, Save changes and Cancel full width at the bottom, then the danger zone.</li>
+    <li><strong>Danger zone:</strong> the mockup's text, with a "Delete this trip..." button that opens the confirmation sheet. The name box and the delete action live in the sheet, not on the form. Reason: the sheet shows the scale of what goes before the user confirms.</li>
+    <li><strong>Confirmation sheet:</strong> the counts list, the name box, "Delete trip and everything in it" (disabled until the name matches), and Keep trip.</li>
+    <li><strong>Color footnote:</strong> "Everyone on this trip sees these colors. Light and dark mode stay a personal setting. Save changes to apply."</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Who changes colors:</strong> owners and co-hosts only, as the app does now. Everyone sees them.</li>
+    <li><strong>Layout:</strong> desktop modal, phone page, as above.</li>
+    <li><strong>Delete flow:</strong> danger zone button opens the confirmation sheet with the counts.</li>
+    <li><strong>Who can delete:</strong> only the owner. Co-hosts and members do not see the danger zone.</li>
+    <li><strong>Dates outside the base range:</strong> the trip dates are a base range, extended by any flight or lodging outside them. Saving a date change that leaves items outside the range is allowed, with a warning that lists those items.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 10 right now.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">11</span><h2>Join and New trip</h2><span class="badge">⬜ TODO</span></div>
+  <p>Planned from the phone screenshots of the app's Join and New trip dialogs, and the sheets in the More mockup.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Close control:</strong> the app's dialogs close with a "Close" text link. The mockup uses an X in the header.</li>
+    <li><strong>Join subtitle:</strong> the mockup says "Enter the invite code you were sent." The app has no line explaining the field.</li>
+    <li><strong>Join field format:</strong> the mockup's placeholder is XXXX-XXXX, matching the short code. The app's placeholder is "Invite code", which does not show the format.</li>
+    <li><strong>Join button:</strong> the mockup's Join trip button is full width and disabled until a code is typed, with a Cancel button below. The app's Join button is small and always enabled, with no Cancel.</li>
+    <li><strong>New trip hint:</strong> the mockup says once, under the fields, "Latitude and longitude are optional. They turn on the forecast." The app repeats "(optional, for the forecast)" on each field.</li>
+    <li><strong>New trip buttons:</strong> the mockup has a full-width Create trip button above a full-width Cancel. The app puts Create trip and Cancel side by side, at their natural width.</li>
+    <li><strong>Timezone default:</strong> both the mockup and the app default to Asia/Tokyo, which is wrong for a generic planner.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Close control:</strong> an X in the header of both dialogs. Reason: matches the Edit trip sheet and the mockup.</li>
+    <li><strong>Join subtitle:</strong> "Enter the invite code you were sent." Reason: the user may not know where the code goes.</li>
+    <li><strong>Join field:</strong> the XXXX-XXXX placeholder, in the short form from step 8. Join trip stays disabled until a code is typed.</li>
+    <li><strong>Join errors:</strong> a code that does not match, or one that Refresh has replaced (step 8), shows "This code is no longer valid. Ask a guest for the current code." Reason: a code is replaced by Refresh, so the old one needs a clear message.</li>
+    <li><strong>New trip hint:</strong> one line under the coordinates, as in the mockup.</li>
+    <li><strong>New trip buttons:</strong> Create trip full width, then Cancel full width, on phone.</li>
+    <li><strong>Fields:</strong> the same fields as Edit trip (step 10): Name, Timezone, Start and end dates, Location, Latitude and longitude. The trip dates are the base range (step 10).</li>
+    <li><strong>Layout:</strong> phone uses a bottom sheet with a drag handle. Desktop uses a centered modal, as Edit trip does.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Close:</strong> an X in the header.</li>
+    <li><strong>Join:</strong> XXXX-XXXX placeholder, Join trip disabled until filled, Cancel below.</li>
+    <li><strong>New trip:</strong> the Edit trip fields, the single coordinates hint, and Create trip and Cancel stacked full width.</li>
+    <li><strong>Layout:</strong> bottom sheet on phone, centered modal on desktop.</li>
+    <li><strong>Timezone default:</strong> the device's timezone, not a fixed Asia/Tokyo.</li>
+    <li><strong>After Join or Create:</strong> switch to that trip, since it becomes the current trip (step 9).</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 11 right now.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">12</span><h2>Sign in, missing trip, offline</h2><span class="badge">⬜ TODO</span></div>
+  <p>Planned from the screenshots of the loading, forecast-error, offline, form-error and missing-trip states, on desktop and phone. No sign-in screen has been sent, so sign-in is not planned yet.</p>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Loading:</strong> placeholder blocks in the shape of the page (cards and the main block), with "Loading your trip..." under them. Reason: the layout holds still while data arrives.</li>
+    <li><strong>Forecast failure:</strong> an inline banner on desktop, and a card on phone, reading "We couldn't load the forecast" with "The weather service didn't answer. Your trip is fine. Try again in a moment." and a Try again button. The day strip shows empty tiles behind it. Reason: says the trip itself is fine, so the error is only weather.</li>
+    <li><strong>Offline:</strong> a banner at the top of the page: "You're offline. Showing saved data." Under it on the page: "Last updated today, 4:12 PM. Changes you make now won't be saved. We'll let you know when you're back online." Reason: the reader knows how old the data is.</li>
+    <li><strong>Form errors:</strong> a summary banner at the top of the form ("2 things to fix before saving"), a red border on each bad field, and the message under each one: "Enter a name for this stay", "Check-out must be after check-in". Reason: the user sees every problem at once, not one at a time.</li>
+    <li><strong>Missing trip:</strong> an icon, "We can't find that trip", "The link may be old, or you may not be a guest on this trip. Ask the trip owner for a new invite code.", then two buttons: Join with a code (primary) and Go to my trips (secondary), with Sign out below. Reason: gives the two ways out, and says what to ask for.</li>
+    <li><strong>Todos:</strong> no change. The mockup shows the normal state.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Forecast error:</strong> the copy above. The trip is shown as fine.</li>
+    <li><strong>Missing trip:</strong> the two buttons above, Join with a code first.</li>
+    <li><strong>Form errors:</strong> summary banner plus a message under each field.</li>
+    <li><strong>Offline:</strong> editing is blocked while offline. Save, add, edit and delete controls are disabled, and the offline banner says why.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 12 right now.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>
