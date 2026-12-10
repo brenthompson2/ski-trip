@@ -195,6 +195,11 @@ export default {
     // Headcount: for each day, the counted travelers who are in the trip. A traveler is in the trip from their
     // first arrival (or stay check-in) to their last departure (or stay check-out). Stays count, since some
     // guests drive. Days run from the trip dates, widened to cover any flight or stay outside them.
+    // The headcount day picked by tap or click; its guests show under the bars.
+    const hcDay = ref(null);
+    const pickHcDay = (d) => (hcDay.value = hcDay.value === d ? null : d);
+    const hcDetail = computed(() => (headcount.value && headcount.value.days.find((d) => d.date === hcDay.value)) || null);
+
     const headcount = computed(() => {
       const counted = members.value.filter((m) => COUNTED_ROLES.includes(m.role || "member"));
       if (!counted.length) return null;
@@ -232,6 +237,7 @@ export default {
           date: d,
           label: d.slice(8),
           count: counts[i],
+          names: dated.filter((s) => s.start <= d && d <= s.end).map((s) => s.name),
           height: peak ? Math.round((counts[i] / peak) * 100) : 0,
         })),
         missing: spans.filter((s) => !s.hasData).map((s) => s.name),
@@ -260,6 +266,9 @@ export default {
       dayBlocks,
       expandedQuiet,
       toggleQuiet,
+      hcDetail,
+      pickHcDay,
+      dayLabel,
     };
   },
 };

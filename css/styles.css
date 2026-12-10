@@ -602,7 +602,12 @@ body {
 .headcount-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 0.75rem; font-weight: 600; margin-bottom: 0.5rem; }
 .headcount-head .muted { font-weight: 400; font-size: 0.85rem; }
 .headcount-bars { display: flex; align-items: flex-end; gap: 4px; height: 6.5rem; overflow-x: auto; }
-.hc-col { flex: 1 0 1.6rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.hc-col {
+  flex: 1 0 1.6rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;
+  padding: 0.2rem 0 0; border: 0; border-radius: 6px; background: none; font: inherit; color: inherit; cursor: pointer;
+}
+.hc-col.active { background: var(--brand-tint); }
+.hc-detail { font-size: 0.85rem; margin: 0.4rem 0 0; }
 .hc-count { font-size: 0.75rem; color: var(--ink); }
 .hc-bar { display: block; width: 100%; min-height: 2px; background: var(--action); border-radius: 3px 3px 0 0; margin-top: 0.2rem; }
 .hc-day { font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem; }

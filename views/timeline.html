@@ -7,12 +7,23 @@
     <span class="muted">Peak: {{ headcount.peak }} of {{ headcount.total }} travelers</span>
   </div>
   <div class="headcount-bars">
-    <div v-for="d in headcount.days" :key="d.date" class="hc-col" :title="d.date + ': ' + d.count">
+    <button
+      v-for="d in headcount.days"
+      :key="d.date"
+      type="button"
+      :class="['hc-col', { active: hcDetail && hcDetail.date === d.date }]"
+      :title="dayLabel(d.date) + ': ' + (d.names.join(', ') || 'No one')"
+      :aria-pressed="hcDetail && hcDetail.date === d.date ? 'true' : 'false'"
+      @click="pickHcDay(d.date)"
+    >
       <span class="hc-count">{{ d.count }}</span>
       <span class="hc-bar" :style="{ height: d.height + '%' }"></span>
       <span class="hc-day">{{ d.label }}</span>
-    </div>
+    </button>
   </div>
+  <p v-if="hcDetail" class="hc-detail">
+    <strong>{{ dayLabel(hcDetail.date) }}:</strong> {{ hcDetail.names.join(', ') || 'No one' }}
+  </p>
   <p class="muted hc-note">{{ headcount.range }}<template v-if="headcount.missing.length"> · {{ headcount.missing.join(', ') }} {{ headcount.missing.length === 1 ? "hasn't" : "haven't" }} added flights yet</template></p>
 </section>
 
