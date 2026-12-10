@@ -3,7 +3,7 @@ import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
 import { weatherLabel, forecastUrl, hourlyForDay, hourlySummary, hourTicks, chartAxes, linePoints, barRects } from "../js/lib/weather.js";
 import { dayLabel } from "../js/store.js";
 
-const { ref, computed, watch } = Vue;
+const { ref, computed, watch, onMounted, onUnmounted } = Vue;
 
 // Kept outside setup so the forecast survives switching tabs. It refetches only when the trip changes.
 const weather = ref(null);
@@ -93,6 +93,45 @@ export default {
       return rows;
     });
 
+    // Tooltip for a day tile, placed under the strip and centred on the tile. Hover shows it for a mouse.
+    // A tap pins it; a second tap on the same tile, or a tap anywhere else, closes it.
+    const wxWrap = ref(null);
+    const hoverDay = ref("");
+    const pinnedDay = ref("");
+    const tipPos = ref(0);
+    const tipRow = computed(() => weatherRows.value.find((r) => r.date === (pinnedDay.value || hoverDay.value)) || null);
+    function placeTip(e) {
+      const w = wxWrap.value.getBoundingClientRect();
+      const b = e.currentTarget.getBoundingClientRect();
+      tipPos.value = Math.min(Math.max(0, b.left - w.left + b.width / 2 - 90), w.width - 180);
+    }
+    function showTip(d, e) {
+      if (e.pointerType !== "mouse") return;
+      placeTip(e);
+      hoverDay.value = d;
+    }
+    function hideTip(e) {
+      if (e.pointerType === "mouse") hoverDay.value = "";
+    }
+    function tapTile(d, e) {
+      selectedDay.value = d;
+      if (pinnedDay.value === d) {
+        pinnedDay.value = "";
+        hoverDay.value = "";
+        return;
+      }
+      placeTip(e);
+      pinnedDay.value = d;
+    }
+    const closeTipOutside = (e) => {
+      if (e.target.closest && (e.target.closest(".wx-tile") || e.target.closest(".charts"))) return;
+      pinnedDay.value = "";
+      hoverDay.value = "";
+      hoverIndex.value = null;
+    };
+    onMounted(() => document.addEventListener("click", closeTipOutside));
+    onUnmounted(() => document.removeEventListener("click", closeTipOutside));
+
     const hourly = computed(() => hourlyForDay(weather.value && weather.value.hourly, selectedDay.value));
     const summary = computed(() => hourlySummary(hourly.value));
     const ticks = computed(() => hourTicks(hourly.value));
@@ -117,8 +156,27 @@ export default {
       if (n < 2) return;
       const rect = e.currentTarget.getBoundingClientRect();
       const x = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
-      hoverIndex.value = Math.round(x * (n - 1));
+      const i = Math.round(x * (n - 1));
+      // A click on the hour already shown closes the tooltip.
+      if (e.type === "pointerdown" && hoverIndex.value === i) {
+        hoverIndex.value = null;
+        return;
+      }
+      hoverIndex.value = i;
     }
+    // One tooltip for all three charts, placed at the hour under the cursor.
+    const hourTip = computed(() => {
+      const r = hourly.value[hoverIndex.value];
+      if (!r) return null;
+      const n = hourly.value.length;
+      return {
+        hour: r.hour,
+        temp: Math.round(r.temp) + "°F",
+        precip: r.precip.toFixed(2) + " in",
+        wind: Math.round(r.wind) + " mph",
+        pct: (hoverIndex.value / (n - 1)) * 100,
+      };
+    });
     // A finger lifting keeps the last hour read; a mouse leaving clears it.
     function leave(e) {
       if (e.pointerType !== "touch") hoverIndex.value = null;
@@ -197,6 +255,13 @@ export default {
       trip,
       hasCoords,
       dayLabel,
+      wxWrap,
+      tipRow,
+      tipPos,
+      showTip,
+      hideTip,
+      tapTile,
+      hourTip,
     };
   },
 };

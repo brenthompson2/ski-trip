@@ -135,7 +135,7 @@
   <p>Each page gets its own step. The steps are planned from screenshots of the page as it is now, so the list below is the set of pages to review, not a set of changes yet.</p>
   <ul class="status-list">
     <li><span class="status-icon">✅</span> <strong><a href="#page-1">1. Overview</a></strong>: stat tiles, header actions, next up, forecast card, two-column layout. Done on branch <code>plan-3/1-overview</code>.</li>
-    <li><span class="status-icon">⬜</span> <strong><a href="#page-2">2. Plan</a></strong>: phone timeline as a day list, headcount chart, quiet days, add button. Planned from the Timeline screenshot; decisions needed. Flights and Stays still wait for screenshots.</li>
+    <li><span class="status-icon">✅</span> <strong><a href="#page-2">2. Plan</a></strong>: headcount chart with day tooltips, phone add button, grid labels, phone day list, repeated heading. Done on branch <code>plan-3/2-plan</code>.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-3">3. Flights</a></strong>: boarding passes, all-flights table, filter chips. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-4">4. Lodging</a></strong>: nights bar, stay cards, empty state, add form. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-5">5. Todos</a></strong>: progress card, phone groups, everyone's todos. Planned; decisions needed.</li>
@@ -183,7 +183,7 @@
   </ul>
   <div class="label">Decided</div>
   <ul>
-    <li><strong>Header actions:</strong> Invite guest and + Add flight route to the Guests and Flights pages. They do not open a dialog from Overview.</li>
+    <li><strong>Header actions:</strong> Invite guest and + Add flight route to the Guests and Flights pages. They do not open a dialog from Overview. On phones they are not shown on Overview.</li>
     <li><strong>Next up:</strong> shows the next three items, with a See all link to the Plan page. Open todos with a due date are listed first, by due date. Open todos without a due date fill the slots left over, so 2 dated and 4 undated shows the 2 dated and 1 undated.</li>
     <li><strong>Forecast note:</strong> must be accurate. The forecast opens 15 days before the trip start (see step 6). The note counts days till the window opens: "1 day till open" on the day before it opens, "N days till open" otherwise, and "open now" once it has opened.</li>
     <li><strong>Web sidebar:</strong> needs a brand mark and icons on each nav item. The account row with the theme toggle already exists. This affects every page, so it is its own step, not part of Overview.</li>
@@ -195,7 +195,7 @@
 </section>
 
 <section class="step" id="page-2">
-  <div class="step-header"><span class="step-num">2</span><h2>Plan</h2><span class="badge">⬜ TODO</span></div>
+  <div class="step-header"><span class="step-num">2</span><h2>Plan</h2><span class="badge done">✅ Done</span></div>
   <p>Planned from the phone screenshot of the Timeline segment, compared with the mockup. The Flights and Stays segments are still to be planned from their screenshots.</p>
   <div class="label">What is missing</div>
   <ul>
@@ -217,7 +217,7 @@
   </ul>
   <div class="label">Decided</div>
   <ul>
-    <li><strong>Phone layout:</strong> the grid stays on phone. The day list from the mockup is not used.</li>
+    <li><strong>Phone layout:</strong> the grid stays on phone, and the day list from the mockup goes under it. Each day has a heading with its weekday, date and trip day number, then its flights and stays with time and traveler initials. Runs of two or more empty days fold into one "quiet days" row that expands on tap.</li>
     <li><strong>Headcount:</strong> counts every member, co-host and owner who is on the trip by a flight or a stay. Stays count because some guests drive rather than fly. A future viewer role is left out of the count.</li>
     <li><strong>Add button (phone):</strong> + asks whether to add a flight or a lodging stay.</li>
     <li><strong>Headcount on desktop:</strong> shown above the grid, as on phone.</li>

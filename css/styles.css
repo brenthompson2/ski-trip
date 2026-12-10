@@ -433,6 +433,21 @@ body {
 .wx-icon { display: inline-block; margin-right: 0.4rem; }
 .wx-day.active { background: var(--brand-tint); border-left-color: var(--brand-text); }
 .wx-strip { display: flex; gap: 0.5rem; overflow-x: auto; scroll-snap-type: x proximity; padding: 0.25rem 0 0.75rem; margin: 0.5rem 0; }
+.wx-strip-wrap { position: relative; }
+/* Sits under the strip, not inside it, so the strip's horizontal scroll does not clip it. */
+.wx-tip {
+  position: absolute; top: 100%; z-index: 5; min-width: 9rem; margin-top: -0.25rem; padding: 0.45rem 0.6rem;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px;
+  font-size: 0.85rem; pointer-events: none;
+}
+.wx-tip-title { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
+.charts { position: relative; }
+.chart-tip {
+  position: absolute; top: 2.4rem; z-index: 5; min-width: 8.5rem; padding: 0.45rem 0.6rem;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px;
+  font-size: 0.85rem; pointer-events: none;
+}
+.chart-tip-title { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
 .wx-tile {
   flex: 0 0 5.5rem; min-height: 44px; scroll-snap-align: start;
   display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
@@ -597,9 +612,83 @@ body {
   cursor: pointer;
 }
 .zoom button:disabled { opacity: 0.35; cursor: default; }
+/* Headcount: a bar per day, the tallest day at full height. */
+.headcount { margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.headcount-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 0.75rem; font-weight: 600; margin-bottom: 0.5rem; }
+.headcount-head .muted { font-weight: 400; font-size: 0.85rem; }
+.headcount-bars { display: flex; align-items: flex-end; gap: 4px; height: 6.5rem; overflow-x: auto; }
+.hc-col {
+  flex: 1 0 1.6rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;
+  padding: 0.2rem 0 0; border: 0; border-radius: 6px; background: none; font: inherit; color: inherit; cursor: pointer;
+}
+.hc-col.active { background: var(--brand-tint); }
+.headcount { position: relative; }
+.hc-tip {
+  position: absolute; top: 2.4rem; z-index: 5; min-width: 9rem; padding: 0.45rem 0.6rem;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px;
+  font-size: 0.85rem; pointer-events: none;
+}
+.hc-tip-title { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
+.hc-count { font-size: 0.75rem; color: var(--ink); }
+.hc-bar { display: block; width: 100%; min-height: 2px; background: var(--action); border-radius: 3px 3px 0 0; margin-top: 0.2rem; }
+.hc-day { font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem; }
+.hc-note { font-size: 0.85rem; margin: 0.5rem 0 0; }
+
+/* Grid row labels: initials on phones, full names on wide screens. */
+.gantt-label .name-short { display: none; }
+@media (max-width: 899px) {
+  .gantt-label .name-full { display: none; }
+  .gantt-label .name-short { display: inline; font-weight: 600; }
+}
+
+/* Plan: the + button and its two choices (a flight or a stay). */
+/* Pinned to the top right of the page, level with the page heading, so it takes no room in the flow. */
+.view { position: relative; }
+.plan-add { position: absolute; top: 0; right: 0; z-index: 6; }
+.plan-add-btn {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--on-action);
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.plan-add-menu { position: absolute; right: 0; top: 2.5rem; z-index: 6; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.5rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.plan-add-menu button { min-height: 44px; padding: 0.5rem 0.9rem; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
+.plan-add-menu button:hover { background: var(--brand-tint); }
+@media (min-width: 900px) {
+  .plan-add { display: none; }
+}
+
 /* Timeline top bar: the legend on the left, zoom on the right. */
 .gantt-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
 .lodging-hint { margin: 0.5rem 0 0; font-size: 0.9rem; }
+
+/* Phone day list under the grid. Hidden on wide screens, where the grid already shows the days. */
+.phone-only { display: block; }
+@media (min-width: 900px) { .phone-only { display: none; } }
+.day-list { margin-top: 1rem; }
+.day-head { margin: 0.9rem 0 0.3rem; font-size: 1rem; }
+.day-empty { margin: 0; font-size: 0.9rem; }
+.day-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.day-card {
+  display: flex; gap: 0.7rem; align-items: center; padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.day-icon { flex: none; width: 1.1rem; height: 1.1rem; color: var(--brand-text); }
+.day-text { flex: 1; min-width: 0; }
+.day-text .muted { font-size: 0.85rem; }
+.day-card .person-avatar { flex: none; }
+.quiet-row {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  margin: 0.6rem 0; padding: 0.6rem 0.8rem; border: 1px dashed var(--line-strong); border-radius: 10px;
+  background: none; color: var(--muted); font: inherit; cursor: pointer;
+}
+.quiet-days { list-style: none; margin: 0 0 0.6rem; padding: 0 0.8rem; font-size: 0.9rem; }
 
 .legend {
   padding: 0.5rem 0.6rem;
@@ -872,7 +961,11 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .overview-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
 .overview-head h2 { margin-bottom: 0.15rem; }
 .overview-head p { margin: 0; }
-.overview-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
+/* Header actions are for wide screens; on phones the bottom tabs and the + on Plan take their place. */
+.overview-actions { display: none; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
+@media (min-width: 900px) {
+  .overview-actions { display: flex; }
+}
 .action-btn {
   min-height: 44px;
   padding: 0.5rem 1rem;

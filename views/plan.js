@@ -2,6 +2,12 @@
 // Phones only. On desktop the sidebar lists Flights and Lodging directly.
 const { ref } = Vue;
 
+// The + menu: each choice opens the segment where that item is added.
+const addChoices = [
+  { label: "Add a flight", segment: "Flights" },
+  { label: "Add a stay", segment: "Lodging" },
+];
+
 // Segments: the component each one shows, and the label on the button.
 const segments = [
   { name: "Timeline", label: "Timeline" },
@@ -16,6 +22,11 @@ export default {
   phoneOnly: true,
   setup() {
     const segment = ref("Timeline");
-    return { segments, segment };
+    const addOpen = ref(false);
+    const choose = (name) => {
+      segment.value = name;
+      addOpen.value = false;
+    };
+    return { segments, segment, addChoices, addOpen, choose };
   },
 };

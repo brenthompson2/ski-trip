@@ -1,4 +1,35 @@
-<h3>Timeline</h3>
+<!-- On phones the Plan segment already names this view, so the heading shows on wide screens only. -->
+<h3 class="desktop-only">Timeline</h3>
+
+<section v-if="headcount" ref="hcCard" class="headcount" aria-label="Who's in the trip">
+  <div class="headcount-head">
+    <span>Who's in the trip</span>
+    <span class="muted">Peak: {{ headcount.peak }} of {{ headcount.total }} travelers</span>
+  </div>
+  <div class="headcount-bars">
+    <button
+      v-for="d in headcount.days"
+      :key="d.date"
+      type="button"
+      :class="['hc-col', { active: hcPinned && hcPinned.date === d.date }]"
+      :aria-label="dayLabel(d.date) + ': ' + d.count + ' people'"
+      @mouseenter="showHcTip(d.date, $event)"
+      @mouseleave="hideHcTip"
+      @click="pinHcDay(d.date, $event)"
+    >
+      <span class="hc-count">{{ d.count }}</span>
+      <span class="hc-bar" :style="{ height: d.height + '%' }"></span>
+      <span class="hc-day">{{ d.label }}</span>
+    </button>
+  </div>
+  <div v-if="hcTip" class="hc-tip" :style="{ left: hcTip.left + 'px' }" role="status">
+    <div class="hc-tip-title">{{ dayLabel(hcTip.day.date) }}</div>
+    <div v-for="n in hcTip.day.names" :key="n">{{ n }}</div>
+    <div v-if="!hcTip.day.names.length">No one</div>
+  </div>
+  <p class="muted hc-note">{{ headcount.range }}<template v-if="headcount.missing.length"> · {{ headcount.missing.join(', ') }} {{ headcount.missing.length === 1 ? "hasn't" : "haven't" }} added flights yet</template></p>
+</section>
+
   <div v-if="axis" class="gantt">
     <div class="gantt-tools">
       <div class="legend">
@@ -30,7 +61,7 @@
           class="gantt-row"
           :style="{ height: row.lanes * LANE_H + 'px' }"
         >
-          <div class="gantt-label">{{ row.name }}</div>
+          <div class="gantt-label"><span class="name-full">{{ row.name }}</span><span class="name-short" aria-hidden="true">{{ initials(row.name) }}</span></div>
           <div class="gantt-track" :style="{ width: axis.days.length * dayPx + 'px', '--day': dayPx + 'px' }">
             <button
               v-for="it in row.items"
@@ -47,6 +78,35 @@
     <p v-if="!lodging.length" class="muted lodging-hint">No lodging yet · Add a stay to see it here</p>
   </div>
   <p v-else class="muted">No flights or lodging yet.</p>
+
+<section class="day-list phone-only" aria-label="Items by day">
+  <template v-for="b in dayBlocks" :key="b.key">
+    <button
+      v-if="b.type === 'quiet'"
+      type="button"
+      class="quiet-row"
+      :aria-expanded="expandedQuiet.includes(b.key)"
+      @click="toggleQuiet(b.key)"
+    >
+      <span>{{ b.label }}</span>
+      <span aria-hidden="true">{{ expandedQuiet.includes(b.key) ? '▴' : '▾' }}</span>
+    </button>
+    <ul v-if="b.type === 'quiet' && expandedQuiet.includes(b.key)" class="quiet-days muted">
+      <li v-for="d in b.days" :key="d">{{ dayLabel(d) }}</li>
+    </ul>
+    <div v-else-if="b.type === 'day'" class="day-block">
+      <h4 class="day-head">{{ b.label }}<span v-if="b.dayNo >= 1" class="muted"> · Day {{ b.dayNo }}</span></h4>
+      <p v-if="!b.items.length" class="muted day-empty">Nothing planned</p>
+      <ul v-else class="day-items">
+        <li v-for="it in b.items" :key="it.key" class="day-card">
+          <svg class="day-icon" aria-hidden="true"><use :href="'#i-' + (it.kind === 'flight' ? 'flights' : 'lodging')"/></svg>
+          <div class="day-text"><strong>{{ it.title }}</strong><div class="muted">{{ it.sub }}</div></div>
+          <span class="person-avatar" :style="avatarStyle(it.uid)" aria-hidden="true">{{ initials(nameOf(it.uid)) }}</span>
+        </li>
+      </ul>
+    </div>
+  </template>
+</section>
 
 <div v-if="selected" class="sheet-backdrop" @click="selected = null"></div>
 <div v-if="selected" class="sheet" role="dialog" aria-label="Details">

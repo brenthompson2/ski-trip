@@ -23,29 +23,53 @@
         {{ weatherLoading ? 'Loading forecast…' : 'Refresh forecast' }}
       </button>
 
-      <div v-if="weather && weatherRows.length" class="wx-strip" role="list" aria-label="Daily forecast">
-        <button
-          v-for="d in weatherRows"
-          :key="d.date"
-          type="button"
-          role="listitem"
-          :class="['wx-tile', { active: d.date === selectedDay, unavailable: !d.available }]"
-          :aria-pressed="d.date === selectedDay"
-          :disabled="!d.available"
-          :aria-label="d.label + ': ' + d.text + (d.available ? ', high ' + d.hi + ', low ' + d.lo : '')"
-          @click="selectedDay = d.date"
-        >
-          <span class="wx-tile-day">{{ d.label }}</span>
-          <span class="wx-icon" aria-hidden="true">{{ d.icon }}</span>
-          <span class="wx-tile-hi">{{ d.hi }}</span>
-          <span class="wx-tile-lo">{{ d.lo }}</span>
-          <span class="wx-tile-precip">{{ d.precip }}</span>
-        </button>
+      <div v-if="weather && weatherRows.length" ref="wxWrap" class="wx-strip-wrap">
+        <div class="wx-strip" role="list" aria-label="Daily forecast">
+          <button
+            v-for="d in weatherRows"
+            :key="d.date"
+            type="button"
+            role="listitem"
+            :class="['wx-tile', { active: d.date === selectedDay, unavailable: !d.available }]"
+            :aria-pressed="d.date === selectedDay"
+            :disabled="!d.available"
+            :aria-label="d.label + ': ' + d.text + (d.available ? ', high ' + d.hi + ', low ' + d.lo : '')"
+            @pointerenter="showTip(d.date, $event)"
+            @pointerleave="hideTip"
+            @click="tapTile(d.date, $event)"
+          >
+            <span class="wx-tile-day">{{ d.label }}</span>
+            <span class="wx-icon" aria-hidden="true">{{ d.icon }}</span>
+            <span class="wx-tile-hi">{{ d.hi }}</span>
+            <span class="wx-tile-lo">{{ d.lo }}</span>
+            <span class="wx-tile-precip">{{ d.precip }}</span>
+          </button>
+        </div>
+        <div v-if="tipRow" class="wx-tip" :style="{ left: tipPos + 'px' }" role="status">
+          <div class="wx-tip-title">{{ tipRow.label }}</div>
+          <template v-if="tipRow.available">
+            <div>{{ tipRow.text }}</div>
+            <div>High {{ tipRow.hi }} · Low {{ tipRow.lo }}</div>
+            <div>Rain {{ tipRow.precip }} · Wind {{ tipRow.wind }}</div>
+          </template>
+          <div v-else>Forecast not available yet</div>
+        </div>
       </div>
 
       <div v-if="hourly.length" class="charts">
         <h4>By the hour · {{ dayLabel(selectedDay) }}</h4>
         <p :class="['chart-readout', { muted: hoverIndex == null }]">{{ readout }}</p>
+        <div
+          v-if="hourTip"
+          class="chart-tip"
+          role="status"
+          :style="{ left: hourTip.pct + '%', transform: hourTip.pct > 60 ? 'translateX(calc(-100% - 0.6rem))' : 'translateX(0.6rem)' }"
+        >
+          <div class="chart-tip-title">{{ hourTip.hour }}</div>
+          <div>Temp {{ hourTip.temp }}</div>
+          <div>Rain {{ hourTip.precip }}</div>
+          <div>Wind {{ hourTip.wind }}</div>
+        </div>
         <div class="chart-block">
           <div class="chart-head">
             <span class="chart-label">Temperature (°F)</span>
