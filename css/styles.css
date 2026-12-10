@@ -725,6 +725,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   color: var(--ink);
   width: 100%;
 }
+.danger-zone .actions { margin-top: 0.75rem; }
+.danger-zone p { margin: 0.5rem 0 0; }
 .danger-btn:disabled { opacity: 0.4; cursor: default; }
 
 .sidebar-edit {
