@@ -70,8 +70,10 @@ export default {
     const saveError = ref("");
     const saving = ref(false);
 
-    // Only the owner sees the trip colors. Everyone else leaves palette out of their saves.
-    const showPalette = computed(() => props.mode === "edit" && store.isOwner.value);
+    // Owners and co-hosts see the trip colors. Everyone else leaves palette out of their saves.
+    const showPalette = computed(
+      () => props.mode === "edit" && (store.isOwner.value || store.myRole.value === "cohost")
+    );
     // Choosing a palette previews it on the whole page at once. Cancel puts the saved one back.
     function choosePalette(id) {
       form.value.palette = id;
