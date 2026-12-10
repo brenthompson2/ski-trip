@@ -12,6 +12,7 @@ import admin from "../views/admin.js";
 import tripForm from "../views/trip-form.js";
 import plan from "../views/plan.js";
 import timeline from "../views/timeline.js";
+import editTrip from "../views/edit-trip.js";
 
 const { createApp, ref, computed, watch } = Vue;
 
@@ -20,7 +21,7 @@ const { createApp, ref, computed, watch } = Vue;
 const pages = [overview, plan, flights, lodging, guests, weather, links, todos, admin];
 // Components that are not pages (the trip form, shown in the Overview and the header dialog;
 // the timeline, shown in the Overview and the Plan page).
-const components = [tripForm, timeline];
+const components = [tripForm, timeline, editTrip];
 
 // Phone bottom bar. Each tab opens a page; More holds the pages that have no tab of their own.
 const PHONE_TABS = ["Overview", "Plan", "Todos", "Weather", "More"];
@@ -97,6 +98,11 @@ const app = createApp({
 
     // More screen: switching trips goes to the Overview of the new trip.
     const openTripDialog = (kind) => (tripDialog.value = kind);
+
+    // Edit trip dialog: details and the Danger zone. Shown to owners, co-hosts and admins.
+    const editTripOpen = ref(false);
+    const openEditTrip = () => (editTripOpen.value = true);
+    const closeEditTrip = () => (editTripOpen.value = false);
     const switchTrip = (id) => {
       store.selectTrip(id);
       currentView.value = "Overview";
@@ -127,6 +133,9 @@ const app = createApp({
       ],
       openTripDialog,
       switchTrip,
+      editTripOpen,
+      openEditTrip,
+      closeEditTrip,
       // Desktop sidebar: every page except the phone-only ones.
       views: computed(() => visiblePages.value.filter((p) => !p.phoneOnly).map((p) => p.name)),
       phoneTabs: PHONE_TABS,

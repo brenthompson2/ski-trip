@@ -1,18 +1,13 @@
 <div v-if="trip" class="entry trip-card">
-  <div v-if="canEditTrip && !editing" class="entry-actions">
-    <button type="button" class="icon-btn" title="Edit trip details" aria-label="Edit trip details" @click="editing = true"><svg class="icon"><use href="#i-edit"/></svg></button>
+  <div class="meta">Dates {{ trip.startDate && trip.endDate ? trip.startDate + ' to ' + trip.endDate : (trip.startDate || trip.endDate || 'not set') }}</div>
+  <div class="meta">Timezone {{ trip.timezone }}</div>
+  <div class="meta">Location {{ (trip.location && trip.location.name) || 'not set' }}</div>
+  <div v-if="trip.location && trip.location.latitude != null" class="meta">
+    Coordinates {{ trip.location.latitude }}, {{ trip.location.longitude }}
   </div>
-  <TripForm v-if="editing" mode="edit" :done="() => (editing = false)" />
-  <template v-else>
-    <div class="meta">Dates {{ trip.startDate && trip.endDate ? trip.startDate + ' to ' + trip.endDate : (trip.startDate || trip.endDate || 'not set') }}</div>
-    <div class="meta">Timezone {{ trip.timezone }}</div>
-    <div class="meta">Location {{ (trip.location && trip.location.name) || 'not set' }}</div>
-    <div v-if="trip.location && trip.location.latitude != null" class="meta">
-      Coordinates {{ trip.location.latitude }}, {{ trip.location.longitude }}
-    </div>
-    <div v-else class="meta">No coordinates yet, so the forecast is off.</div>
-    <div class="meta">Owner {{ ownerName }}<span v-if="isOwner"> (you)</span></div>
-  </template>
+  <div v-else class="meta">No coordinates yet, so the forecast is off.</div>
+  <div class="meta">Owner {{ ownerName }}<span v-if="isOwner"> (you)</span></div>
+  <p v-if="canEditTrip" class="muted">To change these, use Edit trip details.</p>
 </div>
 
 <Timeline />
