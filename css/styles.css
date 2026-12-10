@@ -1,34 +1,116 @@
 /* Hides the app until Vue mounts, so raw {{ }} templates never flash on load. */
 [v-cloak] { display: none !important; }
 
-/* Japan-inspired palette: indigo, vermilion, washi, matcha. Mobile-first. */
-:root {
-  --indigo: #2b3a67;
-  --vermilion: #c8462d;
-  --washi: #f7f3ea;
-  --matcha: #7a8b4f;
-  --sumi: #1f1f1f;
+/*
+ * Colour tokens, from docs/design/handoff.md (section 3).
+ * Only the Alpine palette is defined so far. Every colour in this file is a
+ * variable; do not add hex values to the rules below.
+ * data-theme is "light" or "dark", resolved by js/theme.js.
+ * data-palette selects the palette; more palettes arrive with the trip colours step.
+ */
+:root,
+:root[data-palette="alpine"] {
+  --bg: #e9f1f9;
+  --surface: #ffffff;
+  --surface-2: #f3f8fc;
+  --ink: #1f1f1f;
+  --ink-2: #4a4a4a;
   --muted: #6b6b6b;
+  --line: #d4e0ec;
+  --line-strong: #84919f;
+  --dash: #9fb3c8;
+  --dash2: #c5d3e1;
+  --track: #d9e5f0;
+  --brand-text: #0b2a4a;
+  --brand-fill: #0b2a4a;
+  --brand-tint: #e1ebf6;
+  --brand-tint-2: #cfdff0;
+  --on-brand: #f4f9ff;
+  --action: #1769d1;
+  --on-action: #ffffff;
+  --depart-tint: #dcefe8;
+  --depart-text: #14604a;
+  --support-tint: #dcefe8;
+  --support-text: #14604a;
+  --support-fill: #1f7a5f;
+  --accent: #c8462d;
+  --accent-text: #a63a24;
+  --accent-tint: #faeeec;
+  --danger-bg: #fdf4f1;
+  --danger-line: #e3bdb3;
+  --bar-partial: #7fa3c9;
+  --overlay: #7d8a99;
+  --orb: #1769d1;
   color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0a1522;
+  --surface: #12202f;
+  --surface-2: #0e1a28;
+  --ink: #ece8df;
+  --ink-2: #c9c6bd;
+  --muted: #a3a6b3;
+  --line: #213449;
+  --line-strong: #5a7087;
+  --dash: #4a6482;
+  --dash2: #2e4560;
+  --track: #1a2b3d;
+  --brand-text: #8fc1f5;
+  --brand-fill: #1f4e82;
+  --brand-tint: #14263a;
+  --brand-tint-2: #1c3550;
+  --on-brand: #f4f9ff;
+  --action: #2873ce;
+  --on-action: #ffffff;
+  --depart-tint: #123027;
+  --depart-text: #7fd8b6;
+  --support-tint: #123027;
+  --support-text: #7fd8b6;
+  --support-fill: #2f9b78;
+  --accent: #c8462d;
+  --accent-text: #f29a86;
+  --accent-tint: #3a2420;
+  --danger-bg: #2a1f1d;
+  --danger-line: #6b3a30;
+  --bar-partial: #3f78b3;
+  --overlay: #04080e;
+  --orb: #2b7de0;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--washi);
-  color: var(--sumi);
+  background: var(--bg);
+  color: var(--ink);
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 .site-header {
-  background: var(--indigo);
-  color: var(--washi);
+  background: var(--brand-fill);
+  color: var(--on-brand);
   padding: 0.75rem 1rem;
 }
-/* Three columns: a spacer that balances the account button, the centred trip title, and the account button. */
+/* Three columns: the theme button, the centred trip title, and the account button. */
 .header-bar { display: grid; grid-template-columns: 2.25rem 1fr 2.25rem; align-items: center; }
 .header-title { grid-column: 2; margin: 0; font-size: 1.5rem; text-align: center; min-width: 0; }
+/* Wraps the trip select so the chevron can be drawn in the text colour (a mask, not a coloured image). */
+.trip-select { position: relative; display: inline-block; max-width: 100%; color: var(--on-brand); }
+.trip-select::after {
+  content: "";
+  position: absolute;
+  right: 0.3rem;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  background: currentColor;
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
 .trip-title {
   font: inherit;
   font-weight: 700;
@@ -37,34 +119,35 @@ body {
   border: 0;
   border-radius: 6px;
   background-color: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23f7f3ea' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.25rem center;
-  color: var(--washi);
+  color: var(--on-brand);
   text-align: center;
   text-align-last: center;
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
 }
-.trip-title:focus-visible { outline: 2px solid var(--washi); outline-offset: 2px; }
-.trip-title option { color: var(--sumi); background: #fff; font-weight: 400; }
+.trip-title:focus-visible { outline: 2px solid var(--on-brand); outline-offset: 2px; }
+.trip-title option { color: var(--ink); background: var(--surface); font-weight: 400; }
+.theme-btn { grid-column: 1; justify-self: start; }
 .user-menu { grid-column: 3; justify-self: end; position: relative; }
-.user-btn {
+.user-btn,
+.theme-btn {
   width: 2.25rem;
   height: 2.25rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 1px solid rgba(247, 243, 234, 0.45);
+  border: 1px solid var(--on-brand);
   border-radius: 50%;
-  background: rgba(247, 243, 234, 0.12);
-  color: var(--washi);
+  background: transparent;
+  color: var(--on-brand);
   cursor: pointer;
 }
-.user-btn svg { width: 1.2rem; height: 1.2rem; }
-.user-btn:focus-visible { outline: 2px solid var(--washi); outline-offset: 2px; }
+.user-btn svg,
+.theme-btn svg { width: 1.2rem; height: 1.2rem; }
+.user-btn:focus-visible,
+.theme-btn:focus-visible { outline: 2px solid var(--on-brand); outline-offset: 2px; }
 .user-backdrop { position: fixed; inset: 0; z-index: 20; }
 .user-panel {
   position: absolute;
@@ -74,42 +157,42 @@ body {
   min-width: 12rem;
   padding: 0.75rem 1rem;
   border-radius: 8px;
-  background: #fff;
-  color: var(--sumi);
+  background: var(--surface);
+  color: var(--ink);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
 }
-.user-name { margin: 0 0 0.5rem; font-weight: 600; color: var(--sumi); }
-.user-panel .linklike { color: var(--indigo); }
+.user-name { margin: 0 0 0.5rem; font-weight: 600; color: var(--ink); }
+.user-panel .linklike { color: var(--brand-text); }
 
 .site-nav {
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--matcha);
+  border-bottom: 1px solid var(--line);
 }
 .site-nav button {
   flex: none;
   padding: 0.5rem 1rem;
-  border: 1px solid var(--indigo);
+  border: 1px solid var(--brand-text);
   border-radius: 999px;
   background: transparent;
-  color: var(--indigo);
+  color: var(--brand-text);
   font: inherit;
   cursor: pointer;
 }
 .site-nav button.active {
-  background: var(--vermilion);
-  border-color: var(--vermilion);
-  color: var(--washi);
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--on-action);
 }
 
-.danger-btn { border-color: var(--vermilion); color: var(--vermilion); }
+.danger-btn { border-color: var(--accent); color: var(--accent); }
 .linklike {
   background: none;
   border: 0;
   padding: 0;
-  color: var(--washi);
+  color: var(--brand-text);
   text-decoration: underline;
   font: inherit;
   cursor: pointer;
@@ -119,19 +202,19 @@ body {
   padding: 2rem 1rem;
   text-align: center;
 }
-.signin h2 { color: var(--indigo); margin-top: 0; }
+.signin h2 { color: var(--brand-text); margin-top: 0; }
 .google {
   padding: 0.75rem 1.25rem;
   border: 0;
   border-radius: 6px;
-  background: var(--vermilion);
-  color: var(--washi);
+  background: var(--action);
+  color: var(--on-action);
   font: inherit;
   cursor: pointer;
 }
-.error { color: var(--vermilion); }
+.error { color: var(--accent-text); }
 
-.trip-card h3 { margin: 0 0 0.5rem; color: var(--indigo); }
+.trip-card h3 { margin: 0 0 0.5rem; color: var(--brand-text); }
 .trip-card h4 { margin: 0.75rem 0 0.25rem; }
 .form {
   display: grid;
@@ -144,26 +227,26 @@ body {
 .form input, .form select, .form textarea {
   font: inherit;
   padding: 0.6rem 0.7rem;
-  border: 1px solid var(--matcha);
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
-  background: #fff;
-  color: var(--sumi);
+  background: var(--surface);
+  color: var(--ink);
   width: 100%;
 }
 .form textarea { min-height: 4rem; }
-.form h4 { margin: 0.5rem 0 0; color: var(--indigo); }
+.form h4 { margin: 0.5rem 0 0; color: var(--brand-text); }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .actions button, .form .actions button {
   padding: 0.5rem 0.9rem;
-  border: 1px solid var(--indigo);
+  border: 1px solid var(--brand-text);
   border-radius: 6px;
   background: transparent;
-  color: var(--indigo);
+  color: var(--brand-text);
   font: inherit;
   cursor: pointer;
 }
 .form .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-.form .actions .google { background: var(--vermilion); border-color: var(--vermilion); color: var(--washi); }
+.form .actions .google { background: var(--action); border-color: var(--action); color: var(--on-action); }
 .entries { list-style: none; padding: 0; margin: 0.5rem 0; }
 /* Wide screens: arrivals and departures side by side. Phones stack them. */
 .flight-columns { display: grid; gap: 0 1.5rem; }
@@ -171,8 +254,8 @@ body {
   .flight-columns { grid-template-columns: 1fr 1fr; align-items: start; }
 }
 .entry {
-  border-left: 4px solid var(--indigo);
-  background: #fff;
+  border-left: 4px solid var(--brand-fill);
+  background: var(--surface);
   padding: 0.6rem 0.8rem;
   margin-bottom: 0.6rem;
   border-radius: 6px;
@@ -185,10 +268,10 @@ body {
   display: inline-flex; align-items: center; justify-content: center;
   width: 2rem; height: 2rem; padding: 0;
   border: 0; border-radius: 6px; background: transparent;
-  color: var(--indigo); cursor: pointer;
+  color: var(--brand-text); cursor: pointer;
 }
-.icon-btn:hover, .icon-btn:focus-visible { background: var(--washi); }
-.icon-btn.danger { color: var(--vermilion); }
+.icon-btn:hover, .icon-btn:focus-visible { background: var(--brand-tint); }
+.icon-btn.danger { color: var(--accent); }
 .icon { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pill {
   display: inline-block;
@@ -197,8 +280,8 @@ body {
   letter-spacing: 0.04em;
   padding: 0.1em 0.6em;
   border-radius: 999px;
-  background: var(--indigo);
-  color: var(--washi);
+  background: var(--brand-fill);
+  color: var(--on-brand);
   margin-right: 0.4rem;
 }
 .muted { color: var(--muted); }
@@ -212,21 +295,21 @@ body {
 .filters input, .filters select {
   font: inherit;
   padding: 0.5rem 0.6rem;
-  border: 1px solid var(--matcha);
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
-  background: #fff;
-  color: var(--sumi);
+  background: var(--surface);
+  color: var(--ink);
 }
 .filters input { flex: 1 1 10rem; }
-.grid-wrap { overflow-x: auto; border: 1px solid var(--matcha); border-radius: 8px; background: #fff; }
-.grid .filter-row th { background: var(--washi); padding: 0.4rem 0.6rem; }
+.grid-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.grid .filter-row th { background: var(--surface-2); padding: 0.4rem 0.6rem; }
 .filter-toggle {
   width: 100%;
   padding: 0.35rem 0.5rem;
-  border: 1px solid var(--matcha);
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
-  background: #fff;
-  color: var(--sumi);
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
   font-size: 0.85rem;
   text-align: left;
@@ -237,10 +320,10 @@ body {
 .filter-options { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.4rem; }
 .filter-option {
   padding: 0.35rem 0.6rem;
-  border: 1px solid var(--indigo);
+  border: 1px solid var(--brand-text);
   border-radius: 6px;
   background: transparent;
-  color: var(--indigo);
+  color: var(--brand-text);
   font: inherit;
   font-size: 0.85rem;
   text-align: left;
@@ -248,22 +331,22 @@ body {
   text-transform: none;
   letter-spacing: normal;
 }
-.filter-option.on { background: var(--indigo); color: var(--washi); }
+.filter-option.on { background: var(--action); border-color: var(--action); color: var(--on-action); }
 .grid .filter-row input, .grid .filter-row select {
   font: inherit;
   font-size: 0.85rem;
   width: 100%;
   min-width: 6rem;
   padding: 0.35rem 0.4rem;
-  border: 1px solid var(--matcha);
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
-  background: #fff;
-  color: var(--sumi);
+  background: var(--surface);
+  color: var(--ink);
   text-transform: none;
   letter-spacing: normal;
 }
 .grid { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-.grid th, .grid td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid #eee; white-space: nowrap; }
+.grid th, .grid td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .grid th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
 .row-actions { display: flex; gap: 0.25rem; }
 .grid tr.done td:nth-child(2) { text-decoration: line-through; color: var(--muted); }
@@ -286,31 +369,31 @@ body {
   padding: 0.6rem 0.7rem;
   margin: 0.5rem 0 0.75rem;
   font: inherit;
-  border: 1px solid var(--matcha);
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
-  background: #fff;
-  color: var(--sumi);
+  background: var(--surface);
+  color: var(--ink);
 }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .chip {
   padding: 0.4rem 0.8rem;
-  border: 1px solid var(--indigo);
+  border: 1px solid var(--brand-text);
   border-radius: 999px;
   background: transparent;
-  color: var(--indigo);
+  color: var(--brand-text);
   font: inherit;
   font-size: 0.85rem;
   cursor: pointer;
 }
-.chip.on { background: var(--indigo); color: var(--washi); }
-.link-group h3 { margin: 1rem 0 0.25rem; color: var(--indigo); font-size: 1rem; }
-.entry a { color: var(--indigo); font-weight: 600; }
+.chip.on { background: var(--action); border-color: var(--action); color: var(--on-action); }
+.link-group h3 { margin: 1rem 0 0.25rem; color: var(--brand-text); font-size: 1rem; }
+.entry a { color: var(--brand-text); font-weight: 600; }
 
 /* Weather */
 .attrib { font-size: 0.8rem; color: var(--muted); }
-.attrib a { color: var(--indigo); }
+.attrib a { color: var(--brand-text); }
 .wx-day { cursor: pointer; }
-.wx-day.active { background: var(--washi); border-left-color: var(--vermilion); }
+.wx-day.active { background: var(--brand-tint); border-left-color: var(--brand-text); }
 .charts { margin-top: 1rem; }
 .chart-block { margin: 0.75rem 0; }
 .chart-label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem; }
@@ -318,14 +401,14 @@ body {
   display: block;
   width: 100%;
   height: 60px;
-  background: #fff;
-  border: 1px solid #eee;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 6px;
 }
 .chart-block polyline { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
-.chart-block polyline.temp { stroke: var(--vermilion); }
-.chart-block polyline.wind { stroke: var(--indigo); }
-.chart-block rect.precip { fill: var(--matcha); }
+.chart-block polyline.temp { stroke: var(--support-fill); }
+.chart-block polyline.wind { stroke: var(--brand-text); }
+.chart-block rect.precip { fill: var(--support-fill); }
 
 .add-btn {
   display: block;
@@ -333,14 +416,14 @@ body {
   padding: 0.75rem 1rem;
   border: 0;
   border-radius: 8px;
-  background: var(--indigo);
-  color: var(--washi);
+  background: var(--action);
+  color: var(--on-action);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
   width: 100%;
   max-width: 32rem;
-  box-shadow: 0 2px 6px rgba(43, 58, 103, 0.25);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 .add-btn:active { transform: translateY(1px); }
 
@@ -356,15 +439,15 @@ body {
 
 /* Travel timeline */
 .gantt {
-  background: #fff;
-  border: 1px solid var(--matcha);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 8px;
   margin: 0.5rem 0 1.25rem;
   overflow: hidden;
 }
 .gantt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .gantt-canvas { position: relative; }
-.gantt-row { display: flex; border-top: 1px solid #eee; }
+.gantt-row { display: flex; border-top: 1px solid var(--line); }
 .gantt-head { border-top: 0; font-size: 0.75rem; color: var(--muted); }
 .gantt-label {
   flex: none;
@@ -372,8 +455,8 @@ body {
   position: sticky;
   left: 0;
   z-index: 2;
-  background: #fff;
-  border-right: 1px solid #eee;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
   /* Names wrap and sit centred in the row. Member rows are tall enough for two lines (see below). */
   display: flex;
   align-items: center;
@@ -389,7 +472,7 @@ body {
   position: relative;
   flex: none;
   min-height: 100%;
-  background-image: repeating-linear-gradient(to right, #eee 0 1px, transparent 1px var(--day));
+  background-image: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px var(--day));
 }
 .gantt-head .gantt-track { height: 2rem; }
 .gantt-day {
@@ -399,7 +482,7 @@ body {
   padding: 0.4rem;
   box-sizing: border-box;
   white-space: nowrap;
-  border-left: 1px solid #eee;
+  border-left: 1px solid var(--line);
 }
 .gantt-item {
   position: absolute;
@@ -409,15 +492,15 @@ body {
   border-radius: 999px;
   font: inherit;
   font-size: 0.75rem;
-  color: var(--washi);
+  color: var(--on-brand);
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
 }
-.gantt-item.flight { background: var(--indigo); }
-.gantt-item.lodging { background: var(--matcha); border-radius: 6px; }
+.gantt-item.flight { background: var(--brand-fill); }
+.gantt-item.lodging { background: var(--support-fill); border-radius: 6px; }
 .zoom {
   display: flex;
   justify-content: flex-end;
@@ -427,10 +510,10 @@ body {
 .zoom button {
   width: 2.2rem;
   height: 2.2rem;
-  border: 1px solid var(--indigo);
+  border: 1px solid var(--brand-text);
   border-radius: 6px;
   background: transparent;
-  color: var(--indigo);
+  color: var(--brand-text);
   font: inherit;
   font-size: 1.1rem;
   cursor: pointer;
@@ -440,7 +523,7 @@ body {
   padding: 0.5rem 0.6rem;
   font-size: 0.75rem;
   color: var(--muted);
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--line);
 }
 .swatch {
   display: inline-block;
@@ -450,10 +533,10 @@ body {
   vertical-align: middle;
 }
 .swatch:first-child { margin-left: 0; }
-.swatch.flight { background: var(--indigo); border-radius: 999px; }
-.swatch.lodging { background: var(--matcha); border-radius: 3px; }
+.swatch.flight { background: var(--brand-fill); border-radius: 999px; }
+.swatch.lodging { background: var(--support-fill); border-radius: 3px; }
 
-.sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.3); z-index: 10; }
+.sheet-backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--overlay) 45%, transparent); z-index: 10; }
 .sheet {
   position: fixed;
   left: 0;
@@ -461,7 +544,8 @@ body {
   bottom: 0;
   max-height: 60vh;
   overflow-y: auto;
-  background: #fff;
+  background: var(--surface);
+  color: var(--ink);
   border-radius: 14px 14px 0 0;
   padding: 1rem;
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.15);
@@ -471,13 +555,13 @@ body {
 
 .role {
   font-size: 0.8rem;
-  color: var(--matcha);
+  color: var(--support-text);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 main { padding: 1rem; }
-.view h2 { margin: 0 0 0.5rem; color: var(--indigo); }
+.view h2 { margin: 0 0 0.5rem; color: var(--brand-text); }
 .view p { color: var(--muted); }
 
 /* Trip details card on the Overview page */
@@ -486,6 +570,6 @@ main { padding: 1rem; }
 
 
 /* Header dialogs: join a trip, or create one */
-.dialog-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.3); z-index: 20; display: flex; justify-content: center; align-items: flex-start; padding: 4rem 1rem 1rem; overflow-y: auto; }
-.dialog { width: min(32rem, 100%); background: var(--washi); border-radius: 10px; padding: 1rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+.dialog-backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--overlay) 45%, transparent); z-index: 20; display: flex; justify-content: center; align-items: flex-start; padding: 4rem 1rem 1rem; overflow-y: auto; }
+.dialog { width: min(32rem, 100%); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 1rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
 .dialog .card-head h3 { margin: 0; }

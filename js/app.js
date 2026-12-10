@@ -60,6 +60,11 @@ const app = createApp({
       store.selectTrip(value);
     }
     const closeDialog = () => (tripDialog.value = null);
+
+    // Header theme button: System, Light, or Dark. The choice lives in js/theme.js.
+    const theme = ref(window.TripTheme.get());
+    const themeLabels = { system: "System", light: "Light", dark: "Dark" };
+    const cycleTheme = () => (theme.value = window.TripTheme.next());
     async function joinFromDialog() {
       await store.joinTrip();
       if (!store.joinError.value) closeDialog();
@@ -74,6 +79,9 @@ const app = createApp({
       pickTrip,
       closeDialog,
       joinFromDialog,
+      theme,
+      themeLabel: computed(() => themeLabels[theme.value]),
+      cycleTheme,
       views: computed(() => visiblePages.value.map((p) => p.name)),
       // Closing the account panel first, so it doesn't reopen when the next user signs in.
       logout: () => {
