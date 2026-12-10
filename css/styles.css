@@ -190,6 +190,14 @@ body {
   cursor: pointer;
 }
 .error { color: var(--accent-text); }
+/* Form errors: a summary at the top, a red outline on the field, and a message under it (never colour alone). */
+.form-summary {
+  border: 1px solid var(--danger-line); background: var(--danger-bg); color: var(--ink);
+  border-radius: 10px; padding: 0.6rem 0.8rem; margin: 0 0 0.75rem;
+}
+.form-summary ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+.form input[aria-invalid="true"], .form select[aria-invalid="true"] { border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text); }
+.field-error { display: block; margin-top: 0.25rem; font-size: 0.85rem; color: var(--accent-text); }
 
 .trip-card h3 { margin: 0 0 0.5rem; color: var(--brand-text); }
 .trip-card h4 { margin: 0.75rem 0 0.25rem; }

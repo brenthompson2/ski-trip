@@ -78,6 +78,7 @@ const allTrips = ref([]); // admins only: every trip in the database
 const isAdmin = ref(false);
 const inviteCode = ref("");
 const joinError = ref("");
+const joining = ref(false);
 
 let stopUser = [];
 let stopTrip = [];
@@ -269,6 +270,8 @@ async function joinTrip() {
   joinError.value = "";
   const code = inviteCode.value.trim();
   if (!code) return (joinError.value = "Enter an invite code.");
+  if (joining.value) return;
+  joining.value = true;
   try {
     const invite = await getDoc(doc(db, "invites", code));
     if (!invite.exists()) return (joinError.value = "That invite code was not found.");
@@ -285,6 +288,8 @@ async function joinTrip() {
     selectTrip(target);
   } catch (err) {
     joinError.value = err.message;
+  } finally {
+    joining.value = false;
   }
 }
 
@@ -318,6 +323,7 @@ export const store = {
   selectTrip,
   inviteCode,
   joinError,
+  joining,
   joinTrip,
   signIn,
   logout: () => signOut(auth),

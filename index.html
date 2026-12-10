@@ -84,8 +84,8 @@
     <section v-else-if="!canView && !isAdmin" class="signin">
       <h2>Join the trip</h2>
       <form class="form" @submit.prevent="joinTrip">
-        <input v-model="inviteCode" placeholder="Invite code" aria-label="Invite code" autocomplete="off">
-        <button class="google" type="submit">Join</button>
+        <input v-model="inviteCode" placeholder="Invite code" aria-label="Invite code" autocomplete="off" :aria-invalid="joinError ? 'true' : 'false'">
+        <button class="google" type="submit" :disabled="joining">{{ joining ? 'Joining…' : 'Join' }}</button>
       </form>
       <p v-if="joinError" class="error">{{ joinError }}</p>
     </section>
@@ -215,10 +215,10 @@
         </div>
         <template v-if="tripDialog === 'join'">
           <form class="form" @submit.prevent="joinFromDialog">
-            <input v-model="inviteCode" placeholder="Invite code" aria-label="Invite code" autocomplete="off">
-            <div class="actions"><button class="google" type="submit">Join</button></div>
+            <input v-model="inviteCode" placeholder="Invite code" aria-label="Invite code" autocomplete="off" :aria-invalid="joinError ? 'true' : 'false'">
+            <p v-if="joinError" class="field-error" role="alert"><span aria-hidden="true">⚠</span> {{ joinError }}</p>
+            <div class="actions"><button class="google" type="submit" :disabled="joining">{{ joining ? 'Joining…' : 'Join' }}</button></div>
           </form>
-          <p v-if="joinError" class="error">{{ joinError }}</p>
         </template>
         <trip-form v-else mode="create" :done="closeDialog" />
       </div>
