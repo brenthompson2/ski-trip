@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Planner: Plan 4, Backlog</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --text: #1d2330;
+    --muted: #5b6475;
+    --accent: #2f6fdb;
+    --border: #dfe3ea;
+    --code-bg: #f0f2f6;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171f;
+      --surface: #1c2029;
+      --text: #e6e9f0;
+      --muted: #9aa3b5;
+      --accent: #7ba6ff;
+      --border: #2e3442;
+      --code-bg: #262b35;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1rem 4rem;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 2rem; margin: 0 0 0.25rem; }
+  h2 { font-size: 1.3rem; margin: 0 0 0.5rem; }
+  .subtitle { color: var(--muted); margin: 0 0 2rem; }
+  section.step, .notes {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .step-header { display: flex; gap: 0.75rem; align-items: baseline; }
+  .step-num { flex: none; font-weight: 600; color: var(--accent); min-width: 2rem; }
+  p { margin: 0.5rem 0; }
+  ul, ol { padding-left: 1.25rem; margin: 0.5rem 0; }
+  li { margin: 0.25rem 0; }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+  pre {
+    background: var(--code-bg);
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 0.5rem 0;
+  }
+  pre code { background: none; padding: 0; }
+  .label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-top: 0.75rem;
+  }
+  .done-when {
+    border-left: 3px solid var(--accent);
+    padding-left: 0.75rem;
+    color: var(--muted);
+  }
+  .status-list { list-style: none; padding-left: 0; }
+  .status-list ul { list-style: none; padding-left: 1.75rem; }
+  .status-list li { margin: 0.4rem 0; }
+  .status-icon { display: inline-block; width: 1.5rem; }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+    margin: 0.5rem 0 1rem;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+  }
+  .key-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .badge {
+    margin-left: auto;
+    font-size: 0.75rem;
+    padding: 0.15em 0.6em;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .badge.done { color: #1e7a46; border-color: #1e7a46; }
+  .badge.progress { color: var(--accent); border-color: var(--accent); }
+  .group-title {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 2rem 0 0.75rem;
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Trip Planner</h1>
+<p class="subtitle">Plan 4: backlog. Follows <a href="03-further-ux-improvements.html">plan 03</a>, which covered the page-by-page UX pass. These are features that are not part of that pass.</p>
+
+<section class="notes">
+  <h2>Status</h2>
+  <div class="key">
+    <span class="key-label">Key</span>
+    <span>✅ Done</span>
+    <span>🔄 In progress</span>
+    <span>⬜ TODO</span>
+  </div>
+  <p>Each item gets its own section. The sections are planned from the request, so the list below is the set of items to review, not a set of changes yet.</p>
+  <ul class="status-list">
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-1">1. World clock</a></strong>: trip day and time, US Eastern, US Pacific. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-2">2. Excursions</a></strong>: miscellaneous events on the trip. Planned; decisions needed.</li>
+  </ul>
+</section>
+
+<section class="step" id="page-1">
+  <div class="step-header"><span class="step-num">1</span><h2>World clock</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: show the trip day and time, US Eastern and US Pacific.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Only the trip's own time:</strong> the app shows times in the trip's timezone, and nowhere shows the time back home. A traveler on the US coast has to convert by hand to know if a call or a message will wake anyone.</li>
+    <li><strong>No "where in the trip":</strong> the Overview shows a countdown, but not the current trip day and time.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Trip day and time:</strong> the trip's current local time, and which trip day it is ("Day 3 of 12"). Before the trip, show the days until it starts. After it, show that the trip has ended.</li>
+    <li><strong>US Eastern and US Pacific:</strong> the current time in each zone, next to the trip time.</li>
+    <li><strong>Zone names:</strong> show the zone abbreviation (for example, PST or EST) next to each time, so the zones are easy to tell apart.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Zones:</strong> the two home zones are America/New_York (Eastern) and America/Los_Angeles (Pacific). They are fixed, not chosen per traveler.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Where it shows:</strong> on the Overview as a tile, in the header, or as its own strip above the Plan page. Each has a different cost on phones.</li>
+    <li><strong>Live or static:</strong> should the clocks tick every minute, or update only when the page is opened?</li>
+    <li><strong>Other zones:</strong> keep the list to the two US zones, or let each traveler pick a home zone (which would be a new per-person setting)?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-2">
+  <div class="step-header"><span class="step-num">2</span><h2>Excursions</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: allow adding miscellaneous events.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Only flights and stays are on the timeline:</strong> a tour, a dinner, or a day at a resort has nowhere to go, so it lives in people's heads or in the Links page.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>An excursion item:</strong> a title, a date and start time, an optional end time, an optional location, notes, and who is going.</li>
+    <li><strong>Where it shows:</strong> in the Plan page's day list, under its day, in the same card style as flights and stays. On desktop it also appears on the Timeline grid.</li>
+    <li><strong>Adding and editing:</strong> anyone in the trip can add one. Only its author (or an admin) can change or delete it, the same rule as flights.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Permissions:</strong> same as flights. Anyone can add; only the author can change or delete.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Shared or personal:</strong> is an excursion one event for the group (the group's names are listed on it), or one event per traveler (like a flight, booked by one person)?</li>
+    <li><strong>Time zone:</strong> use the trip's timezone only, or let each excursion have its own zone (like a flight's departure zone)?</li>
+    <li><strong>Headcount:</strong> should an excursion count toward who is in the trip on a given day, or only flights and stays?</li>
+    <li><strong>Where you add it:</strong> from the Plan + menu on phones (a third choice beside flight and stay), or from a new Excursions page on desktop with its own sidebar entry?</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>
