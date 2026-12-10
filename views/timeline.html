@@ -1,7 +1,7 @@
 <!-- On phones the Plan segment already names this view, so the heading shows on wide screens only. -->
 <h3 class="desktop-only">Timeline</h3>
 
-<section v-if="headcount" class="headcount" aria-label="Who's in the trip">
+<section v-if="headcount" ref="hcCard" class="headcount" aria-label="Who's in the trip">
   <div class="headcount-head">
     <span>Who's in the trip</span>
     <span class="muted">Peak: {{ headcount.peak }} of {{ headcount.total }} travelers</span>
@@ -11,19 +11,22 @@
       v-for="d in headcount.days"
       :key="d.date"
       type="button"
-      :class="['hc-col', { active: hcDetail && hcDetail.date === d.date }]"
-      :title="dayLabel(d.date) + ': ' + (d.names.join(', ') || 'No one')"
-      :aria-pressed="hcDetail && hcDetail.date === d.date ? 'true' : 'false'"
-      @click="pickHcDay(d.date)"
+      :class="['hc-col', { active: hcPinned && hcPinned.date === d.date }]"
+      :aria-label="dayLabel(d.date) + ': ' + d.count + ' people'"
+      @mouseenter="showHcTip(d.date, $event)"
+      @mouseleave="hideHcTip"
+      @click="pinHcDay(d.date, $event)"
     >
       <span class="hc-count">{{ d.count }}</span>
       <span class="hc-bar" :style="{ height: d.height + '%' }"></span>
       <span class="hc-day">{{ d.label }}</span>
     </button>
   </div>
-  <p v-if="hcDetail" class="hc-detail">
-    <strong>{{ dayLabel(hcDetail.date) }}:</strong> {{ hcDetail.names.join(', ') || 'No one' }}
-  </p>
+  <div v-if="hcTip" class="hc-tip" :style="{ left: hcTip.left + 'px' }" role="status">
+    <div class="hc-tip-title">{{ dayLabel(hcTip.day.date) }}</div>
+    <div v-for="n in hcTip.day.names" :key="n">{{ n }}</div>
+    <div v-if="!hcTip.day.names.length">No one</div>
+  </div>
   <p class="muted hc-note">{{ headcount.range }}<template v-if="headcount.missing.length"> · {{ headcount.missing.join(', ') }} {{ headcount.missing.length === 1 ? "hasn't" : "haven't" }} added flights yet</template></p>
 </section>
 

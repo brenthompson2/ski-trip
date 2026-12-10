@@ -195,10 +195,24 @@ export default {
     // Headcount: for each day, the counted travelers who are in the trip. A traveler is in the trip from their
     // first arrival (or stay check-in) to their last departure (or stay check-out). Stays count, since some
     // guests drive. Days run from the trip dates, widened to cover any flight or stay outside them.
-    // The headcount day picked by tap or click; its guests show under the bars.
-    const hcDay = ref(null);
-    const pickHcDay = (d) => (hcDay.value = hcDay.value === d ? null : d);
-    const hcDetail = computed(() => (headcount.value && headcount.value.days.find((d) => d.date === hcDay.value)) || null);
+    // Tooltip for a headcount day: shows on hover, and stays open when tapped. It is placed over the card, centred on the day.
+    const hcCard = ref(null);
+    const hcHover = ref(null);
+    const hcPinned = ref(null);
+    const tipAt = (date, ev) => {
+      const card = hcCard.value.getBoundingClientRect();
+      const btn = ev.currentTarget.getBoundingClientRect();
+      const left = Math.min(Math.max(0, btn.left - card.left + btn.width / 2 - 80), card.width - 170);
+      return { date, left };
+    };
+    const showHcTip = (d, ev) => (hcHover.value = tipAt(d, ev));
+    const hideHcTip = () => (hcHover.value = null);
+    const pinHcDay = (d, ev) => (hcPinned.value = hcPinned.value?.date === d ? null : tipAt(d, ev));
+    const hcTip = computed(() => {
+      const t = hcPinned.value || hcHover.value;
+      const day = t && headcount.value && headcount.value.days.find((x) => x.date === t.date);
+      return day ? { ...t, day } : null;
+    });
 
     const headcount = computed(() => {
       const counted = members.value.filter((m) => COUNTED_ROLES.includes(m.role || "member"));
@@ -266,8 +280,12 @@ export default {
       dayBlocks,
       expandedQuiet,
       toggleQuiet,
-      hcDetail,
-      pickHcDay,
+      hcCard,
+      hcTip,
+      hcPinned,
+      showHcTip,
+      hideHcTip,
+      pinHcDay,
       dayLabel,
     };
   },
