@@ -15,7 +15,7 @@
         @click="selectedDay = d.date"
       >
         <strong>{{ d.label }}</strong>
-        <div class="meta"><span v-if="d.icon">{{ d.icon }} </span>{{ d.summary }}</div>
+        <div class="meta"><span v-if="d.icon" class="wx-icon" aria-hidden="true">{{ d.icon }}</span>{{ d.summary }}</div>
       </li>
     </ul>
     <div v-if="hourly.length" class="charts">

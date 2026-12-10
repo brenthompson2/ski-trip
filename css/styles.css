@@ -370,6 +370,7 @@ body {
 .attrib { font-size: 0.8rem; color: var(--muted); }
 .attrib a { color: var(--brand-text); }
 .wx-day { cursor: pointer; }
+.wx-icon { display: inline-block; margin-right: 0.4rem; }
 .wx-day.active { background: var(--brand-tint); border-left-color: var(--brand-text); }
 .charts { margin-top: 1rem; }
 .chart-block { margin: 0.75rem 0; }
