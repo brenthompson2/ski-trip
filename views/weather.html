@@ -45,28 +45,51 @@
 
       <div v-if="hourly.length" class="charts">
         <h4>By the hour · {{ dayLabel(selectedDay) }}</h4>
+        <p :class="['chart-readout', { muted: hoverIndex == null }]">{{ readout }}</p>
         <div class="chart-block">
           <div class="chart-head">
             <span class="chart-label">Temperature (°F)</span>
             <span class="chart-range">{{ summary.temp }}</span>
           </div>
-          <svg viewBox="0 0 300 60" preserveAspectRatio="none" role="img" :aria-label="'Temperature by hour, ' + summary.temp"><polyline class="temp" :points="chart.temp" /></svg>
+          <div class="chart-row">
+            <div class="chart-yaxis" aria-hidden="true"><span v-for="(v, i) in axes.temp" :key="i">{{ v }}</span></div>
+            <svg viewBox="0 0 300 60" preserveAspectRatio="none" role="img" :aria-label="'Temperature by hour, ' + summary.temp"
+              @pointerdown="point" @pointermove="point" @pointerleave="leave">
+              <line v-for="y in [1, 30, 59]" :key="y" class="grid" x1="0" x2="300" :y1="y" :y2="y" />
+              <polyline class="temp" :points="chart.temp" />
+              <line v-if="cursorX != null" class="cursor" :x1="cursorX" :x2="cursorX" y1="0" y2="60" />
+            </svg>
+          </div>
         </div>
         <div class="chart-block">
           <div class="chart-head">
             <span class="chart-label">Precipitation (in)</span>
             <span class="chart-range">{{ summary.precip }}</span>
           </div>
-          <svg viewBox="0 0 300 60" preserveAspectRatio="none" role="img" :aria-label="'Precipitation by hour, ' + summary.precip">
-            <rect v-for="(b, i) in chart.precip" :key="i" class="precip" :x="b.x" :y="b.y" :width="b.w" :height="b.h" />
-          </svg>
+          <div class="chart-row">
+            <div class="chart-yaxis" aria-hidden="true"><span v-for="(v, i) in axes.precip" :key="i">{{ v }}</span></div>
+            <svg viewBox="0 0 300 60" preserveAspectRatio="none" role="img" :aria-label="'Precipitation by hour, ' + summary.precip"
+              @pointerdown="point" @pointermove="point" @pointerleave="leave">
+              <line v-for="y in [1, 30, 59]" :key="y" class="grid" x1="0" x2="300" :y1="y" :y2="y" />
+              <rect v-for="(b, i) in chart.precip" :key="i" :class="['precip', { current: i === hoverIndex }]" :x="b.x" :y="b.y" :width="b.w" :height="b.h" />
+              <line v-if="cursorX != null" class="cursor" :x1="cursorX" :x2="cursorX" y1="0" y2="60" />
+            </svg>
+          </div>
         </div>
         <div class="chart-block">
           <div class="chart-head">
             <span class="chart-label">Wind (mph)</span>
             <span class="chart-range">{{ summary.wind }}</span>
           </div>
-          <svg viewBox="0 0 300 60" preserveAspectRatio="none" role="img" :aria-label="'Wind speed by hour, ' + summary.wind"><polyline class="wind" :points="chart.wind" /></svg>
+          <div class="chart-row">
+            <div class="chart-yaxis" aria-hidden="true"><span v-for="(v, i) in axes.wind" :key="i">{{ v }}</span></div>
+            <svg viewBox="0 0 300 60" preserveAspectRatio="none" role="img" :aria-label="'Wind speed by hour, ' + summary.wind"
+              @pointerdown="point" @pointermove="point" @pointerleave="leave">
+              <line v-for="y in [1, 30, 59]" :key="y" class="grid" x1="0" x2="300" :y1="y" :y2="y" />
+              <polyline class="wind" :points="chart.wind" />
+              <line v-if="cursorX != null" class="cursor" :x1="cursorX" :x2="cursorX" y1="0" y2="60" />
+            </svg>
+          </div>
         </div>
         <div class="chart-axis" aria-hidden="true">
           <span

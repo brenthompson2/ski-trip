@@ -58,6 +58,24 @@ export function hourlySummary(rows) {
   };
 }
 
+// Three labels for each chart's side axis, top to bottom. Lines run from min to max; precipitation runs from 0.
+export function chartAxes(rows) {
+  if (!rows.length) return null;
+  const span = (key) => {
+    const values = rows.map((r) => r[key]);
+    return [Math.min(...values), Math.max(...values)];
+  };
+  const [tLo, tHi] = span("temp");
+  const [wLo, wHi] = span("wind");
+  const [, pHi] = span("precip");
+  const fromTo = (lo, hi, fmt) => [hi, (lo + hi) / 2, lo].map(fmt);
+  return {
+    temp: fromTo(tLo, tHi, (v) => Math.round(v) + "°"),
+    wind: fromTo(wLo, wHi, (v) => String(Math.round(v))),
+    precip: [pHi, pHi / 2, 0].map((v) => v.toFixed(2)),
+  };
+}
+
 // Axis labels every 6 hours, placed by row index so they line up with the points. The last hour is unlabelled.
 export function hourTicks(rows) {
   const last = rows.length - 1;

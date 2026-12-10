@@ -1,6 +1,6 @@
 // Weather: a 16-day forecast for the trip's dates, from Open-Meteo.
 import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
-import { weatherLabel, forecastUrl, hourlyForDay, hourlySummary, hourTicks, linePoints, barRects } from "../js/lib/weather.js";
+import { weatherLabel, forecastUrl, hourlyForDay, hourlySummary, hourTicks, chartAxes, linePoints, barRects } from "../js/lib/weather.js";
 import { dayLabel } from "../js/store.js";
 
 const { ref, computed, watch } = Vue;
@@ -96,6 +96,36 @@ export default {
     const hourly = computed(() => hourlyForDay(weather.value && weather.value.hourly, selectedDay.value));
     const summary = computed(() => hourlySummary(hourly.value));
     const ticks = computed(() => hourTicks(hourly.value));
+    const axes = computed(() => chartAxes(hourly.value));
+
+    // The hour under the pointer or finger. All three charts share it, so the lines line up.
+    const hoverIndex = ref(null);
+    const cursorX = computed(() => {
+      const n = hourly.value.length;
+      if (hoverIndex.value == null || n < 2) return null;
+      return ((hoverIndex.value * 300) / (n - 1)).toFixed(1);
+    });
+    const readout = computed(() => {
+      const r = hourly.value[hoverIndex.value];
+      if (!r) return "Move over a chart, or tap it, to read one hour.";
+      return (
+        r.hour + " · " + Math.round(r.temp) + "°F · " + r.precip.toFixed(2) + " in · " + Math.round(r.wind) + " mph"
+      );
+    });
+    function point(e) {
+      const n = hourly.value.length;
+      if (n < 2) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+      hoverIndex.value = Math.round(x * (n - 1));
+    }
+    // A finger lifting keeps the last hour read; a mouse leaving clears it.
+    function leave(e) {
+      if (e.pointerType !== "touch") hoverIndex.value = null;
+    }
+    watch(selectedDay, () => {
+      hoverIndex.value = null;
+    });
     const chart = computed(() => ({
       temp: linePoints(hourly.value.map((r) => r.temp), 300, 60),
       wind: linePoints(hourly.value.map((r) => r.wind), 300, 60),
@@ -156,6 +186,12 @@ export default {
       hourly,
       summary,
       ticks,
+      axes,
+      hoverIndex,
+      cursorX,
+      readout,
+      point,
+      leave,
       chart,
       loadWeather,
       trip,
