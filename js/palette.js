@@ -1,5 +1,5 @@
-// Trip palettes. The trip's `palette` field picks the colours for everyone on the trip; a missing or unknown
-// value falls back to Alpine. The colours themselves are in css/styles.css (data-palette on the root element).
+// Trip palettes. The trip's `palette` field picks the colors for everyone on the trip; a missing or unknown
+// value falls back to Alpine. The colors themselves are in css/styles.css (data-palette on the root element).
 
 export const PALETTES = [
   { id: "alpine", label: "Alpine" },

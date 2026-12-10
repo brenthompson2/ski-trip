@@ -199,7 +199,7 @@ body {
 .form input[aria-invalid="true"], .form select[aria-invalid="true"] { border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text); }
 .field-error { display: block; margin-top: 0.25rem; font-size: 0.85rem; color: var(--accent-text); }
 
-/* Trip colors picker (owner only, in Edit trip). Each swatch shows its palette's page and action colours. */
+/* Trip colors picker (owner only, in Edit trip). Each swatch shows its palette's page and action colors. */
 .palette-picker { border: 0; padding: 0; margin: 0.75rem 0; min-width: 0; }
 .palette-picker legend { font-size: 0.9rem; color: var(--ink-2); padding: 0; margin-bottom: 0.4rem; }
 .palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.5rem; }
@@ -840,7 +840,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   }
 }
 
-/* Overview: hero card (countdown, location, travelers). Brand colours; the orb is decorative. */
+/* Overview: hero card (countdown, location, travelers). Brand colors; the orb is decorative. */
 .hero {
   position: relative;
   overflow: hidden;
