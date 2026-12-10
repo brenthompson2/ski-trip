@@ -138,8 +138,8 @@
     <li><span class="status-icon">⬜</span> <strong>2. Plan</strong>: phone timeline as a day list, headcount chart, quiet days, add button. Planned from the Timeline screenshot; decisions needed. Flights and Stays still wait for screenshots.</li>
     <li><span class="status-icon">⬜</span> <strong>3. Flights</strong>: boarding passes, all-flights table, filter chips. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>4. Lodging</strong>: nights bar, stay cards, empty state, add form. Planned; decisions needed.</li>
-    <li><span class="status-icon">⬜</span> <strong>5. Todos</strong>: progress ring, hide completed, everyone's todos. Waiting for screenshots.</li>
-    <li><span class="status-icon">⬜</span> <strong>6. Weather</strong>: forecast strip, hourly charts, states. Waiting for screenshots.</li>
+    <li><span class="status-icon">⬜</span> <strong>5. Todos</strong>: progress card, phone groups, everyone's todos. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>6. Weather</strong>: before-open state, day strip, refresh, footer. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>7. Links</strong>: groups, search, add form. Waiting for screenshots.</li>
     <li><span class="status-icon">⬜</span> <strong>8. Guests</strong>: travelers, invite codes, ownership, leave trip. Waiting for screenshots.</li>
     <li><span class="status-icon">⬜</span> <strong>9. More</strong>: phone menu: trips, pages, appearance, account. Waiting for screenshots.</li>
@@ -179,12 +179,13 @@
     <li><strong>Timeline labels:</strong> the mockup labels flights with their codes (DL0167, NH007) where a bar is wide enough. The app truncates them to "DL…" at the current zoom.</li>
     <li><strong>Legend:</strong> the mockup puts the Flight and Lodging legend at the top right of the timeline, not in the footer.</li>
     <li><strong>Phone header:</strong> the trip name shows twice, in the top bar and as the page heading below it. Keep the top bar and drop the heading, because the repeat uses a line of a small screen for no new information. The account button shows a generic person icon. The mockup shows the traveler's initials ("BT"), so use the existing initials helper, which keeps it in line with the traveler avatars.</li>
+    <li><strong>Countdown:</strong> the hero says "55 days to go" and the mockup says "Departs in 57 days". The Overview tile counts days till the trip starts, and the Weather pill counts days till the weather window opens. These are two separate countdowns. Use "1 day till" in the singular, never "1 days".</li>
   </ul>
   <div class="label">Decided</div>
   <ul>
     <li><strong>Header actions:</strong> Invite guest and + Add flight route to the Guests and Flights pages. They do not open a dialog from Overview.</li>
     <li><strong>Next up:</strong> shows the next three items, with a See all link to the Plan page. Open todos with a due date are listed first, by due date. Open todos without a due date fill the slots left over, so 2 dated and 4 undated shows the 2 dated and 1 undated.</li>
-    <li><strong>Forecast note:</strong> must be accurate. The forecast opens 15 days before the trip start (Jan 20 for Feb 4), when day 1 first falls inside the 16-day window. The mockup's Jan 19 is one day early and is not used. The note counts down from today: "opens in 1 day" when it opens tomorrow, "opens in N days" otherwise, and "open now" once it has opened.</li>
+    <li><strong>Forecast note:</strong> must be accurate. The forecast opens 15 days before the trip start (see step 6). The note counts days till the window opens: "1 day till open" on the day before it opens, "N days till open" otherwise, and "open now" once it has opened.</li>
     <li><strong>Web sidebar:</strong> needs a brand mark and icons on each nav item. The account row with the theme toggle already exists. This affects every page, so it is its own step, not part of Overview.</li>
   </ul>
   <div class="label">Still open</div>
@@ -246,9 +247,14 @@
     <li><strong>Add button:</strong> move it top right beside the title on desktop, as in the mockup.</li>
     <li><strong>Dates and times:</strong> show "Feb 4 · 11:35 AM". Show the zone only when it differs from the trip's timezone, the same rule as the Plan page.</li>
   </ul>
+  <div class="label">Bug</div>
+  <ul>
+    <li><strong>Guest filter is broken:</strong> the Everyone dropdown above the flights table does not filter the list, as reported. Step 5 has the same bug on Todos. Fix both in one step. Not yet traced in the code.</li>
+  </ul>
   <div class="label">Decided</div>
   <ul>
     <li><strong>Table column order:</strong> Guest is the second column, after Direction.</li>
+    <li><strong>Guest filter:</strong> keep it, as guest chips inline on desktop and in the Filters popup on phone.</li>
     <li><strong>Cards layout:</strong> organize cards into Arrivals and Departures, as the app does now, not the mockup's single grid.</li>
     <li><strong>Add button:</strong> one only. On desktop it sits top right beside the title. On phone, the Plan header + (step 2) is the only add button, so the full-width bar goes.</li>
     <li><strong>Desktop filters:</strong> direction chips (All, Arrivals, Departures, Mine) and guest chips show inline above the table.</li>
@@ -296,12 +302,80 @@
 
 <section class="step">
   <div class="step-header"><span class="step-num">5</span><h2>Todos</h2><span class="badge">⬜ TODO</span></div>
-  <p>Improvements for this page, planned from its screenshots (progress ring, hide completed, everyone's todos). Waiting for screenshots.</p>
+  <p>Planned from the desktop screenshots of the app (empty and populated) and the mockup. The app's phone Todos page has not been shown, so the phone section is planned from the mockup only.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Progress card:</strong> the mockup has a card with the ring, "2 left to do" and "No due dates yet". The app has the ring alone, floating in the top right corner, with no words. Reason: the ring is unreadable without the count beside it.</li>
+    <li><strong>Subtitle:</strong> the mockup shows "2 open · 0 done" under the title. The app has none.</li>
+    <li><strong>Add button:</strong> the desktop app has a full-width "+ Add a todo" bar above the lists. The mockup puts it top right, beside the title.</li>
+    <li><strong>Phone grouping:</strong> the mockup splits phone todos into TO DO and DONE, with a Mine and Everyone toggle on top. The app's lists have no phone version shown, and the Hide completed checkbox sits on the list heading, not on the DONE group.</li>
+    <li><strong>Empty DONE state:</strong> the mockup shows a dashed callout, "Nothing done yet. Tick a todo above." The app's empty state is "Nothing here yet."</li>
+    <li><strong>Status column:</strong> the mockup shows an OPEN or DONE pill. The app shows a checkbox there, so the same todo can be ticked from the Everyone table, which is the one place the status isn't clearly a pill.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Progress card:</strong> put the ring and text in one card, "N left to do" with "No due dates yet" (or the count of dated todos), as in the mockup. Reason: the words say what the ring means.</li>
+    <li><strong>Subtitle:</strong> "N open · N done" under the title. Reason: the same count as the card, at a glance.</li>
+    <li><strong>Add button:</strong> one button, top right on desktop, and the Todos header + on phone. The full-width bar goes. Reason: one add button per page, as on Flights and Lodging.</li>
+    <li><strong>Phone list:</strong> a Mine and Everyone toggle. Below it, TO DO and DONE groups. A completed todo moves to DONE. Hide completed hides the DONE group. Reason: as in the mockup, and it keeps finished items out of the way.</li>
+    <li><strong>Empty DONE group:</strong> the dashed callout, "Nothing done yet. Tick a todo above." Reason: tells the user what the group is for.</li>
+    <li><strong>Desktop:</strong> My todos and Everyone's todos side by side, as in the mockup, with the search and status filter above the table.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>One add button:</strong> top right on desktop, and the header + on phone.</li>
+    <li><strong>Phone toggle and groups:</strong> Mine and Everyone toggle, then TO DO and DONE groups, as in the mockup.</li>
+    <li><strong>Who can tick a todo:</strong> an admin can tick any todo. Anyone else can tick only the todos they created. The status pill in the Everyone table is read-only for the rest.</li>
+    <li><strong>User filter on the desktop table:</strong> keep the Everyone dropdown, to match the guest filter on Flights.</li>
+  </ul>
+  <div class="label">Bug</div>
+  <ul>
+    <li><strong>User filter is broken:</strong> the Everyone dropdown on the desktop table does not filter the list, as reported. The same filter on Flights is also broken. Fix both in the same step, since they share the filter. Not yet traced in the code.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 5 right now.</li>
+  </ul>
 </section>
 
 <section class="step">
   <div class="step-header"><span class="step-num">6</span><h2>Weather</h2><span class="badge">⬜ TODO</span></div>
-  <p>Improvements for this page, planned from its screenshots (forecast strip, hourly charts, states). Waiting for screenshots.</p>
+  <p>Planned from the app's screenshots: the before-open state on desktop and phone, and the open state on phone and desktop. The Weather mockup is compared with the app and with the forecast rule decided in step 1.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Before-open state:</strong> the page shows one line, "Forecast opens Wed, Jan 20.", with no countdown and no card. Step 1 decided the forecast note counts down ("opens in N days"). This page should use the same wording, so the two never disagree.</li>
+    <li><strong>Day strip range:</strong> the strip shows the next days from today (Dec 11 to 15 in the screenshots), not the trip's dates. A traveler reads it as the trip's weather.</li>
+    <li><strong>Unlabeled temperatures:</strong> each day card shows "60°" and "30°" with no High or Low label. The reader has to guess which is which.</li>
+    <li><strong>Phone strip:</strong> the strip scrolls sideways and shows four days, so the fifth is hidden until the user scrolls. The desktop shows five. Reason: the phone hides days with no cue beyond a thin scrollbar.</li>
+    <li><strong>Refresh button:</strong> a full-width "Refresh forecast" bar sits above the strip on both phone and desktop. It is wider than the content on desktop and takes the first screen on phone.</li>
+    <li><strong>Local time:</strong> the desktop footer says "00:00 to 23:00, local time". The phone shows no footer. "Local" does not say which zone is meant.</li>
+    <li><strong>Selected-day summary:</strong> the mockup shows a card for the selected day: date, high, condition, low, precipitation and wind. The app shows only the "By the hour" heading.</li>
+    <li><strong>Page header:</strong> the mockup shows the place and trip dates under the title ("Sapporo, Japan · Feb 4 – 15, 2027"). The app shows only the attribution line.</li>
+    <li><strong>Empty-state card:</strong> the mockup has a card with an icon, "Forecast opens {date}", an explanation of the forecast window, and a "N days till open" pill. The app shows one line.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Before-open state:</strong> the mockup's card: an icon, "Forecast opens {date}", a "N days till open" pill, and the window explanation. The date comes from the opening setting, and the pill follows the forecast note's wording. Reason: one wording for the same fact.</li>
+    <li><strong>Day cards:</strong> show high and low with a slash in the strip, as the mockup does. The selected-day summary labels "Low" in full. Reason: the mockup's pattern, which the summary card makes clear.</li>
+    <li><strong>Selected-day summary:</strong> add the mockup's card above the charts on phone and desktop. Reason: the reader gets the day's answer before the hourly detail.</li>
+    <li><strong>Refresh:</strong> an icon button in the top right corner, beside the title, as in the mockup. Not a full-width bar. Reason: it is a secondary action, and the corner keeps it out of the content.</li>
+    <li><strong>Footer:</strong> show the trip's timezone name on both phone and desktop, in place of "local time". Reason: the same zone rule as Plan and Flights.</li>
+    <li><strong>Hourly charts:</strong> keep the three stacked charts and the "Move over a chart" hint. Reason: they work on both screens and need no change.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Before-open wording:</strong> matches Overview's countdown.</li>
+    <li><strong>Day strip range:</strong> trip days only, extended when a flight or stay falls outside them.</li>
+    <li><strong>Refresh:</strong> top right corner.</li>
+    <li><strong>Preview button:</strong> dropped. The empty state already says what is coming.</li>
+    <li><strong>Forecast opening:</strong> the forecast opens 15 days before the trip start. Open-Meteo's forecast_days goes up to 16, counting today, so day 1 is in range 15 days out. At 16 days the last day falls past some models' 15-day limit, so 15 is the safe value. The before-open text must say 15 days, and the window explanation must say 15 days, not 16.</li>
+    <li><strong>Countdown:</strong> the pill counts days till the weather window opens, "1 day till open" in the singular. The Overview tile is a separate countdown, to the trip start.</li>
+    <li><strong>Hourly charts:</strong> unchanged.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 6 right now.</li>
+  </ul>
 </section>
 
 <section class="step">
