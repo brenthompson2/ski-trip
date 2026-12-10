@@ -149,22 +149,29 @@
         </div>
       </aside>
 
-      <nav class="site-nav">
-        <button
-          v-for="view in views"
-          :key="view"
-          :class="{ active: currentView === view }"
-          @click="currentView = view"
-        >{{ view }}</button>
-      </nav>
-
       <main>
         <section class="view">
           <h2>{{ currentView === 'Overview' && trip && trip.name ? trip.name : currentView }}</h2>
           <p v-if="dataError" class="error">{{ dataError }}</p>
-          <component :is="currentView" />
+          <div v-if="currentView === 'More'" class="more-list">
+            <button v-for="name in moreItems" :key="name" type="button" class="more-item" @click="currentView = name">{{ name }}</button>
+            <button type="button" class="more-item" @click="logout">Sign out</button>
+          </div>
+          <component v-else :is="currentView" />
         </section>
       </main>
+
+      <!-- Phones: bottom tab bar. Hidden on wide screens, where the sidebar is used. -->
+      <nav class="tab-bar" aria-label="Pages">
+        <button
+          v-for="tab in phoneTabs"
+          :key="tab"
+          type="button"
+          :class="{ active: activeTab === tab }"
+          :aria-current="activeTab === tab ? 'page' : null"
+          @click="openTab(tab)"
+        >{{ tab }}</button>
+      </nav>
     </template>
 
     <div v-if="tripDialog" class="dialog-backdrop" @click.self="closeDialog">
