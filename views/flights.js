@@ -49,7 +49,6 @@ export default {
     // Filters: direction, Mine, guests, and a text search. They all apply together.
     const flightTextFilter = ref("");
     const flightDirFilter = ref("all");
-    const flightMine = ref(false);
     const flightUserFilter = ref([]);
     const flightFiltersOpen = ref(false);
     const flightSort = ref({ key: "departs", dir: "asc" });
@@ -59,7 +58,6 @@ export default {
         text: flightTextFilter.value,
         direction: flightDirFilter.value,
         uids: flightUserFilter.value,
-        mineUid: flightMine.value ? myUid.value : null,
       })
     );
 
@@ -85,7 +83,6 @@ export default {
       { key: "arrival", label: "Arrivals", count: arrivalCount.value },
       { key: "departure", label: "Departures", count: departureCount.value },
     ]);
-    const mineCount = computed(() => countOf((r) => r.uid === myUid.value));
     const guestChips = computed(() =>
       members.value.map((m) => ({ id: m.id, name: m.displayName, count: countOf((r) => r.uid === m.id) }))
     );
@@ -177,11 +174,9 @@ export default {
       filteredRows,
       flightTextFilter,
       flightDirFilter,
-      flightMine,
       flightUserFilter,
       flightFiltersOpen,
       dirChips,
-      mineCount,
       guestChips,
       countLine,
       sortBy,

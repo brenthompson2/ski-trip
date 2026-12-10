@@ -43,15 +43,13 @@ export function flightRows(flights, members, tripTz) {
 //  text: contained in airline, flight number, or airports (case-insensitive)
 //  direction: "all", "arrival", or "departure"
 //  uids: who booked the flight; an empty list keeps everyone
-//  mineUid: when set, only flights booked by that uid
-export function filterFlightRows(rows, { text = "", direction = "all", uids = [], mineUid = null } = {}) {
+export function filterFlightRows(rows, { text = "", direction = "all", uids = [] } = {}) {
   const q = text.trim().toLowerCase();
   return rows.filter(
     (r) =>
       (!q || r.search.includes(q)) &&
       (direction === "all" || r.direction === direction) &&
-      (!uids.length || uids.includes(r.uid)) &&
-      (!mineUid || r.uid === mineUid)
+      (!uids.length || uids.includes(r.uid))
   );
 }
 

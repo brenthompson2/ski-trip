@@ -52,23 +52,22 @@
     >Filters <span aria-hidden="true">{{ flightFiltersOpen ? '▴' : '▾' }}</span></button>
   </div>
   <div :class="['flight-filters', { open: flightFiltersOpen }]">
-    <div class="chip-row" role="group" aria-label="Direction">
-      <button
-        v-for="c in dirChips"
-        :key="c.key"
-        type="button"
-        :class="['chip', { on: flightDirFilter === c.key }]"
-        :aria-pressed="flightDirFilter === c.key ? 'true' : 'false'"
-        @click="flightDirFilter = c.key"
-      >{{ c.label }} <span class="chip-count">{{ c.count }}</span></button>
-      <button
-        type="button"
-        :class="['chip', { on: flightMine }]"
-        :aria-pressed="flightMine ? 'true' : 'false'"
-        @click="flightMine = !flightMine"
-      >Mine <span class="chip-count">{{ mineCount }}</span></button>
+    <div class="chip-group">
+      <span class="chip-label">Direction</span>
+      <div class="chip-row" role="group" aria-label="Direction">
+        <button
+          v-for="c in dirChips"
+          :key="c.key"
+          type="button"
+          :class="['chip', { on: flightDirFilter === c.key }]"
+          :aria-pressed="flightDirFilter === c.key ? 'true' : 'false'"
+          @click="flightDirFilter = c.key"
+        >{{ c.label }} <span class="chip-count">{{ c.count }}</span></button>
+      </div>
     </div>
-    <div class="chip-row" role="group" aria-label="Guests">
+    <div class="chip-group">
+      <span class="chip-label">Guest</span>
+      <div class="chip-row" role="group" aria-label="Guests">
       <button
         v-for="g in guestChips"
         :key="g.id"
@@ -77,6 +76,7 @@
         :aria-pressed="flightUserFilter.includes(g.id) ? 'true' : 'false'"
         @click="toggleUser(g.id)"
       >{{ g.name }} <span class="chip-count">{{ g.count }}</span></button>
+      </div>
     </div>
   </div>
 
