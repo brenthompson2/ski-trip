@@ -141,7 +141,7 @@
     <li><span class="status-icon">⬜</span> <strong>5. Todos</strong>: progress card, phone groups, everyone's todos. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>6. Weather</strong>: before-open state, day strip, refresh, footer. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>7. Links</strong>: group chips, link cards, empty state, add form. Planned; decisions needed.</li>
-    <li><span class="status-icon">⬜</span> <strong>8. Guests</strong>: travelers, invite codes, ownership, leave trip. Waiting for screenshots.</li>
+    <li><span class="status-icon">⬜</span> <strong>8. Guests</strong>: traveler cards, invite codes, ownership, leave trip. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>9. More</strong>: phone menu: trips, pages, appearance, account. Waiting for screenshots.</li>
     <li><span class="status-icon">⬜</span> <strong>10. Edit trip</strong>: details form, trip colors, danger zone. Waiting for screenshots.</li>
     <li><span class="status-icon">⬜</span> <strong>11. Join and New trip</strong>: dialogs and sheets. Waiting for screenshots.</li>
@@ -415,7 +415,41 @@
 
 <section class="step">
   <div class="step-header"><span class="step-num">8</span><h2>Guests</h2><span class="badge">⬜ TODO</span></div>
-  <p>Improvements for this page, planned from its screenshots (travelers, invite codes, ownership, leave trip). Waiting for screenshots.</p>
+  <p>Planned from the desktop and phone screenshots of the app and the Guests mockup.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Count line:</strong> the mockup shows "3 travelers · Filip hasn't added flights yet" under the title. The app shows none.</li>
+    <li><strong>Traveler stats:</strong> each traveler shows "4 flights · 2 todos" in the mockup. The app shows no counts. A missing flight is shown in red, "No flights yet", in the mockup; the app shows nothing.</li>
+    <li><strong>Role badge:</strong> the mockup shows a MEMBER badge beside each name and a role select. The app shows a badge only for the owner, and a bare select for everyone else.</li>
+    <li><strong>Invite button:</strong> the desktop app has a full-width "+ Invite guest" bar. The mockup puts it top right, and the phone header has an "Invite" button.</li>
+    <li><strong>Invite codes:</strong> the app shows the full code, a raw timestamp ("12/9/2026, 12:06:55 AM") and no copy button. The mockup has a Copy button, a date in words ("Created Dec 9, 2026") and a dashed "+ New invite code" row.</li>
+    <li><strong>Ownership copy:</strong> the app says "Hand ownership to" with a select. The mockup explains what happens: "Hand the trip to another guest. You'll become a regular member."</li>
+    <li><strong>Leave trip:</strong> the app has the heading and one sentence, with no button. The mockup has a card with a Leave trip button, disabled until the owner hands over the trip.</li>
+    <li><strong>Layout:</strong> the desktop app stacks everything in one column. The mockup puts travelers on the left and invite codes, ownership and leave trip on the right.</li>
+    <li><strong>Remove:</strong> desktop uses a trash icon. The phone mockup uses a text "Remove" beside the role select.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Count line:</strong> "N travelers" and the "Filip hasn't added flights yet" note, computed the same way as the Plan page's note. Reason: the same fact, worded once.</li>
+    <li><strong>Traveler cards:</strong> show the flight and todo counts on the second line. A traveler with no flights shows "No flights yet" in red. Reason: the counts show who is still missing before the trip starts.</li>
+    <li><strong>Role:</strong> show the role badge beside each name, and keep the role select.</li>
+    <li><strong>Invite button:</strong> one button, top right on desktop and the phone header. The full-width bar goes.</li>
+    <li><strong>Invite codes:</strong> one code per trip, shown in short form (for example J4X9-RP2T), with the created date in words, a Copy button and a Refresh button. Refresh replaces the code with a new one, and the old code stops working. No add or delete for codes.</li>
+    <li><strong>Trip ownership:</strong> the mockup's card and copy, with a select and Transfer ownership button.</li>
+    <li><strong>Leave trip:</strong> a card with the explanation and a Leave trip button, disabled for the owner until ownership is handed over. Reason: the reason it is disabled is shown on the page.</li>
+    <li><strong>Layout:</strong> two columns on desktop: travelers on the left, invite codes, ownership and leave trip on the right. Phone stacks them.</li>
+    <li><strong>Remove:</strong> trash icon on desktop, text "Remove" on phone.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Invite button:</strong> top right on desktop, and the phone header.</li>
+    <li><strong>Leave trip:</strong> shown as a disabled button for the owner, with the reason.</li>
+    <li><strong>Invite code:</strong> one per trip, short form. Refresh resets it to a new value. The code is never added or deleted.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 8 right now.</li>
+  </ul>
 </section>
 
 <section class="step">
