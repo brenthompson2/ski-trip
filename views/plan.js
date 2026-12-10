@@ -23,10 +23,13 @@ export default {
   setup() {
     const segment = ref("Timeline");
     const addOpen = ref(false);
+    // Bumped each time "Add a flight" is picked, so the Flights segment opens its form.
+    const addSeq = ref(0);
     const choose = (name) => {
       segment.value = name;
       addOpen.value = false;
+      if (name === "Flights") addSeq.value++;
     };
-    return { segments, segment, addChoices, addOpen, choose };
+    return { segments, segment, addChoices, addOpen, addSeq, choose };
   },
 };
