@@ -9,7 +9,9 @@ import {
   onAuthStateChanged,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
-  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   doc,
   getDoc,
   setDoc,
@@ -49,7 +51,10 @@ export const dayLabel = (d) =>
 
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
-export const db = getFirestore(fbApp);
+// Saved data stays on the device, so a trip still shows offline. Open tabs share one cache.
+export const db = initializeFirestore(fbApp, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+});
 const provider = new GoogleAuthProvider();
 
 const LAST_TRIP_KEY = "lastTripId";
