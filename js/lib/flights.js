@@ -1,8 +1,27 @@
-// Flight helpers for the All flights grid. Times are compared as instants, so zones line up.
+// Flight helpers for the flights list and grid. Times are compared as instants, so zones line up.
 import { zonedToUtc } from "./time.js";
 
+// "2027-02-04T11:35" -> "Feb 4". The local date is already calendar-only, so it is read in UTC.
+export function dayOf(local) {
+  return new Date(local.slice(0, 10) + "T00:00:00Z").toLocaleDateString("en-US", {
+    timeZone: "UTC", month: "short", day: "numeric",
+  });
+}
+
+// "2027-02-04T11:35" -> "11:35 AM". The zone name is added only when the flight's zone differs from the trip's.
+export function timeOf(local, tz, tripTz) {
+  const clock = new Date(local + ":00Z").toLocaleTimeString("en-US", {
+    timeZone: "UTC", hour: "numeric", minute: "2-digit",
+  });
+  if (tz === tripTz) return clock;
+  const part = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" })
+    .formatToParts(new Date(zonedToUtc(local, tz)))
+    .find((p) => p.type === "timeZoneName");
+  return clock + " " + (part ? part.value : tz);
+}
+
 // One row per flight. The grid reads these; `flight` is the stored entry, used for edit and delete.
-export function flightRows(flights, members) {
+export function flightRows(flights, members, tripTz) {
   const names = new Map(members.map((m) => [m.id, m.displayName]));
   return flights.map((f) => ({
     id: f.id,
@@ -14,8 +33,8 @@ export function flightRows(flights, members) {
     route: f.fromAirport + " → " + f.toAirport,
     departMs: zonedToUtc(f.departLocal, f.departTz),
     arriveMs: zonedToUtc(f.arriveLocal, f.arriveTz),
-    departLabel: f.departLocal.replace("T", " ") + " " + f.departTz,
-    arriveLabel: f.arriveLocal.replace("T", " ") + " " + f.arriveTz,
+    departLabel: dayOf(f.departLocal) + " · " + timeOf(f.departLocal, f.departTz, tripTz),
+    arriveLabel: dayOf(f.arriveLocal) + " · " + timeOf(f.arriveLocal, f.arriveTz, tripTz),
     booked: names.get(f.uid) || "Unknown member",
   }));
 }
@@ -24,13 +43,15 @@ export function flightRows(flights, members) {
 //  text: contained in airline, flight number, or airports (case-insensitive)
 //  direction: "all", "arrival", or "departure"
 //  uids: who booked the flight; an empty list keeps everyone
-export function filterFlightRows(rows, { text = "", direction = "all", uids = [] } = {}) {
+//  mineUid: when set, only flights booked by that uid
+export function filterFlightRows(rows, { text = "", direction = "all", uids = [], mineUid = null } = {}) {
   const q = text.trim().toLowerCase();
   return rows.filter(
     (r) =>
       (!q || r.search.includes(q)) &&
       (direction === "all" || r.direction === direction) &&
-      (!uids.length || uids.includes(r.uid))
+      (!uids.length || uids.includes(r.uid)) &&
+      (!mineUid || r.uid === mineUid)
   );
 }
 

@@ -60,7 +60,7 @@ export default {
       };
     });
 
-    const rows = computed(() => flightRows(flights.value, members.value));
+    const rows = computed(() => flightRows(flights.value, members.value, tripTz.value));
     const arrivals = computed(() => rows.value.filter((r) => r.direction === "arrival").length);
     const departures = computed(() => rows.value.length - arrivals.value);
     const openTodos = computed(() => todos.value.filter((t) => !t.done));
