@@ -616,7 +616,9 @@ body {
 }
 
 /* Plan: the + button and its two choices (a flight or a stay). */
-.plan-add { position: relative; display: flex; justify-content: flex-end; margin-bottom: 0.5rem; }
+/* Pinned to the top right of the page, level with the page heading, so it takes no room in the flow. */
+.view { position: relative; }
+.plan-add { position: absolute; top: 0; right: 0; z-index: 6; }
 .plan-add-btn {
   width: 2.25rem;
   height: 2.25rem;
