@@ -1,10 +1,13 @@
 // Lodging: same pattern as flights. Anyone can add; only the author can change or delete.
-import { db, tripId, TIME_ZONES, missing } from "../js/store.js";
-import { zonedToUtc } from "../js/lib/time.js";
+// A stay has check-in and check-out dates, with optional times, and one time zone.
+import { db, tripId, TIME_ZONES, missing, dayLabel } from "../js/store.js";
+import { zonedToUtc, addDays } from "../js/lib/time.js";
+import { stayTz, stayText } from "../js/lib/lodging.js";
 import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   serverTimestamp,
   updateDoc,
@@ -12,21 +15,27 @@ import {
 
 const { ref, computed } = Vue;
 
-const emptyLodging = () => ({
+// The form works with separate date and time fields. The stored values are combined in toStored().
+const emptyLodging = (tz) => ({
   propertyName: "",
   address: "",
-  checkInLocal: "",
-  checkInTz: "Asia/Tokyo",
-  checkOutLocal: "",
-  checkOutTz: "Asia/Tokyo",
+  checkInDate: "",
+  checkInTime: "",
+  checkOutDate: "",
+  checkOutTime: "",
+  tz,
   notes: "",
 });
+
+// "2026-12-11" and "17:00" become "2026-12-11T17:00"; a missing time leaves just the date.
+const joinLocal = (date, time) => (date ? (time ? date + "T" + time : date) : "");
 
 export default {
   name: "Lodging",
   view: "views/lodging.html",
-  setup({ lodging, myUid, nameOf, canManage }) {
-    const lodgingForm = ref(emptyLodging());
+  setup({ lodging, trip, myUid, nameOf, canManage }) {
+    const defaultTz = () => (trip.value && trip.value.timezone) || "Asia/Tokyo";
+    const lodgingForm = ref(emptyLodging(defaultTz()));
     const editingLodgingId = ref(null);
     const lodgingError = ref("");
     const showLodgingForm = ref(false);
@@ -34,39 +43,80 @@ export default {
     const sortedLodging = computed(() =>
       lodging.value
         .slice()
-        .sort((a, b) => zonedToUtc(a.checkInLocal, a.checkInTz) - zonedToUtc(b.checkInLocal, b.checkInTz))
+        .sort((a, b) => (a.checkInLocal || "").localeCompare(b.checkInLocal || ""))
     );
+
+    // Nights covered: one segment per night of the trip (from the trip's start date up to, not including,
+    // its end date). A night is covered when a stay checks in on or before it and checks out after it.
+    // Dates are compared as YYYY-MM-DD strings, in each stay's own local dates.
+    const nights = computed(() => {
+      const t = trip.value;
+      if (!t || !t.startDate || !t.endDate) return null;
+      const list = [];
+      for (let d = t.startDate; d < t.endDate; d = addDays(d, 1)) list.push(d);
+      if (!list.length) return null;
+      const days = list.map((date) => ({
+        date,
+        label: dayLabel(date),
+        covered: lodging.value.some(
+          (l) => l.checkInLocal && l.checkOutLocal &&
+            l.checkInLocal.slice(0, 10) <= date && date < l.checkOutLocal.slice(0, 10)
+        ),
+      }));
+      return { days, count: days.filter((d) => d.covered).length, total: days.length };
+    });
+    const nightsNeedDates = computed(() => Boolean(trip.value) && !(trip.value.startDate && trip.value.endDate));
 
     function editLodging(l) {
       editingLodgingId.value = l.id;
-      const { id, uid, createdAt, updatedAt, ...fields } = l;
-      lodgingForm.value = fields;
+      const [checkInDate, checkInTime = ""] = (l.checkInLocal || "").split("T");
+      const [checkOutDate, checkOutTime = ""] = (l.checkOutLocal || "").split("T");
+      lodgingForm.value = {
+        propertyName: l.propertyName || "",
+        address: l.address || "",
+        checkInDate,
+        checkInTime,
+        checkOutDate,
+        checkOutTime,
+        tz: stayTz(l, defaultTz()),
+        notes: l.notes || "",
+      };
       lodgingError.value = "";
     }
     function cancelLodgingEdit() {
       editingLodgingId.value = null;
       showLodgingForm.value = false;
-      lodgingForm.value = emptyLodging();
+      lodgingForm.value = emptyLodging(defaultTz());
       lodgingError.value = "";
     }
     async function saveLodging() {
-      lodgingError.value = missing(lodgingForm.value, [
-        "propertyName", "checkInLocal", "checkOutLocal",
-      ]);
+      lodgingError.value = missing(lodgingForm.value, ["propertyName", "checkInDate", "checkOutDate"]);
       if (lodgingError.value) return;
-      const l = lodgingForm.value;
-      if (zonedToUtc(l.checkOutLocal, l.checkOutTz) <= zonedToUtc(l.checkInLocal, l.checkInTz)) {
-        return (lodgingError.value = "Check-out must be after check-in (check each time zone).");
+      const f = lodgingForm.value;
+      // A stay is at least one night, so check-out must fall on a later date than check-in.
+      if (f.checkOutDate <= f.checkInDate) {
+        return (lodgingError.value = "Check-out must be after check-in.");
       }
+      const data = {
+        propertyName: f.propertyName.trim(),
+        address: f.address.trim(),
+        checkInLocal: joinLocal(f.checkInDate, f.checkInTime),
+        checkOutLocal: joinLocal(f.checkOutDate, f.checkOutTime),
+        tz: f.tz,
+        notes: f.notes,
+      };
       try {
         if (editingLodgingId.value) {
           await updateDoc(doc(db, "trips", tripId, "lodging", editingLodgingId.value), {
-            ...l,
+            ...data,
+            // Stays saved before the single zone had separate zones for each end; drop those.
+            checkInTz: deleteField(),
+            checkOutTz: deleteField(),
             updatedAt: serverTimestamp(),
           });
         } else {
           await addDoc(collection(db, "trips", tripId, "lodging"), {
-            ...l,
+            ...data,
             uid: myUid.value,
             createdAt: serverTimestamp(),
           });
@@ -91,10 +141,15 @@ export default {
       lodgingError,
       showLodgingForm,
       sortedLodging,
+      nights,
+      nightsNeedDates,
       timeZones: TIME_ZONES,
       myUid,
       nameOf,
       canManage,
+      stayTz,
+      stayText,
+      defaultTz,
       editLodging,
       cancelLodgingEdit,
       saveLodging,

@@ -865,3 +865,19 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 @media (min-width: 900px) {
   .all-flights { display: block; }
 }
+
+/* Lodging: nights covered bar, one segment per trip night. Covered nights use the support colour. */
+.nights { margin: 0.5rem 0 0.75rem; }
+.nights-bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+.night { flex: 1 1 0; min-width: 4px; border-radius: 999px; background: transparent; }
+.night.covered { background: var(--support-fill); }
+.nights .meta { margin: 0.35rem 0 0; }
+.empty { padding: 0.5rem 0 1rem; }
