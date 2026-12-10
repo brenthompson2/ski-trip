@@ -5,7 +5,7 @@ import { stayTz, stayLocalForTimeline, stayText } from "../js/lib/lodging.js";
 import { dayLabel } from "../js/store.js";
 import { initials, avatarStyle } from "../js/lib/people.js";
 
-const { ref, computed } = Vue;
+const { ref, computed, onMounted, onUnmounted } = Vue;
 
 // Roles counted in the headcount. A viewer role, when it exists, is left out.
 const COUNTED_ROLES = ["owner", "cohost", "member"];
@@ -207,12 +207,27 @@ export default {
     };
     const showHcTip = (d, ev) => (hcHover.value = tipAt(d, ev));
     const hideHcTip = () => (hcHover.value = null);
-    const pinHcDay = (d, ev) => (hcPinned.value = hcPinned.value?.date === d ? null : tipAt(d, ev));
+    // A second tap on the same day closes it. Tapping anywhere outside a day column also closes it.
+    const pinHcDay = (d, ev) => {
+      if (hcPinned.value?.date === d) {
+        hcPinned.value = null;
+        hcHover.value = null;
+      } else {
+        hcPinned.value = tipAt(d, ev);
+      }
+    };
     const hcTip = computed(() => {
       const t = hcPinned.value || hcHover.value;
       const day = t && headcount.value && headcount.value.days.find((x) => x.date === t.date);
       return day ? { ...t, day } : null;
     });
+    const closeHcTipOutside = (e) => {
+      if (e.target.closest && e.target.closest(".hc-col")) return;
+      hcPinned.value = null;
+      hcHover.value = null;
+    };
+    onMounted(() => document.addEventListener("click", closeHcTipOutside));
+    onUnmounted(() => document.removeEventListener("click", closeHcTipOutside));
 
     const headcount = computed(() => {
       const counted = members.value.filter((m) => COUNTED_ROLES.includes(m.role || "member"));

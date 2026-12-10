@@ -36,7 +36,7 @@
             :aria-label="d.label + ': ' + d.text + (d.available ? ', high ' + d.hi + ', low ' + d.lo : '')"
             @pointerenter="showTip(d.date, $event)"
             @pointerleave="hideTip"
-            @click="selectedDay = d.date"
+            @click="tapTile(d.date, $event)"
           >
             <span class="wx-tile-day">{{ d.label }}</span>
             <span class="wx-icon" aria-hidden="true">{{ d.icon }}</span>
