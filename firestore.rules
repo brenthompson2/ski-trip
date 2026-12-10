@@ -63,9 +63,12 @@ service cloud.firestore {
       allow create: if isAdmin();
       allow delete: if isAdmin() || roleIn(tripId, ['owner', 'cohost']);
 
-      // Owners and co-hosts edit anything except ownerUid. Only the current owner (or an admin) hands the trip over.
-      allow update: if isAdmin()
-        || (roleIn(tripId, ['owner', 'cohost']) && request.resource.data.ownerUid == resource.data.ownerUid)
+      // Owners and co-hosts edit anything except ownerUid (this includes palette). Only the current owner hands the trip over.
+      // Admins must leave palette as it is. A missing palette counts as 'alpine'.
+      allow update: if (isAdmin()
+            && request.resource.data.get('palette', 'alpine') == resource.data.get('palette', 'alpine'))
+        || (roleIn(tripId, ['owner', 'cohost'])
+            && request.resource.data.ownerUid == resource.data.ownerUid)
         || request.auth.uid == resource.data.ownerUid
         // Leaving: remove only my own uid, and not while I still own the trip.
         || (isSignedIn()

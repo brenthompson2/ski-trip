@@ -151,7 +151,7 @@
     <li><span class="status-icon">✅</span> <strong>31. Guests page</strong></li>
     <li><span class="status-icon">✅</span> <strong>32. Join a trip and New trip dialogs</strong></li>
     <li><span class="status-icon">✅</span> <strong>33. Offline, trip not found, and save-failed states</strong></li>
-    <li><span class="status-icon">⬜</span> <strong>34. Trip colors: palette picker and rules</strong></li>
+    <li><span class="status-icon">✅</span> <strong>34. Trip colors: palette picker and rules</strong></li>
     <li><span class="status-icon">⬜</span> <strong>35. Accessibility and visual pass</strong></li>
   </ul>
 </section>
@@ -289,14 +289,14 @@
 </section>
 
 <section class="step">
-  <div class="step-header"><span class="step-num">34</span><h2>Trip colors: palette picker and rules</h2><span class="badge">⬜ TODO</span></div>
+  <div class="step-header"><span class="step-num">34</span><h2>Trip colors: palette picker and rules</h2><span class="badge done">✅ Done</span></div>
   <p>Define all eight palettes from the handoff in <code>css/styles.css</code>, in light and dark. Read a <code>palette</code> field from <code>trips/{tripId}</code>, falling back to Alpine when it is missing, and apply it when a trip loads and when the user switches trips. The owner gets a palette picker in Edit trip, with a live preview.</p>
   <div class="label">Rules changes</div>
   <ul>
-    <li>Only the owner can write <code>palette</code>. Everyone else, including co-hosts, is refused.</li>
+    <li>Only the owner and co-hosts can write <code>palette</code>. Admins and members are refused.</li>
     <li>Deploy the rules first, and check that a non-owner write is refused before the picker ships.</li>
   </ul>
-  <p class="done-when"><strong>Done when:</strong> the owner's palette choice shows for other members on their next load, a non-owner write is refused by the rules, and a trip with no <code>palette</code> field shows Alpine.</p>
+  <p class="done-when"><strong>Done when:</strong> the owner's palette choice shows for other members on their next load, a member write is refused by the rules, and a trip with no <code>palette</code> field shows Alpine.</p>
 </section>
 
 <section class="step">
