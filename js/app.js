@@ -69,7 +69,7 @@ const app = createApp({
     function pickTrip(e) {
       const value = e.target.value;
       if (value === "__join" || value === "__new") {
-        tripDialog.value = value === "__join" ? "join" : "new";
+        openTripDialog(value === "__join" ? "join" : "new");
         e.target.value = store.currentTripId.value ?? "";
         return;
       }
@@ -92,8 +92,11 @@ const app = createApp({
     const cycleTheme = () => (theme.value = window.TripTheme.next());
     const setTheme = (value) => (theme.value = window.TripTheme.set(value));
 
-    // More screen: switching trips goes to the Overview of the new trip.
-    const openTripDialog = (kind) => (tripDialog.value = kind);
+    // Opening a trip dialog starts clean: an error from an earlier attempt does not carry over.
+    const openTripDialog = (kind) => {
+      store.joinError.value = "";
+      tripDialog.value = kind;
+    };
 
     // Edit trip dialog: details and the Danger zone. Shown to owners, co-hosts and admins.
     const editTripOpen = ref(false);
