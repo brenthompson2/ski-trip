@@ -1,10 +1,10 @@
 // Flight helpers for the flights list and grid. Times are compared as instants, so zones line up.
 import { zonedToUtc } from "./time.js";
 
-// "2027-02-04T11:35" -> "Feb 4". The local date is already calendar-only, so it is read in UTC.
+// "2027-02-04T11:35" -> "Thu, Feb 4". The local date is already calendar-only, so it is read in UTC.
 export function dayOf(local) {
   return new Date(local.slice(0, 10) + "T00:00:00Z").toLocaleDateString("en-US", {
-    timeZone: "UTC", month: "short", day: "numeric",
+    timeZone: "UTC", weekday: "short", month: "short", day: "numeric",
   });
 }
 
