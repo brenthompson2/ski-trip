@@ -573,3 +573,77 @@ main { padding: 1rem; }
 .dialog-backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--overlay) 45%, transparent); z-index: 20; display: flex; justify-content: center; align-items: flex-start; padding: 4rem 1rem 1rem; overflow-y: auto; }
 .dialog { width: min(32rem, 100%); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 1rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
 .dialog .card-head h3 { margin: 0; }
+
+/*
+ * Sidebar (wide screens only). On phones the header and the tab strip are used and the
+ * sidebar is hidden. From 900px the sidebar replaces both: it holds the trip switcher,
+ * the page list, and the account row (avatar, sign out, theme).
+ */
+.sidebar { display: none; }
+
+@media (min-width: 900px) {
+  .site-header.has-sidebar,
+  .site-nav { display: none; }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 248px;
+    padding: 1rem;
+    overflow-y: auto;
+    background: var(--brand-fill);
+    color: var(--on-brand);
+    z-index: 5;
+  }
+  .sidebar ~ main { margin-left: 248px; }
+}
+
+.sidebar .trip-select { display: block; width: 100%; }
+.sidebar .trip-title {
+  width: 100%;
+  padding: 0.5rem 1.6rem 0.5rem 0.5rem;
+  font-size: 1.05rem;
+  text-align: left;
+  text-align-last: left;
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+.sidebar .trip-title option { color: var(--ink); background: var(--surface); }
+.sidebar .trip-select::after { color: var(--ink); right: 0.5rem; }
+
+.sidebar-nav { display: flex; flex-direction: column; gap: 0.25rem; }
+.sidebar-nav button {
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--on-brand);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar-nav button:hover { background: var(--brand-tint-2); color: var(--ink); }
+.sidebar-nav button.active { background: var(--action); color: var(--on-action); }
+
+/* Account row, pinned to the bottom of the sidebar */
+.sidebar-account {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--dash);
+}
+.sidebar-account .user-menu { position: relative; }
+.sidebar-account .user-panel { top: auto; bottom: calc(100% + 0.5rem); left: 0; right: auto; }
+.sidebar-account .linklike { color: var(--on-brand); min-height: 44px; }
+.sidebar-account .theme-btn { margin-left: auto; }
