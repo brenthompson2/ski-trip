@@ -114,11 +114,22 @@ export default {
       tiles,
       nextUp,
       location: computed(() => (trip.value && trip.value.location && trip.value.location.name) || ""),
+      // "Fri Feb 4th to Mon Feb 15th, 2027", read from the trip's calendar dates.
       datesText: computed(() => {
         const t = trip.value;
         if (!t) return "";
-        if (t.startDate && t.endDate) return t.startDate + " to " + t.endDate;
-        return t.startDate || t.endDate || "Dates not set";
+        const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) ? 0 : Math.min(n % 10, 4)] || "th");
+        const short = (ymd) => {
+          const d = new Date(ymd + "T00:00:00Z");
+          const wd = d.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short" });
+          const mon = d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short" });
+          return wd + " " + mon + " " + ordinal(d.getUTCDate());
+        };
+        const start = t.startDate || t.endDate;
+        if (!start) return "Dates not set";
+        const end = t.endDate || t.startDate;
+        const year = start.slice(0, 4);
+        return (start === end ? short(start) : short(start) + " to " + short(end)) + ", " + year;
       }),
       navigate,
     };
