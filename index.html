@@ -12,7 +12,10 @@
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
   </svg>
-  <div id="app" v-cloak>
+  <div id="app" v-cloak :class="{ 'is-offline': !online }">
+    <div v-if="!online" class="offline-banner" role="status">
+      You're offline. Showing saved data. Changes will not save until you're back online.
+    </div>
     <header class="site-header" :class="{ 'has-sidebar': showSidebar }">
       <div class="header-bar">
         <!-- Signed in, the theme is in More (phones) or the sidebar (desktop); this button is for signed-out screens. -->
@@ -81,13 +84,19 @@
       <p>Loading trip…</p>
     </section>
 
-    <section v-else-if="!canView && !isAdmin" class="signin">
-      <h2>Join the trip</h2>
+    <!-- The trip is missing (deleted, or the link is wrong) or you are not in it. -->
+    <section v-else-if="!canView && !isAdmin" class="signin missing-trip">
+      <h2>This trip isn't available</h2>
+      <p class="muted">It may have been deleted, or you don't have access to it. If you have an invite code, join with it.</p>
       <form class="form" @submit.prevent="joinTrip">
         <input v-model="inviteCode" placeholder="Invite code" aria-label="Invite code" autocomplete="off" :aria-invalid="joinError ? 'true' : 'false'">
-        <button class="google" type="submit" :disabled="joining">{{ joining ? 'Joining…' : 'Join' }}</button>
+        <p v-if="joinError" class="field-error" role="alert"><span aria-hidden="true">⚠</span> {{ joinError }}</p>
+        <div class="actions"><button class="google" type="submit" :disabled="joining">{{ joining ? 'Joining…' : 'Join with a code' }}</button></div>
       </form>
-      <p v-if="joinError" class="error">{{ joinError }}</p>
+      <div class="actions">
+        <button v-if="tripOptions.length" type="button" class="linklike" @click="selectTrip(tripOptions[0].id)">Go to my trips</button>
+        <button type="button" class="linklike" @click="logout">Sign out</button>
+      </div>
     </section>
 
     <template v-else>
@@ -232,6 +241,11 @@
         </div>
         <edit-trip :done="closeEditTrip" />
       </div>
+    </div>
+    <div v-if="toast" class="toast" role="alert">
+      <span>{{ toast.message }}</span>
+      <button v-if="toast.retry" type="button" class="toast-btn" @click="retryToast">Retry</button>
+      <button type="button" class="linklike" @click="dismissToast">Dismiss</button>
     </div>
   </div>
 

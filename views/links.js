@@ -1,5 +1,6 @@
 // Links: groups are whatever the links use, so the picker always offers the groups already in the trip.
 import { db, tripId, missing } from "../js/store.js";
+import { reportSaveError } from "../js/status.js";
 import { safeUrl, groupLinks, groupNames, canonicalGroup } from "../js/lib/links.js";
 import {
   addDoc,
@@ -69,7 +70,7 @@ export default {
       try {
         await deleteDoc(doc(db, "trips", tripId, "links", l.id));
       } catch (err) {
-        linkError.value = err.message;
+        reportSaveError(err, () => removeLink(l));
       }
     }
 
