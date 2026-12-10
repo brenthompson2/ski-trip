@@ -136,7 +136,7 @@
   <ul class="status-list">
     <li><span class="status-icon">⬜</span> <strong>1. Overview</strong>: stat tiles, header actions, next up, forecast card, two-column layout. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>2. Plan</strong>: phone timeline as a day list, headcount chart, quiet days, add button. Planned from the Timeline screenshot; decisions needed. Flights and Stays still wait for screenshots.</li>
-    <li><span class="status-icon">⬜</span> <strong>3. Flights</strong>: boarding passes, all-flights table. Waiting for screenshots.</li>
+    <li><span class="status-icon">⬜</span> <strong>3. Flights</strong>: boarding passes, all-flights table, filter chips. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>4. Lodging</strong>: nights bar, stays list, add and edit. Waiting for screenshots.</li>
     <li><span class="status-icon">⬜</span> <strong>5. Todos</strong>: progress ring, hide completed, everyone's todos. Waiting for screenshots.</li>
     <li><span class="status-icon">⬜</span> <strong>6. Weather</strong>: forecast strip, hourly charts, states. Waiting for screenshots.</li>
@@ -229,7 +229,35 @@
 
 <section class="step">
   <div class="step-header"><span class="step-num">3</span><h2>Flights</h2><span class="badge">⬜ TODO</span></div>
-  <p>Improvements for this page, planned from its screenshots (boarding passes, all-flights table). Waiting for screenshots.</p>
+  <p>Planned from the desktop and phone screenshots of the Flights segment, compared with the mockup.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Filter chips:</strong> the mockup has All, Arrivals, Departures and Mine, each with a count. The app has an Everyone dropdown above the table and no Mine filter. The phone Flights segment has no filter at all. Reason: Mine is the filter most travelers need first.</li>
+    <li><strong>Count line:</strong> the mockup shows "6 flights · 3 arriving, 3 departing" under the title. The app shows no summary.</li>
+    <li><strong>Dates and times:</strong> the cards show "2027-02-04", and the table shows "2027-02-04 11:35 America/Los_Angeles". The mockup shows "Feb 4 · 11:35 AM PST". Reason: travelers read dates in words, not ISO format.</li>
+    <li><strong>Raw timezone names:</strong> cards read "Departs America/Los_Angeles · Arrives Asia/Tokyo", and every table time repeats its zone name. A zone name is not what a traveler reads.</li>
+    <li><strong>Add button position:</strong> the desktop app has a full-width "+ Add a flight" bar above the cards. The mockup puts it top right, beside the title.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Guest is the second column in the all-flights table:</strong> Direction, Guest, Flight, Route, Departs, Arrives, then the edit and delete actions. Reason: as requested, so each traveler's flights sit together.</li>
+    <li><strong>Chips:</strong> add All, Arrivals, Departures and Mine chips with counts. On desktop they show inline, with the guest chips. On phone they sit in the Filters popup.</li>
+    <li><strong>Count line:</strong> add it under the title on desktop.</li>
+    <li><strong>Add button:</strong> move it top right beside the title on desktop, as in the mockup.</li>
+    <li><strong>Dates and times:</strong> show "Feb 4 · 11:35 AM". Show the zone only when it differs from the trip's timezone, the same rule as the Plan page.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Table column order:</strong> Guest is the second column, after Direction.</li>
+    <li><strong>Cards layout:</strong> organize cards into Arrivals and Departures, as the app does now, not the mockup's single grid.</li>
+    <li><strong>Add button:</strong> one only. On desktop it sits top right beside the title. On phone, the Plan header + (step 2) is the only add button, so the full-width bar goes.</li>
+    <li><strong>Desktop filters:</strong> direction chips (All, Arrivals, Departures, Mine) and guest chips show inline above the table.</li>
+    <li><strong>Phone filters:</strong> a Filters icon opens a popup with direction chips and guest chips. Chips show counts.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 3 right now.</li>
+  </ul>
 </section>
 
 <section class="step">
