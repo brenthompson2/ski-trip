@@ -137,7 +137,7 @@
     <li><span class="status-icon">⬜</span> <strong>1. Overview</strong>: stat tiles, header actions, next up, forecast card, two-column layout. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>2. Plan</strong>: phone timeline as a day list, headcount chart, quiet days, add button. Planned from the Timeline screenshot; decisions needed. Flights and Stays still wait for screenshots.</li>
     <li><span class="status-icon">⬜</span> <strong>3. Flights</strong>: boarding passes, all-flights table, filter chips. Planned; decisions needed.</li>
-    <li><span class="status-icon">⬜</span> <strong>4. Lodging</strong>: nights bar, stays list, add and edit. Waiting for screenshots.</li>
+    <li><span class="status-icon">⬜</span> <strong>4. Lodging</strong>: nights bar, stay cards, empty state, add form. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>5. Todos</strong>: progress ring, hide completed, everyone's todos. Waiting for screenshots.</li>
     <li><span class="status-icon">⬜</span> <strong>6. Weather</strong>: forecast strip, hourly charts, states. Waiting for screenshots.</li>
     <li><span class="status-icon">⬜</span> <strong>7. Links</strong>: groups, search, add form. Waiting for screenshots.</li>
@@ -262,7 +262,36 @@
 
 <section class="step">
   <div class="step-header"><span class="step-num">4</span><h2>Lodging</h2><span class="badge">⬜ TODO</span></div>
-  <p>Improvements for this page, planned from its screenshots (nights bar, stays list, add and edit). Waiting for screenshots.</p>
+  <p>Planned from the desktop and phone screenshots of the Lodging page and the Stays segment, compared with the mockup. The app's add-stay form has not been shown yet, so the form is planned from the mockup only.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Nights bar:</strong> the mockup labels the bar with its first and last date, shows "7 of 10", and calls out the gap in red: "No stay for Feb 12 – 15". The app shows an unlabeled bar and "0 of 11" text, with no gap callout. Reason: a traveler needs to see which nights are missing, not only how many.</li>
+    <li><strong>Stay cards:</strong> the app shows raw values: "Check in 2026-12-11 17:00" and "Time zone America/Denver". It has no location, and no nights badge. The mockup shows the name, a "3 NIGHTS" badge, the place with a pin, and check-in and check-out cells with formatted times and the zone beneath each.</li>
+    <li><strong>Guest on a stay:</strong> the app shows "Unknown member" on a stay. A stay should list the guests sleeping there, as a flight lists its traveler, and allow more than one.</li>
+    <li><strong>Empty state:</strong> the app shows one sentence. The mockup shows a card with an icon, "No stays yet", a line on what it is for, and a note that check-in and check-out will show on the timeline.</li>
+    <li><strong>Zone footnote:</strong> the mockup's phone footnote says "Times use the stay's own time zone. This trip defaults to the trip's timezone." The app has no footnote. Reason: it explains why the times differ from the trip's.</li>
+    <li><strong>Add buttons:</strong> the desktop app has a full-width "+ Add a stay" bar, and the phone Stays segment has one too. The mockup puts + Add a stay top right on desktop, and on phone has both the Plan header + and an add button in the empty state.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Nights bar:</strong> one segment per night, labeled with the first and last date, with the count ("7 of 10") on the right. The range starts from the trip dates and grows to cover any flight or stay outside them. Gaps show "No stay for Feb 12 – 15" in red. Reason: as above.</li>
+    <li><strong>Stay cards:</strong> name, nights badge, place, and check-in and check-out cells, with dates and times in words and each stay's zone beneath. Reason: matches the mockup and reads at a glance.</li>
+    <li><strong>Guests:</strong> the add form takes one or more guests, and each stay card lists them by name, as the flights table does. Reason: a stay can house several travelers, and the headcount on Plan counts them.</li>
+    <li><strong>Empty state:</strong> use the mockup's card and copy, "Add where everyone is sleeping. Check-in and check-out will show up on the timeline." Reason: it says what the stay list is for.</li>
+    <li><strong>Zone footnote:</strong> show it under the phone list, using the trip's timezone name.</li>
+    <li><strong>Add form:</strong> the mockup's fields: Property name, Address, Check-in and Check-out, each with its own local time and timezone, Notes, then Add stay and Cancel. Reason: each stay has its own zone, so each date needs one.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Add button placement:</strong> the add button is in the top corner only, on desktop and phone (the Plan header + on phone). The full-width bar goes. The empty state keeps its own add button.</li>
+    <li><strong>Night count:</strong> the count starts from the trip dates and grows to include any flight or stay that falls outside them.</li>
+    <li><strong>Empty state:</strong> keeps an add button in the callout, as in the mockup.</li>
+    <li><strong>Multiple guests on a stay:</strong> a stay can list more than one guest.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 4 right now.</li>
+  </ul>
 </section>
 
 <section class="step">
