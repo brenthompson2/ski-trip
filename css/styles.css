@@ -598,7 +598,7 @@ body {
 }
 .zoom button:disabled { opacity: 0.35; cursor: default; }
 /* Headcount: a bar per day, the tallest day at full height. */
-.headcount { margin: 0 0 1rem; }
+.headcount { margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .headcount-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 0.75rem; font-weight: 600; margin-bottom: 0.5rem; }
 .headcount-head .muted { font-weight: 400; font-size: 0.85rem; }
 .headcount-bars { display: flex; align-items: flex-end; gap: 4px; height: 6.5rem; overflow-x: auto; }

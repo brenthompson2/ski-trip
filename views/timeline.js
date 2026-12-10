@@ -128,9 +128,11 @@ export default {
       for (let d = all[0]; d <= all.at(-1); d = addDays(d, 1)) days.push(d);
       const counts = days.map((d) => dated.filter((s) => s.start <= d && d <= s.end).length);
       const peak = Math.max(...counts);
+      const shortDay = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
       return {
         total: counted.length,
         peak,
+        range: shortDay(days[0]) + " – " + shortDay(days.at(-1)),
         days: days.map((d, i) => ({
           date: d,
           label: d.slice(8),

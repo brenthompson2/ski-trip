@@ -13,7 +13,7 @@
       <span class="hc-day">{{ d.label }}</span>
     </div>
   </div>
-  <p v-if="headcount.missing.length" class="muted hc-note">No flights or stays yet: {{ headcount.missing.join(', ') }}.</p>
+  <p class="muted hc-note">{{ headcount.range }}<template v-if="headcount.missing.length"> · {{ headcount.missing.join(', ') }} {{ headcount.missing.length === 1 ? "hasn't" : "haven't" }} added flights yet</template></p>
 </section>
 
   <div v-if="axis" class="gantt">
