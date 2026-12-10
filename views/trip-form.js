@@ -3,11 +3,40 @@
 import { db, tripId, TIME_ZONES } from "../js/store.js";
 import { collection, doc, serverTimestamp, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const { ref } = Vue;
+const { ref, computed } = Vue;
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const emptyForm = () => ({ name: "", startDate: "", endDate: "", timezone: "Asia/Tokyo", locationName: "", latitude: "", longitude: "" });
+
+// Every problem with the form, keyed by field. Checking all fields at once lets the summary count them.
+function validate(f) {
+  const errors = {};
+  const name = f.name.trim();
+  if (!name) errors.name = "Give the trip a name.";
+
+  // Dates are optional (YYYY-MM-DD from the date inputs); when both are given, the end can't be before the start.
+  const startDate = f.startDate || "";
+  const endDate = f.endDate || "";
+  if (startDate && !DATE_RE.test(startDate)) errors.startDate = "Enter a real calendar date.";
+  if (endDate && !DATE_RE.test(endDate)) errors.endDate = "Enter a real calendar date.";
+  if (!errors.startDate && !errors.endDate && startDate && endDate && endDate < startDate) {
+    errors.endDate = "The end date can't be before the start date.";
+  }
+
+  // Latitude and longitude are optional, but if one is given the other must be too.
+  const latText = String(f.latitude).trim();
+  const lonText = String(f.longitude).trim();
+  if (latText || lonText) {
+    if (!latText) errors.latitude = "Enter a latitude, or clear the longitude.";
+    if (!lonText) errors.longitude = "Enter a longitude, or clear the latitude.";
+    const lat = Number(latText);
+    const lon = Number(lonText);
+    if (latText && !(lat >= -90 && lat <= 90)) errors.latitude = "Latitude must be between -90 and 90.";
+    if (lonText && !(lon >= -180 && lon <= 180)) errors.longitude = "Longitude must be between -180 and 180.";
+  }
+  return errors;
+}
 
 export default {
   name: "TripForm",
@@ -32,34 +61,31 @@ export default {
       };
     };
     const form = ref(initial());
-    const formError = ref("");
+    const fieldErrors = ref({});
+    const saveError = ref("");
+    const saving = ref(false);
 
-    // Latitude and longitude are optional, but if one is given the other must be too.
+    // The summary at the top of the form: how many things to fix, then each message.
+    const errorList = computed(() => Object.values(fieldErrors.value));
+    const summary = computed(() => {
+      const n = errorList.value.length;
+      return n === 1 ? "1 thing to fix before saving." : n + " things to fix before saving.";
+    });
+
     function readForm() {
       const f = form.value;
-      const name = f.name.trim();
-      if (!name) return { error: "Give the trip a name." };
-      // Dates are optional (YYYY-MM-DD from the date inputs); when both are given, the end can't be before the start.
-      const startDate = f.startDate || "";
-      const endDate = f.endDate || "";
-      if ((startDate && !DATE_RE.test(startDate)) || (endDate && !DATE_RE.test(endDate))) {
-        return { error: "Enter the dates as real calendar dates." };
-      }
-      if (startDate && endDate && endDate < startDate) return { error: "The end date can't be before the start date." };
-      const location = { name: f.locationName.trim() };
-      const latText = String(f.latitude).trim();
-      const lonText = String(f.longitude).trim();
-      if (latText || lonText) {
-        if (!latText || !lonText) return { error: "Enter both latitude and longitude, or neither." };
-        const lat = Number(latText);
-        const lon = Number(lonText);
-        if (!(lat >= -90 && lat <= 90) || !(lon >= -180 && lon <= 180)) {
-          return { error: "Latitude must be between -90 and 90, and longitude between -180 and 180." };
-        }
-        location.latitude = lat;
-        location.longitude = lon;
-      }
-      return { data: { name, startDate: startDate || null, endDate: endDate || null, timezone: f.timezone, location } };
+      return {
+        name: f.name.trim(),
+        startDate: f.startDate || null,
+        endDate: f.endDate || null,
+        timezone: f.timezone,
+        location: {
+          name: f.locationName.trim(),
+          ...(String(f.latitude).trim()
+            ? { latitude: Number(f.latitude), longitude: Number(f.longitude) }
+            : {}),
+        },
+      };
     }
 
     async function createTrip(data) {
@@ -75,10 +101,14 @@ export default {
     }
 
     async function save() {
-      formError.value = "";
-      const { data, error } = readForm();
-      if (error) return (formError.value = error);
+      if (saving.value) return;
+      saveError.value = "";
+      const errors = validate(form.value);
+      fieldErrors.value = errors;
+      if (Object.keys(errors).length) return;
+      saving.value = true;
       try {
+        const data = readForm();
         if (props.mode === "edit") {
           await updateDoc(doc(db, "trips", tripId), data);
         } else {
@@ -86,13 +116,20 @@ export default {
         }
         props.done();
       } catch (err) {
-        formError.value = err.message;
+        // The dialog stays open with what was typed, so nothing is lost.
+        saveError.value = err.message;
+      } finally {
+        saving.value = false;
       }
     }
 
     return {
       form,
-      formError,
+      fieldErrors,
+      errorList,
+      summary,
+      saveError,
+      saving,
       save,
       cancel: () => props.done(),
       timeZones: TIME_ZONES,

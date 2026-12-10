@@ -1,7 +1,17 @@
-<form class="form" @submit.prevent="save">
+<form class="form" novalidate @submit.prevent="save">
   <h4>{{ mode === 'create' ? 'New trip' : 'Edit trip details' }}</h4>
+  <div v-if="errorList.length" class="form-summary" role="alert">
+    <strong>{{ summary }}</strong>
+    <ul>
+      <li v-for="(msg, i) in errorList" :key="i">{{ msg }}</li>
+    </ul>
+  </div>
+  <p v-if="saveError" class="error" role="alert">{{ saveError }}</p>
+
   <label>Name
-    <input v-model="form.name" placeholder="e.g. 2027-02 Japan Ski Trip" aria-label="Name">
+    <input v-model="form.name" placeholder="e.g. 2027-02 Japan Ski Trip" aria-label="Name"
+      :aria-invalid="fieldErrors.name ? 'true' : 'false'" aria-describedby="trip-name-error">
+    <span v-if="fieldErrors.name" id="trip-name-error" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.name }}</span>
   </label>
   <label>Timezone
     <select v-model="form.timezone" aria-label="Trip timezone">
@@ -10,24 +20,33 @@
   </label>
   <div class="dates">
     <label>Start date
-      <input v-model="form.startDate" type="date" aria-label="Start date">
+      <input v-model="form.startDate" type="date" aria-label="Start date"
+        :aria-invalid="fieldErrors.startDate ? 'true' : 'false'" aria-describedby="trip-start-error">
+      <span v-if="fieldErrors.startDate" id="trip-start-error" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.startDate }}</span>
     </label>
     <label>End date
-      <input v-model="form.endDate" type="date" aria-label="End date">
+      <input v-model="form.endDate" type="date" aria-label="End date"
+        :aria-invalid="fieldErrors.endDate ? 'true' : 'false'" aria-describedby="trip-end-error">
+      <span v-if="fieldErrors.endDate" id="trip-end-error" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.endDate }}</span>
     </label>
   </div>
   <label>Location
     <input v-model="form.locationName" placeholder="e.g. Sapporo, Japan" aria-label="Location">
   </label>
   <label>Latitude (optional, for the forecast)
-    <input v-model="form.latitude" inputmode="decimal" placeholder="e.g. 43.0618" aria-label="Latitude">
+    <input v-model="form.latitude" inputmode="decimal" placeholder="e.g. 43.0618" aria-label="Latitude"
+      :aria-invalid="fieldErrors.latitude ? 'true' : 'false'" aria-describedby="trip-lat-error">
+    <span v-if="fieldErrors.latitude" id="trip-lat-error" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.latitude }}</span>
   </label>
   <label>Longitude (optional, for the forecast)
-    <input v-model="form.longitude" inputmode="decimal" placeholder="e.g. 141.3545" aria-label="Longitude">
+    <input v-model="form.longitude" inputmode="decimal" placeholder="e.g. 141.3545" aria-label="Longitude"
+      :aria-invalid="fieldErrors.longitude ? 'true' : 'false'" aria-describedby="trip-lon-error">
+    <span v-if="fieldErrors.longitude" id="trip-lon-error" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.longitude }}</span>
   </label>
-  <p v-if="formError" class="error">{{ formError }}</p>
   <div class="actions">
-    <button class="google" type="submit">{{ mode === 'create' ? 'Create trip' : 'Save changes' }}</button>
+    <button class="google" type="submit" :disabled="saving">
+      {{ saving ? 'Saving…' : (mode === 'create' ? 'Create trip' : 'Save changes') }}
+    </button>
     <button type="button" @click="cancel">Cancel</button>
   </div>
 </form>
