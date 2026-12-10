@@ -93,6 +93,14 @@ const app = createApp({
     const theme = ref(window.TripTheme.get());
     const themeLabels = { system: "System", light: "Light", dark: "Dark" };
     const cycleTheme = () => (theme.value = window.TripTheme.next());
+    const setTheme = (value) => (theme.value = window.TripTheme.set(value));
+
+    // More screen: switching trips goes to the Overview of the new trip.
+    const openTripDialog = (kind) => (tripDialog.value = kind);
+    const switchTrip = (id) => {
+      store.selectTrip(id);
+      currentView.value = "Overview";
+    };
     async function joinFromDialog() {
       await store.joinTrip();
       if (!store.joinError.value) closeDialog();
@@ -111,6 +119,14 @@ const app = createApp({
       theme,
       themeLabel: computed(() => themeLabels[theme.value]),
       cycleTheme,
+      setTheme,
+      themeOptions: [
+        { value: "system", label: "System" },
+        { value: "light", label: "Light" },
+        { value: "dark", label: "Dark" },
+      ],
+      openTripDialog,
+      switchTrip,
       // Desktop sidebar: every page except the phone-only ones.
       views: computed(() => visiblePages.value.filter((p) => !p.phoneOnly).map((p) => p.name)),
       phoneTabs: PHONE_TABS,
