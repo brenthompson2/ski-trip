@@ -46,7 +46,7 @@ export default {
     const allRows = computed(() => flightRows(flights.value, members.value, tripTz.value));
     const countOf = (pred) => allRows.value.filter(pred).length;
 
-    // Filters: direction, Mine, guests, and a text search. They all apply together.
+    // Filters: direction, guests, and a text search. They all apply together.
     const flightTextFilter = ref("");
     const flightDirFilter = ref("all");
     const flightUserFilter = ref([]);
