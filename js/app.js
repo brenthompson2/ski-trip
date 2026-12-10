@@ -10,13 +10,22 @@ import links from "../views/links.js";
 import todos from "../views/todos.js";
 import admin from "../views/admin.js";
 import tripForm from "../views/trip-form.js";
+import plan from "../views/plan.js";
+import timeline from "../views/timeline.js";
 
 const { createApp, ref, computed, watch } = Vue;
 
-// Tabs, in nav order. The Admin tab is hidden from anyone who is not an owner, co-host or admin.
-const pages = [overview, flights, lodging, guests, weather, links, todos, admin];
-// Components that are not tabs (the trip form, shown in the Overview and the header dialog).
-const components = [tripForm];
+// Pages, in nav order. The Admin page is hidden from anyone who is not an owner, co-host or admin.
+// Plan is phone-only (see views/plan.js).
+const pages = [overview, plan, flights, lodging, guests, weather, links, todos, admin];
+// Components that are not pages (the trip form, shown in the Overview and the header dialog;
+// the timeline, shown in the Overview and the Plan page).
+const components = [tripForm, timeline];
+
+// Phone bottom bar. Each tab opens a page; More holds the pages that have no tab of their own.
+const PHONE_TABS = ["Overview", "Plan", "Todos", "Weather", "More"];
+const TAB_OF = { Overview: "Overview", Plan: "Plan", Flights: "Plan", Lodging: "Plan", Todos: "Todos", Weather: "Weather", Links: "More", Guests: "More", Admin: "More" };
+const MORE_PAGES = ["Links", "Guests", "Admin"];
 
 // Fetch every template before mounting, so a page never renders half-loaded.
 // A page whose template fails shows its own error; the other pages still work.
@@ -44,10 +53,20 @@ const app = createApp({
     const visiblePages = computed(() =>
       pages.filter((p) => !p.managerOnly || store.canEdit.value)
     );
-    // If the visible tabs change (say, the Admin tab goes away), fall back to Overview.
+    // If the visible pages change (say, the Admin page goes away), fall back to Overview.
+    // "More" is a shell screen, not a page, so it is not checked.
     watch(visiblePages, (list) => {
-      if (!list.some((p) => p.name === currentView.value)) currentView.value = "Overview";
+      if (currentView.value !== "More" && !list.some((p) => p.name === currentView.value)) {
+        currentView.value = "Overview";
+      }
     });
+
+    // Phone bottom bar: which tab the current screen belongs to, and where a tap goes.
+    const activeTab = computed(() => TAB_OF[currentView.value] ?? null);
+    const openTab = (tab) => (currentView.value = tab);
+    const moreItems = computed(() =>
+      MORE_PAGES.filter((name) => visiblePages.value.some((p) => p.name === name))
+    );
 
     // The trip dropdown's special entries open a dialog; the select itself keeps showing the current trip.
     function pickTrip(e) {
@@ -92,7 +111,12 @@ const app = createApp({
       theme,
       themeLabel: computed(() => themeLabels[theme.value]),
       cycleTheme,
-      views: computed(() => visiblePages.value.map((p) => p.name)),
+      // Desktop sidebar: every page except the phone-only ones.
+      views: computed(() => visiblePages.value.filter((p) => !p.phoneOnly).map((p) => p.name)),
+      phoneTabs: PHONE_TABS,
+      activeTab,
+      openTab,
+      moreItems,
       // Closing the account panel first, so it doesn't reopen when the next user signs in.
       logout: () => {
         userMenuOpen.value = false;

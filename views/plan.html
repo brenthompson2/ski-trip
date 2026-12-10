@@ -1,0 +1,11 @@
+<div class="segmented" role="group" aria-label="Plan sections">
+  <button
+    v-for="s in segments"
+    :key="s.name"
+    type="button"
+    :class="{ on: segment === s.name }"
+    :aria-pressed="segment === s.name ? 'true' : 'false'"
+    @click="segment = s.name"
+  >{{ s.label }}</button>
+</div>
+<component :is="segment" />
