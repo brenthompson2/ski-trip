@@ -249,7 +249,7 @@
   </ul>
   <div class="label">Bug</div>
   <ul>
-    <li><strong>Guest filter is broken:</strong> the Everyone dropdown above the flights table does not filter the list, as reported. Step 5 has the same bug on Todos. Fix both in one step. Not yet traced in the code.</li>
+    <li><strong>Guest filter is broken:</strong> the Everyone dropdown above the flights table does not filter the list, as reported. Step 5 has the same bug on Todos. Fix both in one step. Step 3 replaced the Flights dropdown with chips; the old code path looked correct on reading, so confirm it on desktop. Todos is still open in step 5.</li>
   </ul>
   <div class="label">Decided</div>
   <ul>
@@ -257,8 +257,11 @@
     <li><strong>Guest filter:</strong> keep it, as guest chips inline on desktop and in the Filters popup on phone.</li>
     <li><strong>Cards layout:</strong> organize cards into Arrivals and Departures, as the app does now, not the mockup's single grid.</li>
     <li><strong>Add button:</strong> one only. On desktop it sits top right beside the title. On phone, the Plan header + (step 2) is the only add button, so the full-width bar goes.</li>
-    <li><strong>Desktop filters:</strong> direction chips (All, Arrivals, Departures, Mine) and guest chips show inline above the table.</li>
-    <li><strong>Phone filters:</strong> a Filters icon opens a popup with direction chips and guest chips. Chips show counts.</li>
+    <li><strong>Desktop filters:</strong> direction chips (Arrivals, Departures) and guest chips show inline above the list, under a small "Direction" or "Guest" label. Chips show counts.</li>
+    <li><strong>Phone filters:</strong> a Filters button opens the same chips. The search box sits beside it.</li>
+    <li><strong>Direction and guest chips work the same way:</strong> none selected means everything in that group. Mine was dropped; All was dropped, since no selection already means both directions.</li>
+    <li><strong>Cards follow the filters:</strong> the phone and desktop cards show the filtered flights, split into arrivals and departures. The table follows them too.</li>
+    <li><strong>Phone entry point:</strong> on phones, the Plan + menu's "Add a flight" opens the form on the Flights segment. The Overview's Flights and Stays tiles also open the Plan segments on phones.</li>
   </ul>
   <div class="label">Decisions needed</div>
   <ul>
