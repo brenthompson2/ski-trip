@@ -24,9 +24,10 @@
     document.documentElement.setAttribute("data-theme", resolved);
   }
 
-  // Cycle System -> Light -> Dark -> System. Returns the new preference.
-  function next() {
-    preference = NEXT[preference];
+  // Set the preference ("system", "light" or "dark"). Returns it, or does nothing if unknown.
+  function set(value) {
+    if (!(value in NEXT)) return preference;
+    preference = value;
     try {
       localStorage.setItem(KEY, preference);
     } catch (err) {
@@ -34,6 +35,11 @@
     }
     apply();
     return preference;
+  }
+
+  // Cycle System -> Light -> Dark -> System. Returns the new preference.
+  function next() {
+    return set(NEXT[preference]);
   }
 
   // When the device switches between light and dark, follow it if the user chose System.
@@ -45,6 +51,7 @@
 
   window.TripTheme = {
     get: function () { return preference; },
+    set: set,
     next: next,
   };
 })();

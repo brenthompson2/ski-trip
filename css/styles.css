@@ -596,8 +596,17 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 
-/* More screen (phones): the pages that have no tab of their own. */
+/* More screen (phones): trip switching, the pages that have no tab, appearance, and the account. */
 .more-list { display: flex; flex-direction: column; gap: 0.5rem; max-width: 32rem; }
+.more-heading {
+  margin: 1rem 0 0.25rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.more-list .more-heading:first-child { margin-top: 0; }
+.more-item.on { border-color: var(--action); box-shadow: inset 0 0 0 1px var(--action); font-weight: 600; }
 .more-item {
   min-height: 44px;
   padding: 0.6rem 0.8rem;
