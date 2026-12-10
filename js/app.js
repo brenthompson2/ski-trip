@@ -61,6 +61,15 @@ const app = createApp({
     }
     const closeDialog = () => (tripDialog.value = null);
 
+    // The sidebar shows whenever the trip view does (the same conditions as the template's v-else).
+    const showSidebar = computed(
+      () =>
+        !!store.user.value &&
+        store.membershipsLoaded.value &&
+        store.tripLoaded.value &&
+        (store.canView.value || store.isAdmin.value)
+    );
+
     // Header theme button: System, Light, or Dark. The choice lives in js/theme.js.
     const theme = ref(window.TripTheme.get());
     const themeLabels = { system: "System", light: "Light", dark: "Dark" };
@@ -79,6 +88,7 @@ const app = createApp({
       pickTrip,
       closeDialog,
       joinFromDialog,
+      showSidebar,
       theme,
       themeLabel: computed(() => themeLabels[theme.value]),
       cycleTheme,
