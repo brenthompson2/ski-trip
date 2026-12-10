@@ -1,6 +1,21 @@
 // Flight helpers for the flights list and grid. Times are compared as instants, so zones line up.
 import { zonedToUtc } from "./time.js";
 
+// City names for airport codes shown on boarding passes. A code not listed here shows no city.
+// shortcut: a fixed list of the airports this trip has used, add codes as they come up; a city field on the form would cover all airports.
+const AIRPORT_CITY = {
+  SEA: "Seattle",
+  SFO: "San Francisco",
+  LAX: "Los Angeles",
+  PDX: "Portland",
+  HND: "Tokyo Haneda",
+  NRT: "Tokyo Narita",
+  CTS: "Sapporo New Chitose",
+};
+export function cityOf(code) {
+  return AIRPORT_CITY[code] || "";
+}
+
 // "2027-02-04T11:35" -> "Thu, Feb 4". The local date is already calendar-only, so it is read in UTC.
 export function dayOf(local) {
   return new Date(local.slice(0, 10) + "T00:00:00Z").toLocaleDateString("en-US", {

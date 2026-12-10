@@ -97,24 +97,27 @@
       <div class="bp-route">
         <div class="bp-end">
           <span class="bp-code">{{ f.fromAirport }}</span>
-          <span class="bp-time">{{ timeOf(f.departLocal, f.departTz, tripTz) }}</span>
-          <span class="bp-date">{{ dayOf(f.departLocal) }}</span>
+          <span v-if="cityOf(f.fromAirport)" class="bp-city">{{ cityOf(f.fromAirport) }}</span>
+          <span class="bp-time">{{ dayOf(f.departLocal) }} · {{ timeOf(f.departLocal, f.departTz, tripTz) }}</span>
         </div>
-        <span class="bp-arrow" aria-hidden="true">→</span>
+        <div class="bp-track" aria-hidden="true"><svg class="bp-plane"><use href="#i-flights"/></svg></div>
         <div class="bp-end bp-to">
           <span class="bp-code">{{ f.toAirport }}</span>
-          <span class="bp-time">{{ timeOf(f.arriveLocal, f.arriveTz, tripTz) }}</span>
-          <span class="bp-date">{{ dayOf(f.arriveLocal) }}</span>
+          <span v-if="cityOf(f.toAirport)" class="bp-city">{{ cityOf(f.toAirport) }}</span>
+          <span class="bp-time">{{ dayOf(f.arriveLocal) }} · {{ timeOf(f.arriveLocal, f.arriveTz, tripTz) }}</span>
         </div>
       </div>
       <div class="bp-perf" aria-hidden="true"></div>
       <div class="bp-foot">
-        <div v-if="f.confirmation">Confirmation {{ f.confirmation }}</div>
-        <div>{{ nameOf(f.uid) }}</div>
-      </div>
-      <div v-if="canManage(f)" class="entry-actions">
-        <button type="button" class="icon-btn" title="Edit" aria-label="Edit flight" @click="editFlight(f)"><svg class="icon"><use href="#i-edit"/></svg></button>
-        <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete flight" @click="removeFlight(f)"><svg class="icon"><use href="#i-trash"/></svg></button>
+        <span class="bp-avatar" :style="avatarStyle(f.uid)" aria-hidden="true">{{ initials(nameOf(f.uid)) }}</span>
+        <div class="bp-who">
+          <strong>{{ nameOf(f.uid) }}<span v-if="f.uid === myUid"> (you)</span></strong>
+          <div v-if="f.confirmation" class="bp-conf">Confirmation {{ f.confirmation }}</div>
+        </div>
+        <div v-if="canManage(f)" class="bp-actions">
+          <button type="button" class="icon-btn" title="Edit" aria-label="Edit flight" @click="editFlight(f)"><svg class="icon"><use href="#i-edit"/></svg></button>
+          <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete flight" @click="removeFlight(f)"><svg class="icon"><use href="#i-trash"/></svg></button>
+        </div>
       </div>
     </li>
   </ul>

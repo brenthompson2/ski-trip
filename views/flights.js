@@ -2,7 +2,8 @@
 import { db, tripId, TIME_ZONES, missing } from "../js/store.js";
 import { reportSaveError } from "../js/status.js";
 import { zonedToUtc } from "../js/lib/time.js";
-import { flightRows, filterFlightRows, sortFlightRows, dayOf, timeOf } from "../js/lib/flights.js";
+import { flightRows, filterFlightRows, sortFlightRows, dayOf, timeOf, cityOf } from "../js/lib/flights.js";
+import { avatarStyle, initials } from "../js/lib/people.js";
 import {
   addDoc,
   collection,
@@ -192,6 +193,9 @@ export default {
       canManage,
       dayOf,
       timeOf,
+      cityOf,
+      avatarStyle,
+      initials,
       tripTz,
       editFlight,
       cancelFlightEdit,
