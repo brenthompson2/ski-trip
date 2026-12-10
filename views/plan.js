@@ -20,8 +20,10 @@ export default {
   view: "views/plan.html",
   // Not listed in the desktop sidebar (app.js uses this flag).
   phoneOnly: true,
-  setup() {
-    const segment = ref("Timeline");
+  setup(store) {
+    // A request from elsewhere (the Overview's Flights or Stays tiles) picks the segment once; otherwise Timeline.
+    const segment = ref(store.planSegmentRequest || "Timeline");
+    store.planSegmentRequest = null;
     const addOpen = ref(false);
     // Bumped each time "Add a flight" is picked, so the Flights segment opens its form.
     const addSeq = ref(0);
