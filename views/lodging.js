@@ -1,6 +1,6 @@
 // Lodging: same pattern as flights. Anyone can add; only the author can change or delete.
-import { db, tripId, TIME_ZONES, missing } from "../js/store.js";
-import { zonedToUtc } from "../js/lib/time.js";
+import { db, tripId, TIME_ZONES, missing, dayLabel } from "../js/store.js";
+import { zonedToUtc, addDays } from "../js/lib/time.js";
 import {
   addDoc,
   collection,
@@ -25,7 +25,7 @@ const emptyLodging = () => ({
 export default {
   name: "Lodging",
   view: "views/lodging.html",
-  setup({ lodging, myUid, nameOf, canManage }) {
+  setup({ lodging, trip, myUid, nameOf, canManage }) {
     const lodgingForm = ref(emptyLodging());
     const editingLodgingId = ref(null);
     const lodgingError = ref("");
@@ -36,6 +36,27 @@ export default {
         .slice()
         .sort((a, b) => zonedToUtc(a.checkInLocal, a.checkInTz) - zonedToUtc(b.checkInLocal, b.checkInTz))
     );
+
+    // Nights covered: one segment per night of the trip (from the trip's start date up to, not including,
+    // its end date). A night is covered when a stay checks in on or before it and checks out after it.
+    // Dates are compared as YYYY-MM-DD strings, in each stay's own local dates.
+    const nights = computed(() => {
+      const t = trip.value;
+      if (!t || !t.startDate || !t.endDate) return null;
+      const list = [];
+      for (let d = t.startDate; d < t.endDate; d = addDays(d, 1)) list.push(d);
+      if (!list.length) return null;
+      const days = list.map((date) => ({
+        date,
+        label: dayLabel(date),
+        covered: lodging.value.some(
+          (l) => l.checkInLocal && l.checkOutLocal &&
+            l.checkInLocal.slice(0, 10) <= date && date < l.checkOutLocal.slice(0, 10)
+        ),
+      }));
+      return { days, count: days.filter((d) => d.covered).length, total: days.length };
+    });
+    const nightsNeedDates = computed(() => Boolean(trip.value) && !(trip.value.startDate && trip.value.endDate));
 
     function editLodging(l) {
       editingLodgingId.value = l.id;
@@ -91,6 +112,8 @@ export default {
       lodgingError,
       showLodgingForm,
       sortedLodging,
+      nights,
+      nightsNeedDates,
       timeZones: TIME_ZONES,
       myUid,
       nameOf,

@@ -1,47 +1,69 @@
-  <p v-if="lodgingError && !showLodgingForm && !editingLodgingId" class="error">{{ lodgingError }}</p>
-  <button
-    v-if="!showLodgingForm && !editingLodgingId"
-    type="button"
-    class="add-btn"
-    @click="showLodgingForm = true"
-  >+ Add a stay</button>
+<p v-if="lodgingError && !showLodgingForm && !editingLodgingId" class="error">{{ lodgingError }}</p>
 
-  <form v-if="showLodgingForm || editingLodgingId" class="form" @submit.prevent="saveLodging">
-    <h4>{{ editingLodgingId ? 'Edit stay' : 'Add a stay' }}</h4>
-    <input v-model="lodgingForm.propertyName" placeholder="Property name">
-    <input v-model="lodgingForm.address" placeholder="Address">
-    <label>Check-in (local time)
-      <input type="datetime-local" v-model="lodgingForm.checkInLocal">
-      <select v-model="lodgingForm.checkInTz" aria-label="Check-in time zone">
-        <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
-      </select>
-    </label>
-    <label>Check-out (local time)
-      <input type="datetime-local" v-model="lodgingForm.checkOutLocal">
-      <select v-model="lodgingForm.checkOutTz" aria-label="Check-out time zone">
-        <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
-      </select>
-    </label>
-    <textarea v-model="lodgingForm.notes" placeholder="Notes"></textarea>
-    <p v-if="lodgingError" class="error">{{ lodgingError }}</p>
-    <div class="actions">
-      <button class="google" type="submit">{{ editingLodgingId ? 'Save changes' : 'Add stay' }}</button>
-      <button type="button" @click="cancelLodgingEdit">Cancel</button>
+<section v-if="nights" class="nights" aria-label="Nights covered">
+  <div class="nights-bar" role="img" :aria-label="'Nights covered: ' + nights.count + ' of ' + nights.total">
+    <span
+      v-for="n in nights.days"
+      :key="n.date"
+      :class="['night', { covered: n.covered }]"
+      :title="n.label + (n.covered ? ': covered' : ': not covered')"
+    ></span>
+  </div>
+  <p class="meta">Nights covered: {{ nights.count }} of {{ nights.total }}</p>
+</section>
+<p v-else-if="nightsNeedDates" class="muted">Set the trip dates to see which nights are covered.</p>
+
+<button
+  v-if="!showLodgingForm && !editingLodgingId"
+  type="button"
+  class="add-btn"
+  @click="showLodgingForm = true"
+>+ Add a stay</button>
+
+<!-- Add and edit: a dialog on wide screens, a bottom sheet on phones. -->
+<div v-if="showLodgingForm || editingLodgingId" class="dialog-backdrop" @click.self="cancelLodgingEdit">
+  <div class="dialog" role="dialog" :aria-label="editingLodgingId ? 'Edit stay' : 'Add a stay'">
+    <form class="form" @submit.prevent="saveLodging">
+      <h4>{{ editingLodgingId ? 'Edit stay' : 'Add a stay' }}</h4>
+      <input v-model="lodgingForm.propertyName" placeholder="Property name" aria-label="Property name">
+      <input v-model="lodgingForm.address" placeholder="Address" aria-label="Address">
+      <label>Check-in (local time)
+        <input type="datetime-local" v-model="lodgingForm.checkInLocal" aria-label="Check-in date and time">
+        <select v-model="lodgingForm.checkInTz" aria-label="Check-in time zone">
+          <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
+        </select>
+      </label>
+      <label>Check-out (local time)
+        <input type="datetime-local" v-model="lodgingForm.checkOutLocal" aria-label="Check-out date and time">
+        <select v-model="lodgingForm.checkOutTz" aria-label="Check-out time zone">
+          <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
+        </select>
+      </label>
+      <textarea v-model="lodgingForm.notes" placeholder="Notes" aria-label="Notes"></textarea>
+      <p v-if="lodgingError" class="error">{{ lodgingError }}</p>
+      <div class="actions">
+        <button class="google" type="submit">{{ editingLodgingId ? 'Save changes' : 'Add stay' }}</button>
+        <button type="button" @click="cancelLodgingEdit">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<ul v-if="lodging.length" class="entries">
+  <li v-for="l in sortedLodging" :key="l.id" class="entry">
+    <strong>{{ l.propertyName }}</strong>
+    <div class="meta">
+      Check in {{ l.checkInLocal.replace('T', ' ') }} ({{ l.checkInTz }})<br>
+      Check out {{ l.checkOutLocal.replace('T', ' ') }} ({{ l.checkOutTz }})<br>
+      <span v-if="l.address">{{ l.address }} · </span>{{ nameOf(l.uid) }}
     </div>
-  </form>
+    <div v-if="canManage(l)" class="entry-actions">
+      <button type="button" class="icon-btn" title="Edit" aria-label="Edit stay" @click="editLodging(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
+      <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete stay" @click="removeLodging(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
+    </div>
+  </li>
+</ul>
 
-  <ul class="entries">
-    <li v-for="l in sortedLodging" :key="l.id" class="entry">
-      <strong>{{ l.propertyName }}</strong>
-      <div class="meta">
-        Check in {{ l.checkInLocal.replace('T', ' ') }} ({{ l.checkInTz }})<br>
-        Check out {{ l.checkOutLocal.replace('T', ' ') }} ({{ l.checkOutTz }})<br>
-        <span v-if="l.address">{{ l.address }} · </span>{{ nameOf(l.uid) }}
-      </div>
-      <div v-if="canManage(l)" class="entry-actions">
-        <button type="button" class="icon-btn" title="Edit" aria-label="Edit stay" @click="editLodging(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
-        <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete stay" @click="removeLodging(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
-      </div>
-    </li>
-  </ul>
-  <p v-if="!lodging.length" class="muted">No lodging yet.</p>
+<div v-else class="empty">
+  <p class="muted">No stays yet. Add where you're sleeping, so every night of the trip is covered.</p>
+</div>
