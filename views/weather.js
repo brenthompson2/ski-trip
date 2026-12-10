@@ -93,6 +93,22 @@ export default {
       return rows;
     });
 
+    // Tooltip for a day tile: shows on hover, and stays open after a tap. Placed under the strip, centred on the tile.
+    const wxWrap = ref(null);
+    const tipDay = ref("");
+    const tipPos = ref(0);
+    const tipRow = computed(() => weatherRows.value.find((r) => r.date === tipDay.value) || null);
+    function showTip(d, e) {
+      const w = wxWrap.value.getBoundingClientRect();
+      const b = e.currentTarget.getBoundingClientRect();
+      tipPos.value = Math.min(Math.max(0, b.left - w.left + b.width / 2 - 90), w.width - 180);
+      tipDay.value = d;
+    }
+    // A mouse leaving clears the tooltip; a tap keeps it open on the tapped day.
+    function hideTip(e) {
+      if (e.pointerType === "mouse") tipDay.value = "";
+    }
+
     const hourly = computed(() => hourlyForDay(weather.value && weather.value.hourly, selectedDay.value));
     const summary = computed(() => hourlySummary(hourly.value));
     const ticks = computed(() => hourTicks(hourly.value));
@@ -197,6 +213,11 @@ export default {
       trip,
       hasCoords,
       dayLabel,
+      wxWrap,
+      tipRow,
+      tipPos,
+      showTip,
+      hideTip,
     };
   },
 };

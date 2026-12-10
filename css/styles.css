@@ -433,6 +433,14 @@ body {
 .wx-icon { display: inline-block; margin-right: 0.4rem; }
 .wx-day.active { background: var(--brand-tint); border-left-color: var(--brand-text); }
 .wx-strip { display: flex; gap: 0.5rem; overflow-x: auto; scroll-snap-type: x proximity; padding: 0.25rem 0 0.75rem; margin: 0.5rem 0; }
+.wx-strip-wrap { position: relative; }
+/* Sits under the strip, not inside it, so the strip's horizontal scroll does not clip it. */
+.wx-tip {
+  position: absolute; top: 100%; z-index: 5; min-width: 9rem; margin-top: -0.25rem; padding: 0.45rem 0.6rem;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px;
+  font-size: 0.85rem; pointer-events: none;
+}
+.wx-tip-title { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
 .wx-tile {
   flex: 0 0 5.5rem; min-height: 44px; scroll-snap-align: start;
   display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
