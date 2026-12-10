@@ -65,6 +65,34 @@
   </div>
   <p v-else class="muted">No flights or lodging yet.</p>
 
+<section class="day-list phone-only" aria-label="Items by day">
+  <template v-for="b in dayBlocks" :key="b.key">
+    <button
+      v-if="b.type === 'quiet'"
+      type="button"
+      class="quiet-row"
+      :aria-expanded="expandedQuiet.includes(b.key)"
+      @click="toggleQuiet(b.key)"
+    >
+      <span>{{ b.label }}</span>
+      <span aria-hidden="true">{{ expandedQuiet.includes(b.key) ? '▴' : '▾' }}</span>
+    </button>
+    <ul v-if="b.type === 'quiet' && expandedQuiet.includes(b.key)" class="quiet-days muted">
+      <li v-for="d in b.days" :key="d">{{ dayLabel(d) }}</li>
+    </ul>
+    <div v-else-if="b.type === 'day'" class="day-block">
+      <h4 class="day-head">{{ b.label }}<span v-if="b.dayNo >= 1" class="muted"> · Day {{ b.dayNo }}</span></h4>
+      <p v-if="!b.items.length" class="muted day-empty">Nothing planned</p>
+      <ul v-else class="day-items">
+        <li v-for="it in b.items" :key="it.key" class="day-item">
+          <span class="person-avatar" :style="avatarStyle(it.uid)" aria-hidden="true">{{ initials(nameOf(it.uid)) }}</span>
+          <div><strong>{{ it.title }}</strong><div class="muted">{{ it.sub }}</div></div>
+        </li>
+      </ul>
+    </div>
+  </template>
+</section>
+
 <div v-if="selected" class="sheet-backdrop" @click="selected = null"></div>
 <div v-if="selected" class="sheet" role="dialog" aria-label="Details">
   <div class="actions">

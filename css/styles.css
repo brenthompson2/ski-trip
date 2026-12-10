@@ -642,6 +642,23 @@ body {
 .gantt-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
 .lodging-hint { margin: 0.5rem 0 0; font-size: 0.9rem; }
 
+/* Phone day list under the grid. Hidden on wide screens, where the grid already shows the days. */
+.phone-only { display: block; }
+@media (min-width: 900px) { .phone-only { display: none; } }
+.day-list { margin-top: 1rem; }
+.day-head { margin: 0.9rem 0 0.3rem; font-size: 1rem; }
+.day-empty { margin: 0; font-size: 0.9rem; }
+.day-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.day-item { display: flex; gap: 0.6rem; align-items: center; }
+.day-item .person-avatar { flex: none; }
+.day-item .muted { font-size: 0.85rem; }
+.quiet-row {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  margin: 0.6rem 0; padding: 0.6rem 0.8rem; border: 1px dashed var(--line-strong); border-radius: 10px;
+  background: none; color: var(--muted); font: inherit; cursor: pointer;
+}
+.quiet-days { list-style: none; margin: 0 0 0.6rem; padding: 0 0.8rem; font-size: 0.9rem; }
+
 .legend {
   padding: 0.5rem 0.6rem;
   font-size: 0.75rem;

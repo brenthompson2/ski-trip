@@ -3,7 +3,7 @@
 import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
 import { stayTz, stayLocalForTimeline, stayText } from "../js/lib/lodging.js";
 import { dayLabel } from "../js/store.js";
-import { initials } from "../js/lib/people.js";
+import { initials, avatarStyle } from "../js/lib/people.js";
 
 const { ref, computed } = Vue;
 
@@ -95,6 +95,103 @@ export default {
 
     const selectItem = (it) => (selected.value = it);
 
+    // Every day the trip covers: the trip dates, widened to any flight or stay outside them.
+    // The headcount and the day list both use it.
+    const dayRange = computed(() => {
+      const dates = [];
+      if (trip.value) dates.push(trip.value.startDate, trip.value.endDate || trip.value.startDate);
+      for (const f of flights.value) dates.push(f.departLocal.slice(0, 10), f.arriveLocal.slice(0, 10));
+      for (const l of lodging.value) dates.push(l.checkInLocal?.slice(0, 10), l.checkOutLocal?.slice(0, 10));
+      const valid = dates.filter(Boolean).sort();
+      if (!valid.length) return [];
+      const days = [];
+      for (let d = valid[0]; d <= valid.at(-1); d = addDays(d, 1)) days.push(d);
+      return days;
+    });
+
+    // Day list (phones, under the grid): each flight shows on its departure and arrival days, and each stay
+    // on its check-in and check-out days. Times show their zone name only when it differs from the trip's.
+    const zoneName = (tz, ms) => {
+      if (tz === tripTz.value) return "";
+      const part = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" })
+        .formatToParts(new Date(ms)).find((p) => p.type === "timeZoneName");
+      return " " + (part ? part.value : tz);
+    };
+    const clock = (local) =>
+      new Date(local + ":00Z").toLocaleTimeString("en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" });
+    const entries = computed(() => {
+      const out = [];
+      for (const f of flights.value) {
+        const dep = zonedToUtc(f.departLocal, f.departTz);
+        const arr = zonedToUtc(f.arriveLocal, f.arriveTz);
+        out.push({
+          key: f.id + "d", kind: "flight", uid: f.uid, ms: dep, date: f.departLocal.slice(0, 10),
+          title: f.flightNumber + " · " + f.fromAirport + " → " + f.toAirport,
+          sub: "Departs " + clock(f.departLocal) + zoneName(f.departTz, dep),
+        });
+        out.push({
+          key: f.id + "a", kind: "flight", uid: f.uid, ms: arr, date: f.arriveLocal.slice(0, 10),
+          title: f.flightNumber + " arrives · " + f.toAirport,
+          sub: "Arrives " + clock(f.arriveLocal) + zoneName(f.arriveTz, arr),
+        });
+      }
+      for (const l of lodging.value) {
+        const tz = stayTz(l, tripTz.value);
+        if (l.checkInLocal) {
+          const ms = zonedToUtc(stayLocalForTimeline(l.checkInLocal, "in"), tz);
+          out.push({
+            key: l.id + "i", kind: "lodging", uid: l.uid, ms, date: l.checkInLocal.slice(0, 10), title: l.propertyName,
+            sub: "Check in" + (l.checkInLocal.includes("T") ? " " + clock(l.checkInLocal) : "") + zoneName(tz, ms),
+          });
+        }
+        if (l.checkOutLocal) {
+          const ms = zonedToUtc(stayLocalForTimeline(l.checkOutLocal, "out"), tz);
+          out.push({
+            key: l.id + "o", kind: "lodging", uid: l.uid, ms, date: l.checkOutLocal.slice(0, 10), title: l.propertyName,
+            sub: "Check out" + (l.checkOutLocal.includes("T") ? " " + clock(l.checkOutLocal) : "") + zoneName(tz, ms),
+          });
+        }
+      }
+      return out.sort((a, b) => a.ms - b.ms);
+    });
+
+    // One block per day, with runs of two or more empty days folded into one quiet row.
+    // A single empty day stays a day with "Nothing planned".
+    const expandedQuiet = ref([]);
+    const toggleQuiet = (key) =>
+      (expandedQuiet.value = expandedQuiet.value.includes(key)
+        ? expandedQuiet.value.filter((k) => k !== key)
+        : [...expandedQuiet.value, key]);
+    const dayBlocks = computed(() => {
+      const byDate = new Map();
+      for (const e of entries.value) byDate.set(e.date, [...(byDate.get(e.date) || []), e]);
+      const start = trip.value && trip.value.startDate;
+      const dayNo = (d) => (start ? Math.round((Date.parse(d) - Date.parse(start)) / 86400000) + 1 : 0);
+      const blocks = [];
+      let run = null;
+      for (const d of dayRange.value) {
+        const items = byDate.get(d) || [];
+        if (items.length) {
+          run = null;
+          blocks.push({ type: "day", key: d, date: d, label: dayLabel(d), dayNo: dayNo(d), items });
+          continue;
+        }
+        if (!run) {
+          run = { type: "quiet", key: "q" + d, from: d, to: d, days: [] };
+          blocks.push(run);
+        }
+        run.to = d;
+        run.days.push(d);
+      }
+      return blocks.map((b) => {
+        if (b.type !== "quiet") return b;
+        if (b.days.length >= 2) {
+          return { ...b, label: dayLabel(b.from) + " – " + dayLabel(b.to) + " · " + b.days.length + " quiet days" };
+        }
+        return { type: "day", key: b.days[0], date: b.days[0], label: dayLabel(b.days[0]), dayNo: dayNo(b.days[0]), items: [] };
+      });
+    });
+
     // Headcount: for each day, the counted travelers who are in the trip. A traveler is in the trip from their
     // first arrival (or stay check-in) to their last departure (or stay check-out). Stays count, since some
     // guests drive. Days run from the trip dates, widened to cover any flight or stay outside them.
@@ -122,10 +219,8 @@ export default {
         return { name: m.displayName || "Member", hasData: starts.length + ends.length > 0, start, end };
       });
       const dated = spans.filter((s) => s.start && s.end && s.hasData);
-      const all = [tripStart, tripEnd, ...dated.flatMap((s) => [s.start, s.end])].filter(Boolean).sort();
-      if (!all.length) return null;
-      const days = [];
-      for (let d = all[0]; d <= all.at(-1); d = addDays(d, 1)) days.push(d);
+      const days = dayRange.value;
+      if (!days.length) return null;
       const counts = days.map((d) => dated.filter((s) => s.start <= d && d <= s.end).length);
       const peak = Math.max(...counts);
       const shortDay = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
@@ -161,6 +256,10 @@ export default {
       lodging,
       headcount,
       initials,
+      avatarStyle,
+      dayBlocks,
+      expandedQuiet,
+      toggleQuiet,
     };
   },
 };
