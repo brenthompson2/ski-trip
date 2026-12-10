@@ -3,10 +3,6 @@
     <h2 class="desktop-only">{{ trip.name }}</h2>
     <p class="muted desktop-only">{{ location || 'Location not set' }} · {{ datesText }} · {{ trip.timezone }}</p>
   </div>
-  <div class="overview-actions">
-    <button v-if="canInvite" type="button" class="action-btn" @click="navigate('Guests')">+ Invite guest</button>
-    <button v-if="canAddFlight" type="button" class="action-btn primary" @click="navigate('Flights')">+ Add flight</button>
-  </div>
 </header>
 
 <div class="stat-tiles">

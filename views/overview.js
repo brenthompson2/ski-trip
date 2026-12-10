@@ -26,7 +26,7 @@ const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 export default {
   name: "Overview",
   view: "views/overview.html",
-  setup({ trip, canEdit, canView, members, flights, lodging, todos, nameOf, tripTz, navigate }) {
+  setup({ trip, members, flights, lodging, todos, nameOf, tripTz, navigate }) {
     // "Now" ticks once a minute so the countdowns move over midnight without a reload.
     const now = ref(Date.now());
     const timer = setInterval(() => (now.value = Date.now()), 60000);
@@ -113,8 +113,6 @@ export default {
       forecast,
       tiles,
       nextUp,
-      canInvite: canEdit,
-      canAddFlight: canView,
       location: computed(() => (trip.value && trip.value.location && trip.value.location.name) || ""),
       datesText: computed(() => {
         const t = trip.value;
