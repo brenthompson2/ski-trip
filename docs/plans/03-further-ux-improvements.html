@@ -140,7 +140,7 @@
     <li><span class="status-icon">⬜</span> <strong>4. Lodging</strong>: nights bar, stay cards, empty state, add form. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>5. Todos</strong>: progress card, phone groups, everyone's todos. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>6. Weather</strong>: before-open state, day strip, refresh, footer. Planned; decisions needed.</li>
-    <li><span class="status-icon">⬜</span> <strong>7. Links</strong>: groups, search, add form. Waiting for screenshots.</li>
+    <li><span class="status-icon">⬜</span> <strong>7. Links</strong>: group chips, link cards, empty state, add form. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>8. Guests</strong>: travelers, invite codes, ownership, leave trip. Waiting for screenshots.</li>
     <li><span class="status-icon">⬜</span> <strong>9. More</strong>: phone menu: trips, pages, appearance, account. Waiting for screenshots.</li>
     <li><span class="status-icon">⬜</span> <strong>10. Edit trip</strong>: details form, trip colors, danger zone. Waiting for screenshots.</li>
@@ -380,7 +380,37 @@
 
 <section class="step">
   <div class="step-header"><span class="step-num">7</span><h2>Links</h2><span class="badge">⬜ TODO</span></div>
-  <p>Improvements for this page, planned from its screenshots (groups, search, add form). Waiting for screenshots.</p>
+  <p>Planned from the desktop and phone screenshots of the app (empty and populated) and the Links mockup. The phone add form is planned from the mockup only.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Count line:</strong> the mockup shows "5 shared links" under the title. The app shows none.</li>
+    <li><strong>Group chips:</strong> the mockup has All, Reservations, Docs and Maps chips, each with a count. The app has only the search box, so links can be found only by typing.</li>
+    <li><strong>Domain:</strong> the mockup shows each link's domain ("example.com") with its owner. The app shows the owner's name only, so a traveler cannot tell where a link goes.</li>
+    <li><strong>External-link icon:</strong> the mockup puts an icon beside each link title to show it opens outside the app. The app's link titles have no icon.</li>
+    <li><strong>Empty state:</strong> the app has the full-width "+ Add a link" bar and a sentence. The mockup has a card with a link icon, "No links yet", a line on what to save, and an add button.</li>
+    <li><strong>Add buttons:</strong> the desktop app has a full-width "+ Add a link" bar, and the phone page has the same bar. The mockup puts the desktop button top right, and the phone header has a round +.</li>
+    <li><strong>Desktop add form:</strong> the mockup shows the add form permanently beside the list. The app has no inline form, and the add form on phone is a separate full page with a back arrow.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Count line:</strong> "N shared links" under the title. Reason: the total is visible without scrolling.</li>
+    <li><strong>Group chips:</strong> one chip per group in use, with a count, plus All. Tapping a chip filters the list. Search stays beside them. Reason: groups are free text in the form, so the chips follow the groups that exist.</li>
+    <li><strong>Link cards:</strong> show the domain and owner on the second line, and an external-link icon beside the title. Reason: the domain says where the link goes before the user taps it. Use the existing safeUrl helper for the domain.</li>
+    <li><strong>Search:</strong> match on title, description and domain, using the existing matchesLink helper. Reason: the search should find a link by where it goes, not only by its name.</li>
+    <li><strong>Empty state:</strong> the mockup's card and copy, with the add button inside the card. Reason: as decided for Stays, the empty state keeps its own button.</li>
+    <li><strong>Add buttons:</strong> one add button, top right on desktop and the header + on phone. The full-width bars go.</li>
+    <li><strong>Phone add form:</strong> the mockup's full page with a back arrow: Name, Description (optional), Link address, Group (type a new one or tap a chip), then Add link and Cancel.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Empty state keeps its button:</strong> as decided for Stays.</li>
+    <li><strong>Groups are free text:</strong> chips come from the groups in use, not a fixed list.</li>
+    <li><strong>Desktop add form:</strong> the top right button shows the form in a side panel. The form is not permanently on the page.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 7 right now.</li>
+  </ul>
 </section>
 
 <section class="step">
