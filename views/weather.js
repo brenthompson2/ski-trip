@@ -53,7 +53,19 @@ export default {
       return from <= to ? { from, to } : null;
     });
 
-    // One row per trip day; days outside the forecast window say so.
+    // Before the window opens, the forecast starts 15 days before the trip's first day.
+    const opensOn = computed(() => {
+      const r = weatherRange.value;
+      if (!r || forecastWindow.value) return "";
+      return r.start > localDate(Date.now(), tripTz.value) ? addDays(r.start, -15) : "";
+    });
+    // The trip's dates are all in the past, so there is no forecast to wait for.
+    const tripEnded = computed(() => {
+      const r = weatherRange.value;
+      return Boolean(r) && !forecastWindow.value && r.end < localDate(Date.now(), tripTz.value);
+    });
+
+    // One row per trip day for the strip; days outside the forecast window are marked unavailable.
     const weatherRows = computed(() => {
       const r = weatherRange.value;
       if (!r) return [];
@@ -62,18 +74,20 @@ export default {
       for (let d = r.start; d <= r.end; d = addDays(d, 1)) {
         const i = daily ? daily.time.indexOf(d) : -1;
         if (i < 0) {
-          rows.push({ date: d, label: dayLabel(d), icon: "", summary: "Forecast not available yet" });
+          rows.push({ date: d, label: dayLabel(d), available: false, icon: "", text: "Forecast not available yet", hi: "—", lo: "—", precip: "", wind: "" });
           continue;
         }
         const code = weatherLabel(daily.weather_code[i]);
         rows.push({
           date: d,
           label: dayLabel(d),
+          available: true,
           icon: code.icon,
-          summary:
-            code.text + " · " +
-            Math.round(daily.temperature_2m_max[i]) + "° / " + Math.round(daily.temperature_2m_min[i]) + "°F · " +
-            daily.precipitation_sum[i].toFixed(2) + " in · wind " + Math.round(daily.wind_speed_10m_max[i]) + " mph",
+          text: code.text,
+          hi: Math.round(daily.temperature_2m_max[i]) + "°",
+          lo: Math.round(daily.temperature_2m_min[i]) + "°",
+          precip: daily.precipitation_sum[i].toFixed(2) + " in",
+          wind: Math.round(daily.wind_speed_10m_max[i]) + " mph",
         });
       }
       return rows;
@@ -128,11 +142,14 @@ export default {
     );
 
     return {
+      weather,
       weatherRows,
       weatherError,
       weatherLoading,
       weatherRange,
       forecastWindow,
+      opensOn,
+      tripEnded,
       selectedDay,
       hourly,
       chart,
