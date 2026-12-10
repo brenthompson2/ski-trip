@@ -2,6 +2,7 @@
 // Loaded as a module; Vue is the classic global from index.html.
 import { store } from "./store.js";
 import { online, toast, dismissToast, retryToast } from "./status.js";
+import { applyPalette } from "./palette.js";
 import overview from "../views/overview.js";
 import flights from "../views/flights.js";
 import lodging from "../views/lodging.js";
@@ -102,7 +103,18 @@ const app = createApp({
     // Edit trip dialog: details and the Danger zone. Shown to owners, co-hosts and admins.
     const editTripOpen = ref(false);
     const openEditTrip = () => (editTripOpen.value = true);
-    const closeEditTrip = () => (editTripOpen.value = false);
+    // Closing (Close, backdrop, Cancel or after a save) puts back the trip's saved palette, undoing any preview.
+    const closeEditTrip = () => {
+      applyPalette(store.trip.value && store.trip.value.palette);
+      editTripOpen.value = false;
+    };
+
+    // Everyone on the trip sees the trip's palette. It changes when the trip loads, and when the user switches trips.
+    watch(
+      () => (store.trip.value ? store.trip.value.palette : null),
+      (palette) => applyPalette(palette),
+      { immediate: true }
+    );
     const switchTrip = (id) => {
       store.selectTrip(id);
       currentView.value = "Overview";

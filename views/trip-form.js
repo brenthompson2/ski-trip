@@ -1,13 +1,17 @@
 // Trip form: name, timezone, location, and optional coordinates. Used to create a trip (header dialog)
 // and to edit the selected trip (Overview). Not a tab, so it is registered as a component with props.
 import { db, tripId, TIME_ZONES } from "../js/store.js";
+import { PALETTES, DEFAULT_PALETTE, paletteOf, applyPalette } from "../js/palette.js";
 import { collection, doc, serverTimestamp, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const { ref, computed } = Vue;
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-const emptyForm = () => ({ name: "", startDate: "", endDate: "", timezone: "Asia/Tokyo", locationName: "", latitude: "", longitude: "" });
+const emptyForm = () => ({
+  name: "", startDate: "", endDate: "", timezone: "Asia/Tokyo", locationName: "", latitude: "", longitude: "",
+  palette: DEFAULT_PALETTE,
+});
 
 // Every problem with the form, keyed by field. Checking all fields at once lets the summary count them.
 function validate(f) {
@@ -58,12 +62,21 @@ export default {
         locationName: loc.name || "",
         latitude: loc.latitude ?? "",
         longitude: loc.longitude ?? "",
+        palette: paletteOf(t.palette),
       };
     };
     const form = ref(initial());
     const fieldErrors = ref({});
     const saveError = ref("");
     const saving = ref(false);
+
+    // Only the owner sees the trip colours. Everyone else leaves palette out of their saves.
+    const showPalette = computed(() => props.mode === "edit" && store.isOwner.value);
+    // Choosing a palette previews it on the whole page at once. Cancel puts the saved one back.
+    function choosePalette(id) {
+      form.value.palette = id;
+      applyPalette(id);
+    }
 
     // The summary at the top of the form: how many things to fix, then each message.
     const errorList = computed(() => Object.values(fieldErrors.value));
@@ -74,7 +87,7 @@ export default {
 
     function readForm() {
       const f = form.value;
-      return {
+      const data = {
         name: f.name.trim(),
         startDate: f.startDate || null,
         endDate: f.endDate || null,
@@ -86,6 +99,8 @@ export default {
             : {}),
         },
       };
+      if (props.mode === "create" || showPalette.value) data.palette = paletteOf(f.palette);
+      return data;
     }
 
     async function createTrip(data) {
@@ -114,6 +129,7 @@ export default {
         } else {
           await createTrip(data);
         }
+        if (data.palette) applyPalette(data.palette);
         props.done();
       } catch (err) {
         // The dialog stays open with what was typed, so nothing is lost.
@@ -131,8 +147,14 @@ export default {
       saveError,
       saving,
       save,
-      cancel: () => props.done(),
+      cancel: () => {
+        applyPalette(trip.value && trip.value.palette);
+        props.done();
+      },
       timeZones: TIME_ZONES,
+      palettes: PALETTES,
+      showPalette,
+      choosePalette,
     };
   },
 };
