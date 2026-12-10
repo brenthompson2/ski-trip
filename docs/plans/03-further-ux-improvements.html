@@ -142,10 +142,10 @@
     <li><span class="status-icon">⬜</span> <strong>6. Weather</strong>: before-open state, day strip, refresh, footer. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>7. Links</strong>: group chips, link cards, empty state, add form. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong>8. Guests</strong>: traveler cards, invite codes, ownership, leave trip. Planned; decisions needed.</li>
-    <li><span class="status-icon">⬜</span> <strong>9. More</strong>: phone menu: trips, pages, appearance, account. Waiting for screenshots.</li>
-    <li><span class="status-icon">⬜</span> <strong>10. Edit trip</strong>: details form, trip colors, danger zone. Waiting for screenshots.</li>
-    <li><span class="status-icon">⬜</span> <strong>11. Join and New trip</strong>: dialogs and sheets. Waiting for screenshots.</li>
-    <li><span class="status-icon">⬜</span> <strong>12. Sign in, missing trip, offline</strong>: signed-out and error screens. Waiting for screenshots.</li>
+    <li><span class="status-icon">⬜</span> <strong>9. More</strong>: account row, trip sections, appearance, sheets, desktop popover. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>10. Edit trip</strong>: details form, color previews, danger zone and confirmation. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>11. Join and New trip</strong>: dialogs and sheets. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong>12. Sign in, missing trip, offline</strong>: loading, error, offline, form errors and missing trip. Planned; decisions needed.</li>
   </ul>
 </section>
 
@@ -454,22 +454,142 @@
 
 <section class="step">
   <div class="step-header"><span class="step-num">9</span><h2>More</h2><span class="badge">⬜ TODO</span></div>
-  <p>Improvements for this page, planned from its screenshots (phone menu: trips, pages, appearance, account). Waiting for screenshots.</p>
+  <p>Planned from the phone screenshots of the app's More page, the desktop account popover in the app, and the More mockup with its sheets and the shared tab bar.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Account row:</strong> the mockup's first card has an avatar with initials, the name, and "Account and appearance" with a chevron, and it opens the account page. The app has the name and "Sign out" in a bottom section, with no avatar and no row.</li>
+    <li><strong>Trips section:</strong> the mockup shows the current trip with its dates and role ("Feb 4 – 15, 2027 · Owner"), then Join a trip and New trip. The app lists every trip as a bordered button, with no role and no dates.</li>
+    <li><strong>This trip section:</strong> the mockup groups Guests (with a count of 3), Links ("Shared with everyone") and Edit trip details ("Name, dates, location"). The app has them under Pages and as bare buttons, with no counts or subtitles.</li>
+    <li><strong>Appearance:</strong> the mockup shows Appearance as a row with its value ("System"). The app shows a System, Light and Dark control on the page itself.</li>
+    <li><strong>Sign out:</strong> the mockup puts Sign out in red, in the App section. The app has a bordered button under Account.</li>
+    <li><strong>Join and New trip:</strong> the mockup opens sheets. Join has an invite code box, XXXX-XXXX, with Join trip disabled until it is filled. New trip has Name, Timezone, Start and end dates, Location, Latitude and longitude, and Create trip. The app's sheets are not in the screenshots.</li>
+    <li><strong>Desktop account popover:</strong> the mockup shows the name with "Owner of [trip]", an Appearance control (Light, Dark, System), Edit trip details, Switch trip, New trip, Join a trip with a code, and Sign out. The app's popover shows the name and Sign out only.</li>
+    <li><strong>Tab bar:</strong> the mockup's shared tab bar has an icon above each label. The app's phone tab bar shows labels only.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Account row:</strong> avatar with initials, name, "Account and appearance", and a chevron. It opens the account page. Reason: the account is the first thing to find on phone.</li>
+    <li><strong>Trips section:</strong> the current trip with its dates and role, Join a trip, and New trip. Reason: one trip is in focus at a time; switching is in the popover on desktop.</li>
+    <li><strong>This trip section:</strong> Guests with its count, Links with its subtitle, and Edit trip details with its subtitle. Reason: these are the pages for the trip in focus.</li>
+    <li><strong>Appearance row:</strong> the row shows its value and opens a choice of System, Light and Dark. Reason: the mockup's row pattern.</li>
+    <li><strong>Sign out:</strong> a red row in the App section. Reason: destructive actions read as destructive.</li>
+    <li><strong>Join a trip sheet:</strong> the mockup's sheet, with the XXXX-XXXX code box and Join trip disabled until it is filled. The code is the short form from step 8.</li>
+    <li><strong>New trip sheet:</strong> the mockup's fields, with the trip dates as the base range (step 10), and Create trip and Cancel.</li>
+    <li><strong>Desktop popover:</strong> the mockup's contents: name, "Owner of [trip]", Appearance control, Edit trip details, Switch trip, New trip, Join a trip with a code, and Sign out. It opens from the account row in the sidebar (step 1).</li>
+    <li><strong>Tab bar:</strong> an icon above each label on phone. This is part of the app shell (step 1), so it is shared with the other pages.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Sections:</strong> Trips, This trip and App, in the mockup's order.</li>
+    <li><strong>Sign out:</strong> red, in the App section.</li>
+    <li><strong>Trips on phone:</strong> the current trip only, with a Switch trip row that lists the user's trips. Not all trips at once.</li>
+    <li><strong>Appearance:</strong> a row showing its value (System, Light or Dark), not an inline control.</li>
+    <li><strong>Join code:</strong> the short form, XXXX-XXXX.</li>
+    <li><strong>Desktop popover:</strong> the mockup's contents.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 9 right now.</li>
+  </ul>
 </section>
 
 <section class="step">
   <div class="step-header"><span class="step-num">10</span><h2>Edit trip</h2><span class="badge">⬜ TODO</span></div>
-  <p>Improvements for this page, planned from its screenshots (details form, trip colors, danger zone). Waiting for screenshots.</p>
+  <p>Planned from the desktop and phone screenshots of the app, and the Edit trip mockup with its delete confirmation. The Account popover in the mockup belongs to step 9 (More).</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Color previews:</strong> the app lists the eight trip colors as names, with a dot. The mockup shows each as a small preview card with a dot, a bar and an accent, so a color can be judged before it is chosen.</li>
+    <li><strong>Coordinates hint:</strong> the app labels each field "(optional, for the forecast)". The mockup says once, under the fields, "Latitude and longitude are optional. They turn on the forecast."</li>
+    <li><strong>Close and footer:</strong> the phone app uses a "Close" text link, and Save and Cancel sit in the middle of the form. The mockup uses a back arrow on phone, and Save and Cancel at the bottom. On desktop the mockup uses a modal with an X and a footer with Cancel and Save.</li>
+    <li><strong>Danger zone text:</strong> the app says "Deletes '2027-02 Japan Ski Trip' and everything in it..." and puts the name box inline on the form. The mockup says "Deleting removes everything for everyone. This can't be undone." and opens a confirmation sheet.</li>
+    <li><strong>Delete confirmation:</strong> the app has no list of what will be deleted. The mockup's sheet lists the counts ("3 guests", "6 flights and 2 todos", "Lodging, links and invite codes"), then a name box, and Keep trip.</li>
+    <li><strong>Color footnote:</strong> the app says owners and co-hosts can change colors. The mockup adds that light and dark mode stay a personal setting.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Color previews:</strong> the mockup's preview cards, with the color name under each. Reason: the preview shows what the trip will look like.</li>
+    <li><strong>Coordinates hint:</strong> one line under the fields, as in the mockup. Reason: the fields are optional together, so the hint is said once.</li>
+    <li><strong>Layout:</strong> desktop uses a modal with an X and a Cancel and Save footer. Phone uses a page with a back arrow, Save changes and Cancel full width at the bottom, then the danger zone.</li>
+    <li><strong>Danger zone:</strong> the mockup's text, with a "Delete this trip..." button that opens the confirmation sheet. The name box and the delete action live in the sheet, not on the form. Reason: the sheet shows the scale of what goes before the user confirms.</li>
+    <li><strong>Confirmation sheet:</strong> the counts list, the name box, "Delete trip and everything in it" (disabled until the name matches), and Keep trip.</li>
+    <li><strong>Color footnote:</strong> "Everyone on this trip sees these colors. Light and dark mode stay a personal setting. Save changes to apply."</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Who changes colors:</strong> owners and co-hosts only, as the app does now. Everyone sees them.</li>
+    <li><strong>Layout:</strong> desktop modal, phone page, as above.</li>
+    <li><strong>Delete flow:</strong> danger zone button opens the confirmation sheet with the counts.</li>
+    <li><strong>Who can delete:</strong> only the owner. Co-hosts and members do not see the danger zone.</li>
+    <li><strong>Dates outside the base range:</strong> the trip dates are a base range, extended by any flight or lodging outside them. Saving a date change that leaves items outside the range is allowed, with a warning that lists those items.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 10 right now.</li>
+  </ul>
 </section>
 
 <section class="step">
   <div class="step-header"><span class="step-num">11</span><h2>Join and New trip</h2><span class="badge">⬜ TODO</span></div>
-  <p>Improvements for this page, planned from its screenshots (dialogs and sheets). Waiting for screenshots.</p>
+  <p>Planned from the phone screenshots of the app's Join and New trip dialogs, and the sheets in the More mockup.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Close control:</strong> the app's dialogs close with a "Close" text link. The mockup uses an X in the header.</li>
+    <li><strong>Join subtitle:</strong> the mockup says "Enter the invite code you were sent." The app has no line explaining the field.</li>
+    <li><strong>Join field format:</strong> the mockup's placeholder is XXXX-XXXX, matching the short code. The app's placeholder is "Invite code", which does not show the format.</li>
+    <li><strong>Join button:</strong> the mockup's Join trip button is full width and disabled until a code is typed, with a Cancel button below. The app's Join button is small and always enabled, with no Cancel.</li>
+    <li><strong>New trip hint:</strong> the mockup says once, under the fields, "Latitude and longitude are optional. They turn on the forecast." The app repeats "(optional, for the forecast)" on each field.</li>
+    <li><strong>New trip buttons:</strong> the mockup has a full-width Create trip button above a full-width Cancel. The app puts Create trip and Cancel side by side, at their natural width.</li>
+    <li><strong>Timezone default:</strong> both the mockup and the app default to Asia/Tokyo, which is wrong for a generic planner.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Close control:</strong> an X in the header of both dialogs. Reason: matches the Edit trip sheet and the mockup.</li>
+    <li><strong>Join subtitle:</strong> "Enter the invite code you were sent." Reason: the user may not know where the code goes.</li>
+    <li><strong>Join field:</strong> the XXXX-XXXX placeholder, in the short form from step 8. Join trip stays disabled until a code is typed.</li>
+    <li><strong>Join errors:</strong> a code that does not match, or one that Refresh has replaced (step 8), shows "This code is no longer valid. Ask a guest for the current code." Reason: a code is replaced by Refresh, so the old one needs a clear message.</li>
+    <li><strong>New trip hint:</strong> one line under the coordinates, as in the mockup.</li>
+    <li><strong>New trip buttons:</strong> Create trip full width, then Cancel full width, on phone.</li>
+    <li><strong>Fields:</strong> the same fields as Edit trip (step 10): Name, Timezone, Start and end dates, Location, Latitude and longitude. The trip dates are the base range (step 10).</li>
+    <li><strong>Layout:</strong> phone uses a bottom sheet with a drag handle. Desktop uses a centered modal, as Edit trip does.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Close:</strong> an X in the header.</li>
+    <li><strong>Join:</strong> XXXX-XXXX placeholder, Join trip disabled until filled, Cancel below.</li>
+    <li><strong>New trip:</strong> the Edit trip fields, the single coordinates hint, and Create trip and Cancel stacked full width.</li>
+    <li><strong>Layout:</strong> bottom sheet on phone, centered modal on desktop.</li>
+    <li><strong>Timezone default:</strong> the device's timezone, not a fixed Asia/Tokyo.</li>
+    <li><strong>After Join or Create:</strong> switch to that trip, since it becomes the current trip (step 9).</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 11 right now.</li>
+  </ul>
 </section>
 
 <section class="step">
   <div class="step-header"><span class="step-num">12</span><h2>Sign in, missing trip, offline</h2><span class="badge">⬜ TODO</span></div>
-  <p>Improvements for this page, planned from its screenshots (signed-out and error screens). Waiting for screenshots.</p>
+  <p>Planned from the screenshots of the loading, forecast-error, offline, form-error and missing-trip states, on desktop and phone. No sign-in screen has been sent, so sign-in is not planned yet.</p>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Loading:</strong> placeholder blocks in the shape of the page (cards and the main block), with "Loading your trip..." under them. Reason: the layout holds still while data arrives.</li>
+    <li><strong>Forecast failure:</strong> an inline banner on desktop, and a card on phone, reading "We couldn't load the forecast" with "The weather service didn't answer. Your trip is fine. Try again in a moment." and a Try again button. The day strip shows empty tiles behind it. Reason: says the trip itself is fine, so the error is only weather.</li>
+    <li><strong>Offline:</strong> a banner at the top of the page: "You're offline. Showing saved data." Under it on the page: "Last updated today, 4:12 PM. Changes you make now won't be saved. We'll let you know when you're back online." Reason: the reader knows how old the data is.</li>
+    <li><strong>Form errors:</strong> a summary banner at the top of the form ("2 things to fix before saving"), a red border on each bad field, and the message under each one: "Enter a name for this stay", "Check-out must be after check-in". Reason: the user sees every problem at once, not one at a time.</li>
+    <li><strong>Missing trip:</strong> an icon, "We can't find that trip", "The link may be old, or you may not be a guest on this trip. Ask the trip owner for a new invite code.", then two buttons: Join with a code (primary) and Go to my trips (secondary), with Sign out below. Reason: gives the two ways out, and says what to ask for.</li>
+    <li><strong>Todos:</strong> no change. The mockup shows the normal state.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Forecast error:</strong> the copy above. The trip is shown as fine.</li>
+    <li><strong>Missing trip:</strong> the two buttons above, Join with a code first.</li>
+    <li><strong>Form errors:</strong> summary banner plus a message under each field.</li>
+    <li><strong>Offline:</strong> editing is blocked while offline. Save, add, edit and delete controls are disabled, and the offline banner says why.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li>None for step 12 right now.</li>
+  </ul>
 </section>
 
 </main>
