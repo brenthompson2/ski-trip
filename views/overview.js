@@ -3,6 +3,7 @@
 // on phones it is the Timeline segment of the Plan page.
 // Editing the trip is in Edit trip details (views/edit-trip.js), not here.
 import { localDate } from "../js/lib/time.js";
+import { avatarStyle, initials } from "../js/lib/people.js";
 
 const { ref, computed, onUnmounted } = Vue;
 
@@ -16,20 +17,6 @@ const dayNumber = (ymd) => {
 
 const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 
-// A stable pastel colour per traveller, so their avatar keeps its colour. These are the only
-// colours in the app that are not theme tokens: they identify people, not the theme (see the handoff).
-const avatarStyle = (id) => {
-  const hue = [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0);
-  return { background: `hsl(${hue} 70% 88%)`, color: `hsl(${hue} 40% 25%)` };
-};
-
-const initials = (name) =>
-  (name || "?")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join("");
 
 export default {
   name: "Overview",
