@@ -2,8 +2,8 @@
 
 <section v-if="trip" class="danger-zone">
   <h4>Danger zone</h4>
-  <p class="muted">Deletes {{ trip.name || 'this trip' }} and everything in it: guests, flights, lodging, links, todos and invite codes. This cannot be undone.</p>
-  <label>Type {{ trip.name }} to confirm
+  <p class="muted">Deletes “{{ trip.name || 'this trip' }}” and everything in it: guests, flights, lodging, links, todos and invite codes. This cannot be undone.</p>
+  <label>Type “{{ trip.name }}” to confirm
     <input v-model="confirmName" :placeholder="trip.name" autocomplete="off" aria-label="Type the trip name to confirm">
   </label>
   <p v-if="tripError" class="error">{{ tripError }}</p>
