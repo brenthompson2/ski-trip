@@ -41,14 +41,14 @@ export function flightRows(flights, members, tripTz) {
 
 // Keep rows matching all filters:
 //  text: contained in airline, flight number, or airports (case-insensitive)
-//  direction: "all", "arrival", or "departure"
+//  directions: "arrival" and/or "departure"; an empty list keeps both
 //  uids: who booked the flight; an empty list keeps everyone
-export function filterFlightRows(rows, { text = "", direction = "all", uids = [] } = {}) {
+export function filterFlightRows(rows, { text = "", directions = [], uids = [] } = {}) {
   const q = text.trim().toLowerCase();
   return rows.filter(
     (r) =>
       (!q || r.search.includes(q)) &&
-      (direction === "all" || r.direction === direction) &&
+      (!directions.length || directions.includes(r.direction)) &&
       (!uids.length || uids.includes(r.uid))
   );
 }

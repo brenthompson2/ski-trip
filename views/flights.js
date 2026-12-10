@@ -48,7 +48,7 @@ export default {
 
     // Filters: direction, guests, and a text search. They all apply together.
     const flightTextFilter = ref("");
-    const flightDirFilter = ref("all");
+    const flightDirFilter = ref([]);
     const flightUserFilter = ref([]);
     const flightFiltersOpen = ref(false);
     const flightSort = ref({ key: "departs", dir: "asc" });
@@ -56,7 +56,7 @@ export default {
     const filteredRows = computed(() =>
       filterFlightRows(allRows.value, {
         text: flightTextFilter.value,
-        direction: flightDirFilter.value,
+        directions: flightDirFilter.value,
         uids: flightUserFilter.value,
       })
     );
@@ -79,7 +79,6 @@ export default {
     const arrivalCount = computed(() => countOf((r) => r.direction === "arrival"));
     const departureCount = computed(() => countOf((r) => r.direction === "departure"));
     const dirChips = computed(() => [
-      { key: "all", label: "All", count: allRows.value.length },
       { key: "arrival", label: "Arrivals", count: arrivalCount.value },
       { key: "departure", label: "Departures", count: departureCount.value },
     ]);
@@ -100,10 +99,11 @@ export default {
     }
     const sortArrow = (key) =>
       flightSort.value.key !== key ? "" : flightSort.value.dir === "asc" ? " ▲" : " ▼";
-    // A guest chip toggles that guest in the filter. No guests selected means everyone.
+    // A chip toggles its value in a filter. No chips selected in a group means everything in it.
+    const toggleIn = (list, value) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
+    const toggleDir = (key) => (flightDirFilter.value = toggleIn(flightDirFilter.value, key));
     function toggleUser(uid) {
-      const ids = flightUserFilter.value;
-      flightUserFilter.value = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
+      flightUserFilter.value = toggleIn(flightUserFilter.value, uid);
     }
 
     function editFlight(f) {
@@ -185,6 +185,7 @@ export default {
       sortBy,
       sortArrow,
       toggleUser,
+      toggleDir,
       timeZones: TIME_ZONES,
       myUid,
       nameOf,

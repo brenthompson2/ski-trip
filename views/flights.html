@@ -59,9 +59,9 @@
           v-for="c in dirChips"
           :key="c.key"
           type="button"
-          :class="['chip', { on: flightDirFilter === c.key }]"
-          :aria-pressed="flightDirFilter === c.key ? 'true' : 'false'"
-          @click="flightDirFilter = c.key"
+          :class="['chip', { on: flightDirFilter.includes(c.key) }]"
+          :aria-pressed="flightDirFilter.includes(c.key) ? 'true' : 'false'"
+          @click="toggleDir(c.key)"
         >{{ c.label }} <span class="chip-count">{{ c.count }}</span></button>
       </div>
     </div>
