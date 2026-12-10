@@ -133,60 +133,185 @@
     <span>⬜ TODO</span>
   </div>
   <ul class="status-list">
-    <li><span class="status-icon">⬜</span> <strong>16. Improve website UX</strong></li>
-    <li><span class="status-icon">⬜</span> <strong>17. Trip theme and cover image</strong></li>
+    <li><span class="status-icon">✅</span> <strong>16. Design a fresh UX markup</strong></li>
+    <li><span class="status-icon">🔄</span> <strong>17. Plan the steps for applying the new UX design</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>18. Save the design handoff in the repo</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>19. Design tokens, Alpine palette, and light/dark/system theme</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>20. Desktop shell: sidebar</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>21. Phone shell: bottom tab bar and Plan</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>22. Phone More menu</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>23. Edit trip modal with Danger zone</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>24. Remove the Admin tab</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>25. Overview page</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>26. Flights page</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>27. Lodging page</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>28. Todos page</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>29. Links page</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>30. Weather page: waiting state, forecast strip, errors</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>31. Weather page: hourly charts</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>32. Guests page</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>33. Join a trip and New trip dialogs</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>34. Offline, trip not found, and save-failed states</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>35. Trip colors: palette picker and rules</strong></li>
+    <li><span class="status-icon">⬜</span> <strong>36. Accessibility and visual pass</strong></li>
   </ul>
 </section>
 
 <section class="step">
-  <div class="step-header"><span class="step-num">16</span><h2>Improve website UX</h2><span class="badge">⬜ TODO</span></div>
-  <p>Make the app feel like one streamlined surface. Adding and editing should happen on the card the data lives on, not in a separate form far from it. Design the pattern once, then apply it to every entity page.</p>
-  <div class="label">Steps</div>
-  <ol>
-    <li><strong>Inline editing:</strong> editing an entry turns its card into an editor in place. The fields appear where the text was, with the same layout, so the user sees what they are changing. Save and cancel are icons on the card's top-right, matching the edit and delete icons from the last pass.</li>
-    <li><strong>Inline add:</strong> "+ Add" inserts a blank card at the top of the list, already in edit mode. Saving turns it into a normal card. Cancel removes it. The add button stays where it is, so nothing jumps.</li>
-    <li><strong>One editor at a time:</strong> opening another card's editor closes the current one. Unsaved changes are kept in the card until the user saves or cancels, and the app asks before discarding them.</li>
-    <li><strong>Keyboard:</strong> Enter saves, Escape cancels, and focus moves into the first field when an editor opens.</li>
-    <li><strong>Delete in place:</strong> delete shows a small "Delete? Yes / No" row on the card instead of acting straight away. This replaces the trash icon's immediate action.</li>
-    <li><strong>Apply to every entity:</strong> flights, lodging, links, and todos use the same card editor. Flights and lodging keep their timezone fields, shown inside the card with the zone labelled.</li>
-    <li><strong>Shared pattern:</strong> put the card editor, its icon buttons, and the delete confirm in one helper used by all four pages, so each page only supplies its fields.</li>
-    <li><strong>Visual pass:</strong> review spacing, tap targets (at least 44px), and the empty states on a phone-width screen, and fix anything that looks cramped.</li>
-  </ol>
-  <div class="label">Notes</div>
+  <div class="step-header"><span class="step-num">16</span><h2>Design a fresh UX markup</h2><span class="badge done">✅ Done</span></div>
+  <p>The new design was made in Claude Design as the canvas <a href="https://claude.ai/artifact/2DyukgCHkd4UqcPMpXT9A8">Trips by BT — Next-gen GUI mockups</a>. It covers the phone and desktop layouts for every page, the states, the eight color palettes in light and dark, and the build order. A written summary of the canvas, called the handoff, is saved in the repo in Step 18.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">17</span><h2>Plan the steps for applying the new UX design</h2><span class="badge progress">🔄 In progress</span></div>
+  <p>Apply the canvas to the app one slice at a time. Each step below is one pull request. Every step ships a working app on phone and desktop, so the app is never half-redesigned between merges.</p>
+  <div class="label">Rules for every step</div>
   <ul>
-    <li>Do this after Step 12 (templates), so the shared card editor lives in its own template file rather than in the one big page.</li>
-    <li>The data does not change. Writes still go through the same Firestore calls and rules, so no rules changes are needed.</li>
-    <li>Check the two-account behavior still holds after the change: other members' cards must not show edit or delete controls.</li>
+    <li>The app works end to end after the step. No page is left half old and half new.</li>
+    <li>No build step and no new dependencies. Plain CSS variables, no preprocessor.</li>
+    <li>Every color is a <code>var(--…)</code>. No hard-coded hex in views, except the pastel guest avatars.</li>
+    <li>Check the two-account behavior on any step that shows or changes shared data. Other members must not see edit or delete controls they cannot use.</li>
+    <li>Rules changes are called out in their step, and deployed before the UI that depends on them.</li>
+    <li>Commit each step on its own once it is done and checked.</li>
   </ul>
-  <p class="done-when"><strong>Done when:</strong> adding and editing a flight, lodging, link, or todo happens on its card without leaving the list; Escape, Enter, and the inline delete confirm work the same everywhere; and the controls are comfortable to tap on a phone.</p>
+  <div class="label">How the old plan changes</div>
+  <ul>
+    <li>The old Step 16 (inline card editing, delete with Yes/No) is replaced by the canvas. The canvas shows the Edit trip dialog but does not say how flights, lodging, links, and todos are edited. See the open questions.</li>
+    <li>The old Step 17 is split. The palette part is Step 35, using the canvas palette names (alpine, passport, lagoon, and so on) in place of the indigo, vermilion, washi, and matcha set. The cover image is not in the canvas. See the note after Step 36.</li>
+  </ul>
+  <div class="label">Open questions</div>
+  <ul>
+    <li><strong>How entries are edited:</strong> does each page edit inline on its card, or in a dialog like Edit trip? Check the canvas before Steps 26 to 29.</li>
+    <li><strong>Offline:</strong> is Firestore offline persistence turned on? Step 34 assumes it.</li>
+    <li><strong>Palette visibility:</strong> can guests see which palette a trip uses, or only the result? Step 35 assumes only the result.</li>
+    <li><strong>Trip switching:</strong> where does the switcher go on desktop when a user has many trips? The canvas shows a single button at the top of the sidebar.</li>
+  </ul>
+  <p class="done-when"><strong>Done when:</strong> the steps below cover the whole canvas, each one is small enough to review as one pull request, and the open questions are answered or accepted as assumptions.</p>
 </section>
 
 <section class="step">
-  <div class="step-header"><span class="step-num">17</span><h2>Trip theme and cover image</h2><span class="badge">⬜ TODO</span></div>
-  <p>Let the trip's owner choose a color scheme and a cover image for the trip. The theme applies to that trip's pages and to the trip picker, so each trip looks like its own.</p>
-  <div class="label">Steps</div>
-  <ol>
-    <li><strong>Data:</strong> add a <code>theme</code> map to <code>trips/{tripId}</code>: <code>palette</code> (a key from a fixed list of palettes, such as the current indigo, vermilion, washi, and matcha set plus a few more) and <code>coverUrl</code> (an https link, or empty for none).</li>
-    <li><strong>Palettes:</strong> define the palette list in <code>js/themes.js</code>. Each palette sets the same CSS variables the app already uses (<code>--indigo</code>, <code>--vermilion</code>, <code>--washi</code>, <code>--matcha</code>, <code>--sumi</code>, <code>--muted</code>), so no page needs changes.</li>
-    <li><strong>Apply:</strong> when a trip loads, set those variables on the root element. Switching trips in the Step 15 dropdown switches the theme too.</li>
-    <li><strong>Cover:</strong> show the cover image as a banner at the top of the Overview tab, with the trip name over it. Use a fixed height, <code>object-fit: cover</code>, and a plain background if the image fails to load.</li>
-    <li><strong>Owner form:</strong> on the Overview tab, the owner sees an "Edit theme" button that opens a small form: palette picker with a live preview, and a cover URL field. Validate that the URL starts with <code>https://</code> before saving.</li>
-    <li><strong>Contrast check:</strong> each palette must pass a contrast check for its text on its background, so the theme is still readable. Check this when the palette list is written, not at runtime.</li>
-  </ol>
+  <div class="step-header"><span class="step-num">18</span><h2>Save the design handoff in the repo</h2><span class="badge">⬜ TODO</span></div>
+  <p>Copy the handoff into <code>docs/design/handoff.md</code> so the build steps can point at a file in the repo. Put a link to the canvas at the top, and link the file from this plan.</p>
+  <p class="done-when"><strong>Done when:</strong> the handoff is in the repo, this plan links to it, and no app code has changed.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">19</span><h2>Design tokens, Alpine palette, and light/dark/system theme</h2><span class="badge">⬜ TODO</span></div>
+  <p>Replace the colors in <code>css/styles.css</code> with the handoff's variable set, using its names. Only the Alpine palette is defined in this step. Put <code>data-theme</code> and <code>data-palette</code> on the root element, with Alpine as the default. Add a theme button to the existing header that cycles System, Light, and Dark. Store the choice in local storage. System follows <code>prefers-color-scheme</code>.</p>
+  <p class="done-when"><strong>Done when:</strong> every page renders in Alpine light and dark, the choice survives a reload, and System follows the device setting.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">20</span><h2>Desktop shell: sidebar</h2><span class="badge">⬜ TODO</span></div>
+  <p>At 900px and wider, replace the top tabs with a 248px sidebar. The trip switcher from Step 15 moves to the top of the sidebar. The nav lists Overview, Flights, Lodging, Todos, Links, Weather, and Guests, plus Admin until Step 24. The bottom of the sidebar has the account row: avatar, sign out, and the theme button. Below 900px the existing tabs stay as they are.</p>
+  <p class="done-when"><strong>Done when:</strong> every sidebar item opens its page, the trip switcher still changes trips, and sign out works from the sidebar.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">21</span><h2>Phone shell: bottom tab bar and Plan</h2><span class="badge">⬜ TODO</span></div>
+  <p>Below 900px, add a bottom tab bar with Overview, Plan, Todos, Weather, and More. Each item is at least 44px tall. Plan is a new page with a segmented control for Timeline, Flights, and Stays. It reuses the existing views. On phones, Flights and Lodging are reached only through Plan. More shows Links, Guests, and sign out for now. Step 22 fills it in.</p>
+  <p class="done-when"><strong>Done when:</strong> each Plan segment shows the same content as the old page, the tab bar is hidden on desktop, and the phone layout has no horizontal scroll.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">22</span><h2>Phone More menu</h2><span class="badge">⬜ TODO</span></div>
+  <p>More lists Switch trip (with Join a trip and New trip), Guests, Links, Edit trip details (added in Step 23), Appearance, and Sign out. Appearance holds the theme choice from Step 19, so phones no longer need the header button.</p>
+  <p class="done-when"><strong>Done when:</strong> every More item works on a phone, and changing Appearance changes the theme right away.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">23</span><h2>Edit trip modal with Danger zone</h2><span class="badge">⬜ TODO</span></div>
+  <p>Move trip editing off the Overview page into a modal on desktop and a sheet on phones. Fields: name, timezone, start and end dates, location, and optional latitude and longitude (these turn on the forecast). Only the owner sees it. A Danger zone at the bottom moves delete trip here from the Admin tab. The delete button stays disabled until the user types the exact trip name. The confirmation lists what is deleted: guests, flights, todos, lodging, links, and invite codes.</p>
+  <p class="done-when"><strong>Done when:</strong> the owner can edit and delete from this modal, a guest sees neither the Danger zone nor any edit controls, and the Edit action is gone from Overview.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">24</span><h2>Remove the Admin tab</h2><span class="badge">⬜ TODO</span></div>
+  <p>Before deleting anything, list what <code>views/admin.js</code> does today and confirm each item has a new home from Steps 22, 23, or 32. Then remove <code>views/admin.html</code>, <code>views/admin.js</code>, and every Admin nav entry.</p>
+  <p class="done-when"><strong>Done when:</strong> no Admin entry remains, every former admin action works from its new home, and the two-account check passes.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">25</span><h2>Overview page</h2><span class="badge">⬜ TODO</span></div>
+  <p>Build the hero card with the countdown, the location, and the traveler avatars. On desktop, the timeline sits inside Overview. On phones, the timeline is the Plan page's Timeline segment. Add loading and error states as in the canvas.</p>
+  <p class="done-when"><strong>Done when:</strong> the hero shows real trip data on both layouts, and the countdown is correct before, during, and after the trip.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">26</span><h2>Flights page</h2><span class="badge">⬜ TODO</span></div>
+  <p>Show "My flights" as boarding-pass cards on both layouts. On desktop, add the All-flights table with a filter, built on the grid from Step 14. Color-code arrivals and departures with the depart and brand tokens, and also label them in text so color is not the only cue.</p>
+  <p class="done-when"><strong>Done when:</strong> both layouts show the same flights, the filter works, and arrivals and departures are clear without color.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">27</span><h2>Lodging page</h2><span class="badge">⬜ TODO</span></div>
+  <p>Add the "Nights covered" bar and an empty state with an Add a stay button. Stays are added and edited in a sheet on phones and a dialog on desktop. Keep the timezone fields from the old plan, shown with the zone labelled.</p>
+  <p class="done-when"><strong>Done when:</strong> a stay can be added and edited on both layouts, and the nights bar matches the trip dates.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">28</span><h2>Todos page</h2><span class="badge">⬜ TODO</span></div>
+  <p>Add the progress ring and the hide-completed toggle. On phones, show a list. On desktop, show a table of everyone's todos. Checkboxes keep their existing rules.</p>
+  <p class="done-when"><strong>Done when:</strong> the ring matches the completed count, hide-completed works on both layouts, and the two-account check passes.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">29</span><h2>Links page</h2><span class="badge">⬜ TODO</span></div>
+  <p>Group links by name on both layouts. The add form gets a group chooser that offers existing groups and a new one. Add the empty state and the sample state.</p>
+  <p class="done-when"><strong>Done when:</strong> a link can be added to an existing group or a new one, and the groups show on both layouts.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">30</span><h2>Weather page: waiting state, forecast strip, errors</h2><span class="badge">⬜ TODO</span></div>
+  <p>Before the forecast window opens, show "Forecast opens &lt;date&gt;". Inside the window, show the 12-day strip. On a failed fetch, show an inline alert with Try again, and say that the trip data is fine.</p>
+  <p class="done-when"><strong>Done when:</strong> the waiting state shows the correct date, the strip shows the forecast on both layouts, and Try again recovers from a failed fetch.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">31</span><h2>Weather page: hourly charts</h2><span class="badge">⬜ TODO</span></div>
+  <p>Add the hourly chart for the day picked in the strip. It must fit a phone-width screen.</p>
+  <p class="done-when"><strong>Done when:</strong> the chart shows for every day in the forecast and reads correctly at 390px wide.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">32</span><h2>Guests page</h2><span class="badge">⬜ TODO</span></div>
+  <p>Show travelers with their roles, invite codes, ownership transfer, and leave trip. Non-owners see no manager controls.</p>
+  <p class="done-when"><strong>Done when:</strong> the two-account check passes for every control on the page.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">33</span><h2>Join a trip and New trip dialogs</h2><span class="badge">⬜ TODO</span></div>
+  <p>Both are sheets on phones and dialogs on desktop. Join takes an invite code. A wrong code shows an error and leaves the dialog open. New trip shows field errors in the form summary.</p>
+  <p class="done-when"><strong>Done when:</strong> both dialogs work on both layouts, and an error never closes the dialog.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">34</span><h2>Offline, trip not found, and save-failed states</h2><span class="badge">⬜ TODO</span></div>
+  <p>Add three shared states. Offline: a banner reads "You're offline. Showing saved data.", saved data stays visible, writes are disabled, and a note says changes will not save. Trip not found or no access: a full page with Join with a code, Go to my trips, and Sign out. Save failed: a toast with Retry, and the optimistic change is rolled back.</p>
+  <p class="done-when"><strong>Done when:</strong> each state can be reproduced (turn off the network, open a trip that does not exist, make a write fail), and each one recovers as described.</p>
+</section>
+
+<section class="step">
+  <div class="step-header"><span class="step-num">35</span><h2>Trip colors: palette picker and rules</h2><span class="badge">⬜ TODO</span></div>
+  <p>Define all eight palettes from the handoff in <code>css/styles.css</code>, in light and dark. Read a <code>palette</code> field from <code>trips/{tripId}</code>, falling back to Alpine when it is missing, and apply it when a trip loads and when the user switches trips. The owner gets a palette picker in Edit trip, with a live preview.</p>
   <div class="label">Rules changes</div>
   <ul>
-    <li><code>trips/{tripId}</code> update: the owner can change <code>theme</code>. Co-hosts cannot, so add <code>theme</code> to the list of fields co-hosts may not change, alongside <code>ownerUid</code> and <code>memberUids</code>.</li>
-    <li>Admins can change the theme too, as part of Step 15's trip admin.</li>
+    <li>Only the owner can write <code>palette</code>. Everyone else, including co-hosts, is refused.</li>
+    <li>Deploy the rules first, and check that a non-owner write is refused before the picker ships.</li>
   </ul>
-  <div class="label">Notes</div>
-  <ul>
-    <li><strong>Cover images are links, not uploads.</strong> Uploading files needs Firebase Storage, and new Storage buckets may require the Blaze plan, which this project avoids. Users paste a link to an image they have the right to use. Check Storage's current pricing before changing this.</li>
-    <li>Hotlinked images can break or be removed by their host. The page shows the plain background when the image fails, so a broken link doesn't break the layout.</li>
-    <li>Only https links are allowed, so a cover can't load insecure content on the GitHub Pages site.</li>
-  </ul>
-  <p class="done-when"><strong>Done when:</strong> the owner sets a palette and a cover link, the Overview tab and the trip picker show them, a co-host can't change the theme, and a link that fails to load leaves the page usable.</p>
+  <p class="done-when"><strong>Done when:</strong> the owner's palette choice shows for other members on their next load, a non-owner write is refused by the rules, and a trip with no <code>palette</code> field shows Alpine.</p>
 </section>
 
+<section class="step">
+  <div class="step-header"><span class="step-num">36</span><h2>Accessibility and visual pass</h2><span class="badge">⬜ TODO</span></div>
+  <p>On a real build, check the contrast of every palette in light and dark. Check that every interactive element has a visible <code>:focus-visible</code> ring, every tap target is at least 44px, animations stop under <code>prefers-reduced-motion</code>, and the empty states look right at phone width. Recheck the Lagoon dark hero circle if the hero layout puts text over it.</p>
+  <p class="done-when"><strong>Done when:</strong> each check has been run on a phone and a desktop, and each finding is either fixed or written down here with a reason.</p>
+</section>
+
+<section class="notes">
+  <h2>Not in the canvas</h2>
+  <p><strong>Trip cover image.</strong> The old plan's cover banner is not in the canvas. Decide after Step 36 whether to keep it. If it stays, it becomes its own step: an https-only link field, cover image as a banner on Overview, and the plain background when the image fails. Cover images are links, not uploads, because uploads need Firebase Storage.</p>
+</section>
 
 </main>
 </body>
