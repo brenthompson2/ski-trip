@@ -21,10 +21,13 @@ export default {
       Boolean(trip.value && trip.value.location && trip.value.location.latitude != null)
     );
 
-    // Trip dates come from the flights and lodging entries, in trip-local dates.
+    // The trip's own dates are the base range. Flights and lodging can extend it, so the range
+    // runs from the earliest date to the latest across all of them.
     const weatherRange = computed(() => {
       const tz = tripTz.value;
       const dates = [];
+      if (trip.value && trip.value.startDate) dates.push(trip.value.startDate);
+      if (trip.value && trip.value.endDate) dates.push(trip.value.endDate);
       for (const f of flights.value) {
         dates.push(localDate(zonedToUtc(f.departLocal, f.departTz), tz));
         dates.push(localDate(zonedToUtc(f.arriveLocal, f.arriveTz), tz));

@@ -100,6 +100,7 @@
             <option v-if="isAdmin" value="__new">New trip…</option>
           </select>
         </span>
+        <button v-if="canEdit" type="button" class="sidebar-edit" @click="openEditTrip">Edit trip details</button>
         <nav class="sidebar-nav">
           <button
             v-for="view in views"
@@ -167,6 +168,7 @@
               @click="switchTrip(t.id)"
             >{{ t.name }}</button>
             <button type="button" class="more-item" @click="openTripDialog('join')">Join a trip…</button>
+            <button v-if="canEdit" type="button" class="more-item" @click="openEditTrip">Edit trip details</button>
             <button v-if="isAdmin" type="button" class="more-item" @click="openTripDialog('new')">New trip…</button>
 
             <h3 class="more-heading">Pages</h3>
@@ -219,6 +221,16 @@
           <p v-if="joinError" class="error">{{ joinError }}</p>
         </template>
         <trip-form v-else mode="create" :done="closeDialog" />
+      </div>
+    </div>
+
+    <div v-if="editTripOpen" class="dialog-backdrop" @click.self="closeEditTrip">
+      <div class="dialog" role="dialog" aria-label="Edit trip details">
+        <div class="card-head">
+          <h3>Edit trip</h3>
+          <button type="button" class="linklike" @click="closeEditTrip">Close</button>
+        </div>
+        <edit-trip :done="closeEditTrip" />
       </div>
     </div>
   </div>
