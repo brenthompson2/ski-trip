@@ -1,6 +1,7 @@
 // Timeline: the travel timeline. Flights and stays are laid out per member on a shared day axis.
 // Not a tab of its own. The Overview page and the Plan page both show it.
 import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
+import { stayTz, stayLocalForTimeline, stayText } from "../js/lib/lodging.js";
 import { dayLabel } from "../js/store.js";
 
 const { ref, computed } = Vue;
@@ -31,12 +32,12 @@ export default {
         });
       }
       for (const l of lodging.value) {
+        const tz = stayTz(l, tripTz.value);
         out.push({
           key: l.id, kind: "lodging", uid: l.uid, data: l, label: l.propertyName,
-          start: zonedToUtc(l.checkInLocal, l.checkInTz),
-          end: zonedToUtc(l.checkOutLocal, l.checkOutTz),
-          when: l.checkInLocal.replace("T", " ") + " (" + l.checkInTz + ") → " +
-                l.checkOutLocal.replace("T", " ") + " (" + l.checkOutTz + ")",
+          start: zonedToUtc(stayLocalForTimeline(l.checkInLocal, "in"), tz),
+          end: zonedToUtc(stayLocalForTimeline(l.checkOutLocal, "out"), tz),
+          when: stayText(l.checkInLocal) + " → " + stayText(l.checkOutLocal) + " (" + tz + ")",
         });
       }
       return out;

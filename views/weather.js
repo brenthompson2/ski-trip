@@ -33,8 +33,9 @@ export default {
         dates.push(localDate(zonedToUtc(f.arriveLocal, f.arriveTz), tz));
       }
       for (const l of lodging.value) {
-        dates.push(localDate(zonedToUtc(l.checkInLocal, l.checkInTz), tz));
-        dates.push(localDate(zonedToUtc(l.checkOutLocal, l.checkOutTz), tz));
+        // A stay's dates are already calendar dates, so the date part is what counts.
+        if (l.checkInLocal) dates.push(l.checkInLocal.slice(0, 10));
+        if (l.checkOutLocal) dates.push(l.checkOutLocal.slice(0, 10));
       }
       if (!dates.length) return null;
       dates.sort();
