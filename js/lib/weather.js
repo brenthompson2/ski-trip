@@ -72,7 +72,8 @@ export function chartAxes(rows) {
   return {
     temp: fromTo(tLo, tHi, (v) => Math.round(v) + "°"),
     wind: fromTo(wLo, wHi, (v) => String(Math.round(v))),
-    precip: [pHi, pHi / 2, 0].map((v) => v.toFixed(2)),
+    // With no rain all day, one "0" at the baseline says it; repeated "0.00" labels add nothing.
+    precip: pHi === 0 ? ["", "", "0"] : [pHi, pHi / 2, 0].map((v) => v.toFixed(2)),
   };
 }
 
