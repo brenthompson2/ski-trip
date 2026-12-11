@@ -1224,7 +1224,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .stay-empty { text-align: center; padding: 1.5rem 1rem; border: 1px dashed var(--line-strong); border-radius: 12px; }
 .stay-empty h4 { margin: 0.5rem 0 0.25rem; }
 .stay-empty .empty-icon { width: 2rem; height: 2rem; color: var(--muted); }
-.stay-empty .add-btn { width: auto; margin-top: 0.75rem; padding: 0.4rem 1rem; }
+.stay-empty .add-btn { width: 100%; max-width: none; margin-top: 1rem; padding: 0.7rem 1rem; }
 .empty { padding: 0.5rem 0 1rem; }
 
 /* Todos: progress ring for my todos. The ring is a stroke, so its colour is a theme token. */
