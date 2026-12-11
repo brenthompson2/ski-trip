@@ -8,8 +8,14 @@ const { ref, computed, watch } = Vue;
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+// The device's timezone, so a new trip defaults to where the planner is; UTC when it is not in the list.
+const deviceTz = () => {
+  const z = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return TIME_ZONES.includes(z) ? z : "UTC";
+};
+
 const emptyForm = () => ({
-  name: "", startDate: "", endDate: "", timezone: "Asia/Tokyo", locationName: "", latitude: "", longitude: "",
+  name: "", startDate: "", endDate: "", timezone: deviceTz(), locationName: "", latitude: "", longitude: "",
   palette: DEFAULT_PALETTE,
 });
 
@@ -58,7 +64,7 @@ export default {
         name: t.name || "",
         startDate: t.startDate || "",
         endDate: t.endDate || "",
-        timezone: t.timezone || "Asia/Tokyo",
+        timezone: t.timezone || deviceTz(),
         locationName: loc.name || "",
         latitude: loc.latitude ?? "",
         longitude: loc.longitude ?? "",

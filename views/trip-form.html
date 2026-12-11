@@ -1,4 +1,4 @@
-<form class="form" :class="{ 'edit-form': mode === 'edit' }" novalidate @submit.prevent="save">
+<form class="form trip-form" novalidate @submit.prevent="save">
   <div v-if="errorList.length" class="form-summary" role="alert">
     <strong>{{ summary }}</strong>
     <ul>

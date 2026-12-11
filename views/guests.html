@@ -1,5 +1,4 @@
 <p class="muted count-line">{{ countLine }}</p>
-<button v-if="canEdit" type="button" class="add-btn page-add" @click="inviteGuest">+ Invite guest</button>
 <p v-if="adminError" class="error">{{ adminError }}</p>
 
 <div class="guests-cols">
@@ -50,7 +49,12 @@
           <button type="button" class="add-btn secondary" @click="refreshInvite">Refresh</button>
         </div>
       </template>
-      <p v-else class="muted">No invite code yet. Use Invite guest to make one.</p>
+      <template v-else>
+        <p class="muted">No invite code yet.</p>
+        <div class="invite-actions">
+          <button type="button" class="add-btn" @click="refreshInvite">Make code</button>
+        </div>
+      </template>
       <p class="muted">Refresh makes a new code. The old one stops working.</p>
       <p v-if="inviteError" class="error">{{ inviteError }}</p>
     </section>
