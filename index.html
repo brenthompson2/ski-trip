@@ -49,14 +49,7 @@
           </svg>
         </button>
         <h1 class="header-title">
-          <span v-if="user && (tripOptions.length || isAdmin)" class="trip-select">
-            <select :value="currentTripId" class="trip-title" aria-label="Trip" @change="pickTrip">
-              <option v-for="t in tripOptions" :key="t.id" :value="t.id">{{ t.name }}</option>
-              <option value="__join">Join a trip…</option>
-              <option v-if="isAdmin" value="__new">New trip…</option>
-            </select>
-          </span>
-          <template v-else>{{ trip && trip.name ? trip.name : title }}</template>
+          {{ trip && trip.name ? trip.name : title }}
         </h1>
         <div v-if="user" class="user-menu">
           <button
@@ -127,13 +120,7 @@
       <!-- Wide screens: the sidebar replaces the header and the tab strip (see css/styles.css). -->
       <aside class="sidebar" aria-label="Trip navigation">
         <div class="sidebar-brand"><span class="brand-dot" aria-hidden="true"></span>Trips by BT</div>
-        <span class="trip-select">
-          <select :value="currentTripId" class="trip-title" aria-label="Trip" @change="pickTrip">
-            <option v-for="t in tripOptions" :key="t.id" :value="t.id">{{ t.name }}</option>
-            <option value="__join">Join a trip…</option>
-            <option v-if="isAdmin" value="__new">New trip…</option>
-          </select>
-        </span>
+        <p class="sidebar-trip-name">{{ tripName }}</p>
         <button v-if="canEdit && currentView !== 'Overview'" type="button" class="sidebar-edit" @click="openEditTrip">Edit trip details</button>
         <nav class="sidebar-nav">
           <button

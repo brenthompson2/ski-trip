@@ -110,37 +110,6 @@ body {
 .header-bar { display: grid; grid-template-columns: 2.25rem 1fr 2.25rem; align-items: center; }
 .header-title { grid-column: 2; margin: 0; font-size: 1.5rem; text-align: center; min-width: 0; }
 /* Wraps the trip select so the chevron can be drawn in the text colour (a mask, not a coloured image). */
-.trip-select { position: relative; display: inline-block; max-width: 100%; color: var(--on-brand); }
-.trip-select::after {
-  content: "";
-  position: absolute;
-  right: 0.3rem;
-  top: 50%;
-  width: 0.75rem;
-  height: 0.5rem;
-  margin-top: -0.25rem;
-  background: currentColor;
-  pointer-events: none;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
-}
-.trip-title {
-  font: inherit;
-  font-weight: 700;
-  max-width: 100%;
-  padding: 0.1rem 1.4rem 0.1rem 0.4rem;
-  border: 0;
-  border-radius: 6px;
-  background-color: transparent;
-  color: var(--on-brand);
-  text-align: center;
-  text-align-last: center;
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-}
-.trip-title:focus-visible { outline: 2px solid var(--on-brand); outline-offset: 2px; }
-.trip-title option { color: var(--ink); background: var(--surface); font-weight: 400; }
 .theme-btn { grid-column: 1; justify-self: start; }
 .user-menu { grid-column: 3; justify-self: end; position: relative; }
 .user-btn,
@@ -877,20 +846,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   .sidebar ~ main { margin-left: 248px; }
 }
 
-.sidebar .trip-select { display: block; width: 100%; }
-.sidebar .trip-title {
-  width: 100%;
-  padding: 0.5rem 1.6rem 0.5rem 0.5rem;
-  font-size: 1.05rem;
-  text-align: left;
-  text-align-last: left;
-  background-color: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-}
-.sidebar .trip-title option { color: var(--ink); background: var(--surface); }
-.sidebar .trip-select::after { color: var(--ink); right: 0.5rem; }
+
+.sidebar-trip-name { margin: 0; padding: 0.5rem; font-size: 1.05rem; font-weight: 700; }
 
 .sidebar-nav { display: flex; flex-direction: column; gap: 0.25rem; }
 .sidebar-nav button {

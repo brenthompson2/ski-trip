@@ -85,16 +85,6 @@ const app = createApp({
       MORE_PAGES.filter((name) => visiblePages.value.some((p) => p.name === name))
     );
 
-    // The trip dropdown's special entries open a dialog; the select itself keeps showing the current trip.
-    function pickTrip(e) {
-      const value = e.target.value;
-      if (value === "__join" || value === "__new") {
-        openTripDialog(value === "__join" ? "join" : "new");
-        e.target.value = store.currentTripId.value ?? "";
-        return;
-      }
-      store.selectTrip(value);
-    }
     const closeDialog = () => (tripDialog.value = null);
 
     // The sidebar shows whenever the trip view does (the same conditions as the template's v-else).
@@ -207,7 +197,6 @@ const app = createApp({
       userMenuOpen,
       userInitials,
       tripDialog,
-      pickTrip,
       closeDialog,
       joinFromDialog,
       showSidebar,
