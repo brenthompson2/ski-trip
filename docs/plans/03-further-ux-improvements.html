@@ -329,11 +329,11 @@
     <li><strong>One add button:</strong> top right on desktop, and the header + on phone.</li>
     <li><strong>Phone toggle and groups:</strong> Mine and Everyone toggle, then TO DO and DONE groups, as in the mockup.</li>
     <li><strong>Who can tick a todo:</strong> an admin can tick any todo. Anyone else can tick only the todos they created. The status pill in the Everyone table is read-only for the rest.</li>
-    <li><strong>User filter on the desktop table:</strong> keep the Everyone dropdown, to match the guest filter on Flights.</li>
+    <li><strong>User filter on the desktop table:</strong> person chips above the table, with a count each, to match the guest chips on Flights. This replaces the Everyone dropdown, which was decided earlier and changed when Flights moved to chips.</li>
   </ul>
   <div class="label">Bug</div>
   <ul>
-    <li><strong>User filter is broken:</strong> the Everyone dropdown on the desktop table does not filter the list, as reported. The same filter on Flights is also broken. Fix both in the same step, since they share the filter. Not yet traced in the code.</li>
+    <li><strong>User filter is broken:</strong> the Everyone dropdown on the desktop table did not filter, as reported. Reading the code, the filter logic and its tests are correct, so the cause was not found. The dropdown is replaced with chips, as on Flights. The user has not yet confirmed the fix. The Flights filter is the same case.</li>
   </ul>
   <div class="label">Decisions needed</div>
   <ul>
