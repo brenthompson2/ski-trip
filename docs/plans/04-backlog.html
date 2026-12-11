@@ -140,6 +140,7 @@
     <li><span class="status-icon">⬜</span> <strong><a href="#page-4">4. Guest headshots</a></strong>: show each guest's Google profile photo. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-5">5. Weather per location</a></strong>: forecast for where the group is each day, from lodging or excursions. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-6">6. Viewer role</a></strong>: invite people to see a trip's data, read-only. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-7">7. Admin access to lodging</a></strong>: admins add, edit, and delete stays on trips they are not on. Planned; decisions needed.</li>
   </ul>
 </section>
 
@@ -293,6 +294,29 @@
     <li><strong>Upgrades:</strong> can a viewer be promoted to member by the owner or a co-host without a new invite?</li>
     <li><strong>Leaving:</strong> can a viewer leave the trip on their own, as a member can?</li>
     <li><strong>Invite choice:</strong> one code per role (a viewer code and a member code), or one code whose role is picked by the person who joins?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-7">
+  <div class="step-header"><span class="step-num">7</span><h2>Admin access to lodging</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: as an admin, add, edit, and delete lodging for a trip I am not part of (not a member, co-host, or owner).</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Rules require membership:</strong> the lodging rules in <code>firestore.rules</code> allow create, update, and delete only for members. An admin who is not on the trip is refused, even though the app's <code>canManage</code> lets admins edit any stay.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Create:</strong> allow an admin to create a stay on any trip, as their own entry (the existing author check stays).</li>
+    <li><strong>Update and delete:</strong> allow an admin to edit or delete any stay, the same way the update rule already lets admins change entries they did not write. Members keep their current rules.</li>
+    <li><strong>Test:</strong> run the rules in the Firestore emulator for an admin outside the trip, a member, and a non-member, for each of create, update, and delete.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Scope:</strong> lodging only. Flights, links, and todos have the same membership rule and are a separate item if wanted.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Other collections:</strong> should flights, links, and todos get the same admin access in the same change, or wait for their own item?</li>
   </ul>
 </section>
 
