@@ -193,7 +193,7 @@
         <tbody>
           <tr v-for="r in tableRows" :key="r.id" :class="{ done: r.done }">
             <td>
-              <button v-if="isAdmin" type="button" :class="['pill', r.done ? 'pill-done' : 'pill-open', 'pill-btn']" :title="r.done ? 'Mark open for everyone' : 'Mark done for everyone'" @click="setAllTicked(r, !r.done)">{{ r.done ? 'Done' : 'Open' }}</button>
+              <button v-if="canEdit" type="button" :class="['pill', r.done ? 'pill-done' : 'pill-open', 'pill-btn']" :title="r.done ? 'Mark open for everyone' : 'Mark done for everyone'" @click="setAllTicked(r, !r.done)">{{ r.done ? 'Done' : 'Open' }}</button>
               <span v-else :class="['pill', r.done ? 'pill-done' : 'pill-open']">{{ r.done ? 'Done' : 'Open' }}</span>
             </td>
             <td>{{ r.text }}</td>

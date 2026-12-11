@@ -174,7 +174,10 @@ service cloud.firestore {
         // A guest ticks or unticks only their own box: exactly one uid is added to or removed from doneUids.
         || (request.auth.uid in resource.data.get('guestUids', [resource.data.uid])
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['doneUids', 'updatedAt'])
-            && onlyMyTick(resource.data.get('doneUids', []), request.resource.data.get('doneUids', []))));
+            && onlyMyTick(resource.data.get('doneUids', []), request.resource.data.get('doneUids', []))))
+        // Owners and co-hosts tick anyone's boxes.
+        || (roleIn(tripId, ['owner', 'cohost'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['doneUids', 'updatedAt']));
       // Delete has no incoming document, so only the stored uid is checked here.
       allow delete: if isMember(tripId)
         && (resource.data.uid == request.auth.uid || isAdmin() || roleIn(tripId, ['owner', 'cohost']));

@@ -20,7 +20,7 @@ const emptyTodo = () => ({ text: "", dueDate: "", group: "", guestUids: [] });
 export default {
   name: "Todos",
   view: "views/todos.html",
-  setup({ todos, members, myUid, nameOf, isAdmin }) {
+  setup({ todos, members, myUid, nameOf, isAdmin, canEdit }) {
     // A new todo starts with its author as the only guest.
     const freshTodo = () => ({ ...emptyTodo(), guestUids: myUid.value ? [myUid.value] : [] });
     const showTodoForm = ref(false);
@@ -38,8 +38,8 @@ export default {
     const personFilter = computed(() => todoUserFilter.value ?? (myUid.value ? [myUid.value] : []));
     // Groups picked from the chips. None picked means every group.
     const groupFilter = ref([]);
-    // Each guest ticks their own box; admins can tick anyone's.
-    const canTick = (uid) => uid === myUid.value || isAdmin.value;
+    // Each guest ticks their own box. Admins, owners and co-hosts can tick anyone's.
+    const canTick = (uid) => uid === myUid.value || canEdit.value;
     // Only the author edits or deletes a todo; admins can edit any.
     const canEditTodo = (r) => r.uid === myUid.value || isAdmin.value;
     const todoSort = ref({ key: "dueDate", dir: "asc" });
@@ -222,6 +222,7 @@ export default {
       todoFiltersOpen,
       personFilter,
       myUid,
+      canEdit,
       canTick,
       canEditTodo,
       myLeft,
