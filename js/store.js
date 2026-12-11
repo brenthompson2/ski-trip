@@ -282,7 +282,7 @@ async function joinTrip() {
     let invite = await getDoc(doc(db, "invites", typed));
     const short = typed.replace(/-/g, "").toUpperCase();
     if (!invite.exists() && short !== typed) invite = await getDoc(doc(db, "invites", short));
-    if (!invite.exists()) return (joinError.value = "That invite code was not found.");
+    if (!invite.exists()) return (joinError.value = "This code is no longer valid. Ask a guest for the current code.");
     const target = invite.data().tripId;
 
     const u = user.value;
