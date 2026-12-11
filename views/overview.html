@@ -24,11 +24,11 @@
 <div class="overview-body">
   <!-- Wide screens only. On phones the timeline is the Plan page's Timeline segment. -->
   <div class="overview-main">
-    <Timeline />
+    <Timeline show="grid" />
   </div>
 
   <aside class="overview-side">
-    <section class="entry next-up">
+    <section class="entry next-up phone-only">
       <div class="card-head">
         <h3>Next up</h3>
         <button type="button" class="linklike" @click="navigate('Plan')">See all</button>
@@ -45,10 +45,22 @@
     <section v-if="forecast" class="entry forecast-card">
       <button type="button" class="forecast-link" @click="navigate('Weather')">
         <span class="stat-label">Forecast</span>
-        <span class="stat-value">{{ forecast.countdown }}</span>
-        <span class="stat-sub">{{ forecast.open ? 'Open since ' : 'Opens ' }}{{ forecast.date }}</span>
+        <span v-if="!forecast.open" class="stat-value">{{ forecast.countdown }}</span>
+        <span v-if="!forecast.open" class="stat-sub">Opens {{ forecast.date }}</span>
         <span v-if="forecast.noCoords" class="stat-sub">No coordinates yet, so the forecast is off.</span>
+        <span v-if="outlook.length" class="outlook">
+          <span v-for="d in outlook" :key="d.date" class="outlook-day" :title="d.text">
+            <span class="outlook-name">{{ d.label }}</span>
+            <span class="outlook-icon" aria-hidden="true">{{ d.icon }}</span>
+            <span class="outlook-temps">{{ d.hi }} / {{ d.lo }}</span>
+          </span>
+        </span>
+        <span v-if="outlookError" class="stat-sub">Forecast did not load.</span>
       </button>
     </section>
   </aside>
+
+  <div class="overview-list desktop-only">
+    <Timeline show="list" />
+  </div>
 </div>

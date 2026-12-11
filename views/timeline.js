@@ -1,7 +1,7 @@
 // Timeline: the travel timeline. Flights and stays are laid out per member on a shared day axis.
 // Not a tab of its own. The Overview page and the Plan page both show it.
 import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
-import { stayTz, stayLocalForTimeline, stayText } from "../js/lib/lodging.js";
+import { stayLocalForTimeline, stayText, guestsOf, checkInZone, checkOutZone } from "../js/lib/lodging.js";
 import { dayLabel } from "../js/store.js";
 import { initials, avatarStyle } from "../js/lib/people.js";
 
@@ -20,7 +20,13 @@ const LABEL_PX = 110;
 export default {
   name: "Timeline",
   view: "views/timeline.html",
-  setup({ trip, flights, lodging, members, tripTz, myUid, nameOf }) {
+  // show: "all" (the Plan page: grid, and the day list on phones), "grid" (grid only), or "list" (day list only).
+  props: ["show"],
+  setup({ trip, flights, lodging, members, tripTz, myUid, nameOf }, props) {
+    const mode = computed(() => props.show || "all");
+    const showGrid = computed(() => mode.value !== "list");
+    const showList = computed(() => mode.value !== "grid");
+    const listPhoneOnly = computed(() => mode.value === "all");
     const selected = ref(null);
 
     // Each flight gives two markers (departure and arrival); each stay is a span.
@@ -36,13 +42,17 @@ export default {
         });
       }
       for (const l of lodging.value) {
-        const tz = stayTz(l, tripTz.value);
-        out.push({
-          key: l.id, kind: "lodging", uid: l.uid, data: l, label: l.propertyName,
-          start: zonedToUtc(stayLocalForTimeline(l.checkInLocal, "in"), tz),
-          end: zonedToUtc(stayLocalForTimeline(l.checkOutLocal, "out"), tz),
-          when: stayText(l.checkInLocal) + " → " + stayText(l.checkOutLocal) + " (" + tz + ")",
-        });
+        const inTz = checkInZone(l, tripTz.value);
+        const outTz = checkOutZone(l, tripTz.value);
+        // A stay appears on each guest's row.
+        for (const uid of guestsOf(l)) {
+          out.push({
+            key: l.id + uid, kind: "lodging", uid, data: l, label: l.propertyName,
+            start: zonedToUtc(stayLocalForTimeline(l.checkInLocal, "in"), inTz),
+            end: zonedToUtc(stayLocalForTimeline(l.checkOutLocal, "out"), outTz),
+            when: stayText(l.checkInLocal) + " " + inTz + " → " + stayText(l.checkOutLocal) + " " + outTz,
+          });
+        }
       }
       return out;
     });
@@ -136,19 +146,23 @@ export default {
         });
       }
       for (const l of lodging.value) {
-        const tz = stayTz(l, tripTz.value);
+        const inTz = checkInZone(l, tripTz.value);
+        const outTz = checkOutZone(l, tripTz.value);
+        // The first guest's avatar stands for the stay; the names of all guests are in the text.
+        const guest = guestsOf(l)[0];
+        const guestNames = guestsOf(l).map((g) => nameOf(g)).join(", ");
         if (l.checkInLocal) {
-          const ms = zonedToUtc(stayLocalForTimeline(l.checkInLocal, "in"), tz);
+          const ms = zonedToUtc(stayLocalForTimeline(l.checkInLocal, "in"), inTz);
           out.push({
-            key: l.id + "i", kind: "lodging", uid: l.uid, ms, date: l.checkInLocal.slice(0, 10), title: l.propertyName,
-            sub: "Check in" + (l.checkInLocal.includes("T") ? " " + clock(l.checkInLocal) : "") + zoneName(tz, ms),
+            key: l.id + "i", kind: "lodging", uid: guest, ms, date: l.checkInLocal.slice(0, 10), title: l.propertyName,
+            sub: "Check in" + (l.checkInLocal.includes("T") ? " " + clock(l.checkInLocal) : "") + zoneName(inTz, ms) + " · " + guestNames,
           });
         }
         if (l.checkOutLocal) {
-          const ms = zonedToUtc(stayLocalForTimeline(l.checkOutLocal, "out"), tz);
+          const ms = zonedToUtc(stayLocalForTimeline(l.checkOutLocal, "out"), outTz);
           out.push({
-            key: l.id + "o", kind: "lodging", uid: l.uid, ms, date: l.checkOutLocal.slice(0, 10), title: l.propertyName,
-            sub: "Check out" + (l.checkOutLocal.includes("T") ? " " + clock(l.checkOutLocal) : "") + zoneName(tz, ms),
+            key: l.id + "o", kind: "lodging", uid: guest, ms, date: l.checkOutLocal.slice(0, 10), title: l.propertyName,
+            sub: "Check out" + (l.checkOutLocal.includes("T") ? " " + clock(l.checkOutLocal) : "") + zoneName(outTz, ms) + " · " + guestNames,
           });
         }
       }
@@ -243,7 +257,7 @@ export default {
           else ends.push(f.departLocal.slice(0, 10));
         }
         for (const l of lodging.value) {
-          if (l.uid !== m.id) continue;
+          if (!guestsOf(l).includes(m.id)) continue;
           if (l.checkInLocal) starts.push(l.checkInLocal.slice(0, 10));
           if (l.checkOutLocal) ends.push(l.checkOutLocal.slice(0, 10));
         }
@@ -295,6 +309,9 @@ export default {
       dayBlocks,
       expandedQuiet,
       toggleQuiet,
+      showGrid,
+      showList,
+      listPhoneOnly,
       hcCard,
       hcTip,
       hcPinned,

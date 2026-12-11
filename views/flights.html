@@ -47,7 +47,19 @@
   </div>
   </div>
 
-  <div class="flight-filter-bar">
+  <div v-if="!flights.length" class="stay-empty">
+    <svg class="icon empty-icon" aria-hidden="true"><use href="#i-flights"/></svg>
+    <h4>No flights yet</h4>
+    <p class="muted">Add each flight so everyone can see when they arrive and leave. Flights show up on the timeline.</p>
+    <button
+      v-if="!showFlightForm && !editingFlightId"
+      type="button"
+      class="add-btn"
+      @click="showFlightForm = true"
+    >+ Add a flight</button>
+  </div>
+
+  <div v-if="flights.length" class="flight-filter-bar">
     <input v-model="flightTextFilter" type="search" placeholder="Search flights" aria-label="Search flights by airline, flight number, or airport">
     <button
       type="button"
@@ -56,7 +68,7 @@
       @click="flightFiltersOpen = !flightFiltersOpen"
     >Filters <span aria-hidden="true">{{ flightFiltersOpen ? '▴' : '▾' }}</span></button>
   </div>
-  <div :class="['flight-filters', { open: flightFiltersOpen }]">
+  <div v-if="flights.length" :class="['flight-filters', { open: flightFiltersOpen }]">
     <div class="chip-group">
       <span class="chip-label">Direction</span>
       <div class="chip-row" role="group" aria-label="Direction">
@@ -85,7 +97,7 @@
     </div>
   </div>
 
-  <div class="flight-columns">
+  <div v-if="flights.length" class="flight-columns">
   <div v-for="group in flightGroups" :key="group.title">
   <h4>{{ group.title }}</h4>
   <ul class="entries">
@@ -128,9 +140,9 @@
   <p v-if="!group.items.length" class="muted">{{ group.empty }}</p>
   </div>
   </div>
-  <p v-if="!filteredRows.length" class="muted">{{ flights.length ? 'No flights match.' : 'No flights yet.' }}</p>
+  <p v-if="!filteredRows.length" class="muted">No flights match.</p>
 
-  <div class="all-flights">
+  <div v-if="flights.length" class="all-flights">
   <h3>All flights</h3>
   <div class="grid-wrap">
     <table class="grid">
@@ -163,5 +175,5 @@
       </tbody>
     </table>
   </div>
-  <p v-if="!allFlightsRows.length" class="muted">{{ flights.length ? 'No flights match.' : 'No flights yet.' }}</p>
+  <p v-if="!allFlightsRows.length" class="muted">No flights match.</p>
   </div>

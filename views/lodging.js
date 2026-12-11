@@ -1,20 +1,20 @@
 // Lodging: same pattern as flights. Anyone can add; only the author can change or delete.
 // A stay has check-in and check-out dates, with optional times, and one time zone.
-import { db, tripId, TIME_ZONES, missing, dayLabel } from "../js/store.js";
+import { db, tripId, TIME_ZONES, missing } from "../js/store.js";
 import { reportSaveError } from "../js/status.js";
 import { zonedToUtc, addDays } from "../js/lib/time.js";
-import { stayTz, stayText } from "../js/lib/lodging.js";
+import { stayTz, stayText, guestsOf, checkInZone, checkOutZone, nightsOf, zoneAbbr, shortRange } from "../js/lib/lodging.js";
+import { dayOf, timeOf } from "../js/lib/flights.js";
 import {
   addDoc,
   collection,
   deleteDoc,
-  deleteField,
   doc,
   serverTimestamp,
   updateDoc,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const { ref, computed, watch } = Vue;
+const { ref, computed, watch, onMounted, onUnmounted } = Vue;
 
 // The last add request this page answered. Kept outside setup so switching Plan segments does not reopen the form.
 let lastAddRequest = 0;
@@ -27,7 +27,9 @@ const emptyLodging = (tz) => ({
   checkInTime: "",
   checkOutDate: "",
   checkOutTime: "",
-  tz,
+  checkInTz: tz,
+  checkOutTz: tz,
+  guestUids: [],
   notes: "",
 });
 
@@ -39,9 +41,11 @@ export default {
   view: "views/lodging.html",
   // Plan (phones) bumps addRequest when its + menu picks "Add a stay"; that opens the form here.
   props: ["addRequest"],
-  setup({ lodging, trip, myUid, nameOf, canManage }, props) {
+  setup({ lodging, flights, trip, members, myUid, nameOf, canManage, tripTz }, props) {
     const defaultTz = () => (trip.value && trip.value.timezone) || "Asia/Tokyo";
-    const lodgingForm = ref(emptyLodging(defaultTz()));
+    // A new stay starts with its author as the guest.
+    const freshForm = () => ({ ...emptyLodging(defaultTz()), guestUids: myUid.value ? [myUid.value] : [] });
+    const lodgingForm = ref(freshForm());
     const editingLodgingId = ref(null);
     const lodgingError = ref("");
     const showLodgingForm = ref(false);
@@ -50,7 +54,7 @@ export default {
       if (!n || n === lastAddRequest) return;
       lastAddRequest = n;
       editingLodgingId.value = null;
-      lodgingForm.value = emptyLodging(defaultTz());
+      lodgingForm.value = freshForm();
       lodgingError.value = "";
       showLodgingForm.value = true;
     }
@@ -71,18 +75,45 @@ export default {
     const nights = computed(() => {
       const t = trip.value;
       if (!t || !t.startDate || !t.endDate) return null;
+      // The range starts at the trip's dates and grows to cover any flight or stay outside them.
+      const dates = [t.startDate, t.endDate];
+      for (const f of flights.value) dates.push(f.departLocal.slice(0, 10), f.arriveLocal.slice(0, 10));
+      for (const l of lodging.value) {
+        if (l.checkInLocal) dates.push(l.checkInLocal.slice(0, 10));
+        if (l.checkOutLocal) dates.push(l.checkOutLocal.slice(0, 10));
+      }
+      const sorted = dates.filter(Boolean).sort();
       const list = [];
-      for (let d = t.startDate; d < t.endDate; d = addDays(d, 1)) list.push(d);
+      for (let d = sorted[0]; d < sorted.at(-1); d = addDays(d, 1)) list.push(d);
       if (!list.length) return null;
       const days = list.map((date) => ({
         date,
-        label: dayLabel(date),
         covered: lodging.value.some(
           (l) => l.checkInLocal && l.checkOutLocal &&
             l.checkInLocal.slice(0, 10) <= date && date < l.checkOutLocal.slice(0, 10)
         ),
       }));
-      return { days, count: days.filter((d) => d.covered).length, total: days.length };
+      // Runs of uncovered nights, each called out with its dates.
+      const gaps = [];
+      let run = null;
+      for (const d of days) {
+        if (d.covered) {
+          run = null;
+          continue;
+        }
+        if (!run) {
+          run = { key: d.date, from: d.date, to: d.date };
+          gaps.push(run);
+        }
+        run.to = d.date;
+      }
+      return {
+        days,
+        count: days.filter((d) => d.covered).length,
+        total: days.length,
+        rangeLabel: shortRange(days[0].date, days.at(-1).date),
+        gaps: gaps.map((g) => ({ key: g.key, label: "No stay for " + shortRange(g.from, g.to) })),
+      };
     });
     const nightsNeedDates = computed(() => Boolean(trip.value) && !(trip.value.startDate && trip.value.endDate));
 
@@ -97,7 +128,9 @@ export default {
         checkInTime,
         checkOutDate,
         checkOutTime,
-        tz: stayTz(l, defaultTz()),
+        checkInTz: checkInZone(l, defaultTz()),
+        checkOutTz: checkOutZone(l, defaultTz()),
+        guestUids: guestsOf(l),
         notes: l.notes || "",
       };
       lodgingError.value = "";
@@ -105,8 +138,34 @@ export default {
     function cancelLodgingEdit() {
       editingLodgingId.value = null;
       showLodgingForm.value = false;
-      lodgingForm.value = emptyLodging(defaultTz());
+      lodgingForm.value = freshForm();
       lodgingError.value = "";
+    }
+    // The guest names on a stay: shown on hover (mouse), kept open by a tap, closed by a second tap or a tap elsewhere.
+    const pinnedGuests = ref("");
+    const hoverGuestsId = ref("");
+    const shownGuests = computed(() => pinnedGuests.value || hoverGuestsId.value);
+    const hoverGuests = (id, e) => {
+      if (e.pointerType === "mouse") hoverGuestsId.value = id;
+    };
+    const leaveGuests = (e) => {
+      if (e.pointerType === "mouse") hoverGuestsId.value = "";
+    };
+    const tapGuests = (id) => {
+      pinnedGuests.value = pinnedGuests.value === id ? "" : id;
+      hoverGuestsId.value = "";
+    };
+    const closeGuestsOutside = (e) => {
+      if (e.target.closest && e.target.closest(".guest-wrap")) return;
+      pinnedGuests.value = "";
+      hoverGuestsId.value = "";
+    };
+    onMounted(() => document.addEventListener("click", closeGuestsOutside));
+    onUnmounted(() => document.removeEventListener("click", closeGuestsOutside));
+
+    function toggleGuest(uid) {
+      const ids = lodgingForm.value.guestUids;
+      lodgingForm.value.guestUids = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
     }
     async function saveLodging() {
       lodgingError.value = missing(lodgingForm.value, ["propertyName", "checkInDate", "checkOutDate"]);
@@ -116,21 +175,24 @@ export default {
       if (f.checkOutDate <= f.checkInDate) {
         return (lodgingError.value = "Check-out must be after check-in.");
       }
+      if (!f.guestUids.length) {
+        return (lodgingError.value = "Pick at least one guest.");
+      }
       const data = {
         propertyName: f.propertyName.trim(),
         address: f.address.trim(),
         checkInLocal: joinLocal(f.checkInDate, f.checkInTime),
         checkOutLocal: joinLocal(f.checkOutDate, f.checkOutTime),
-        tz: f.tz,
+        checkInTz: f.checkInTz,
+        checkOutTz: f.checkOutTz,
+        tz: f.checkInTz,
+        guestUids: f.guestUids,
         notes: f.notes,
       };
       try {
         if (editingLodgingId.value) {
           await updateDoc(doc(db, "trips", tripId, "lodging", editingLodgingId.value), {
             ...data,
-            // Stays saved before the single zone had separate zones for each end; drop those.
-            checkInTz: deleteField(),
-            checkOutTz: deleteField(),
             updatedAt: serverTimestamp(),
           });
         } else {
@@ -164,6 +226,20 @@ export default {
       nights,
       nightsNeedDates,
       timeZones: TIME_ZONES,
+      checkInZone,
+      checkOutZone,
+      shownGuests,
+      hoverGuests,
+      leaveGuests,
+      tapGuests,
+      nightsOf,
+      zoneAbbr,
+      dayOf,
+      timeOf,
+      tripTz,
+      members,
+      toggleGuest,
+      guestsOf,
       myUid,
       nameOf,
       canManage,
