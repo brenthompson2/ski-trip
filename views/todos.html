@@ -16,12 +16,37 @@
       <label>Due (optional)
         <input type="date" v-model="todoForm.dueDate">
       </label>
+      <label>Group (optional)
+        <input v-model="todoForm.group" placeholder="Type a new group or tap one below" aria-label="Group">
+      </label>
+      <div v-if="groupNames.length" class="chips">
+        <button
+          v-for="g in groupNames"
+          :key="g"
+          type="button"
+          :class="['chip', { on: todoForm.group.trim().toLowerCase() === g.toLowerCase() }]"
+          @click="todoForm.group = g"
+        >{{ g }}</button>
+      </div>
       <p v-if="todoError" class="error">{{ todoError }}</p>
       <div class="actions">
         <button class="google" type="submit">{{ editingTodoId ? 'Save changes' : 'Add todo' }}</button>
         <button type="button" @click="cancelTodoEdit">Cancel</button>
       </div>
     </form>
+    </div>
+  </div>
+
+  <div v-if="groupNames.length" class="links-tools">
+    <div class="chip-row" role="group" aria-label="Todo groups">
+      <button
+        v-for="c in groupChips"
+        :key="c.key"
+        type="button"
+        :class="['chip', { on: groupFilter === c.key }]"
+        :aria-pressed="groupFilter === c.key ? 'true' : 'false'"
+        @click="groupFilter = c.key"
+      >{{ c.label }} <span class="chip-count">{{ c.count }}</span></button>
     </div>
   </div>
 
@@ -46,27 +71,12 @@
       </div>
 
       <h4 class="group-head">To do</h4>
-      <ul class="entries">
-        <li v-for="t in mineOpen" :key="t.id" class="entry todo">
-          <label class="todo-line">
-            <input type="checkbox" class="todo-check" :checked="t.done" @change="toggleTodo(t)" :aria-label="'Mark done: ' + t.text">
-            <span>{{ t.text }}</span>
-          </label>
-          <div v-if="t.dueDate" class="meta">Due {{ t.dueDate }}</div>
-          <div class="entry-actions">
-            <button type="button" class="icon-btn" title="Edit" aria-label="Edit todo" @click="editTodo(t)"><svg class="icon"><use href="#i-edit"/></svg></button>
-            <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete todo" @click="removeTodo(t)"><svg class="icon"><use href="#i-trash"/></svg></button>
-          </div>
-        </li>
-      </ul>
-      <p v-if="!mineOpen.length && !mineDone.length" class="muted">Nothing here yet.</p>
-
-      <template v-if="!hideDoneTodos">
-        <h4 class="group-head">Done</h4>
+      <template v-for="g in mineOpenGroups" :key="'mo' + g.group">
+        <h5 v-if="g.group || mineOpenGroups.length > 1" class="todo-group">{{ g.group || 'No group' }}</h5>
         <ul class="entries">
-          <li v-for="t in mineDone" :key="t.id" class="entry todo done">
+          <li v-for="t in g.items" :key="t.id" class="entry todo">
             <label class="todo-line">
-              <input type="checkbox" class="todo-check" :checked="t.done" @change="toggleTodo(t)" :aria-label="'Mark open: ' + t.text">
+              <input type="checkbox" class="todo-check" :checked="t.done" @change="toggleTodo(t)" :aria-label="'Mark done: ' + t.text">
               <span>{{ t.text }}</span>
             </label>
             <div v-if="t.dueDate" class="meta">Due {{ t.dueDate }}</div>
@@ -76,6 +86,27 @@
             </div>
           </li>
         </ul>
+      </template>
+      <p v-if="!mineOpenGroups.length && !mineDoneGroups.length" class="muted">Nothing here yet.</p>
+
+      <template v-if="!hideDoneTodos">
+        <h4 class="group-head">Done</h4>
+        <template v-for="g in mineDoneGroups" :key="'md' + g.group">
+          <h5 v-if="g.group || mineDoneGroups.length > 1" class="todo-group">{{ g.group || 'No group' }}</h5>
+          <ul class="entries">
+            <li v-for="t in g.items" :key="t.id" class="entry todo done">
+              <label class="todo-line">
+                <input type="checkbox" class="todo-check" :checked="t.done" @change="toggleTodo(t)" :aria-label="'Mark open: ' + t.text">
+                <span>{{ t.text }}</span>
+              </label>
+              <div v-if="t.dueDate" class="meta">Due {{ t.dueDate }}</div>
+              <div class="entry-actions">
+                <button type="button" class="icon-btn" title="Edit" aria-label="Edit todo" @click="editTodo(t)"><svg class="icon"><use href="#i-edit"/></svg></button>
+                <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete todo" @click="removeTodo(t)"><svg class="icon"><use href="#i-trash"/></svg></button>
+              </div>
+            </li>
+          </ul>
+        </template>
         <div v-if="!mineDone.length" class="callout">Nothing done yet. Tick a todo above.</div>
       </template>
     </section>
@@ -111,27 +142,12 @@
         </div>
 
         <h4 class="group-head">To do</h4>
-        <ul class="entries">
-          <li v-for="r in everyoneOpen" :key="r.id" class="entry todo">
-            <label class="todo-line">
-              <input type="checkbox" class="todo-check" :checked="r.done" :disabled="!canTick(r)" @change="toggleTodo(r)" :aria-label="'Mark done: ' + r.text">
-              <span>{{ r.text }}</span>
-            </label>
-            <div class="meta">{{ r.user }}<span v-if="r.dueDate"> · Due {{ r.dueDate }}</span></div>
-            <div v-if="canTick(r)" class="entry-actions">
-              <button type="button" class="icon-btn" title="Edit" aria-label="Edit todo" @click="editAnyTodo(r)"><svg class="icon"><use href="#i-edit"/></svg></button>
-              <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete todo" @click="removeTodo(r)"><svg class="icon"><use href="#i-trash"/></svg></button>
-            </div>
-          </li>
-        </ul>
-        <p v-if="!everyoneOpen.length && !everyoneDone.length" class="muted">{{ todos.length ? 'No todos match.' : 'No todos yet.' }}</p>
-
-        <template v-if="!hideDoneTodos">
-          <h4 class="group-head">Done</h4>
+        <template v-for="g in everyoneOpenGroups" :key="'eo' + g.group">
+          <h5 v-if="g.group || everyoneOpenGroups.length > 1" class="todo-group">{{ g.group || 'No group' }}</h5>
           <ul class="entries">
-            <li v-for="r in everyoneDone" :key="r.id" class="entry todo done">
+            <li v-for="r in g.items" :key="r.id" class="entry todo">
               <label class="todo-line">
-                <input type="checkbox" class="todo-check" :checked="r.done" :disabled="!canTick(r)" @change="toggleTodo(r)" :aria-label="'Mark open: ' + r.text">
+                <input type="checkbox" class="todo-check" :checked="r.done" :disabled="!canTick(r)" @change="toggleTodo(r)" :aria-label="'Mark done: ' + r.text">
                 <span>{{ r.text }}</span>
               </label>
               <div class="meta">{{ r.user }}<span v-if="r.dueDate"> · Due {{ r.dueDate }}</span></div>
@@ -141,6 +157,27 @@
               </div>
             </li>
           </ul>
+        </template>
+        <p v-if="!everyoneOpenGroups.length && !everyoneDoneGroups.length" class="muted">{{ todos.length ? 'No todos match.' : 'No todos yet.' }}</p>
+
+        <template v-if="!hideDoneTodos">
+          <h4 class="group-head">Done</h4>
+          <template v-for="g in everyoneDoneGroups" :key="'ed' + g.group">
+            <h5 v-if="g.group || everyoneDoneGroups.length > 1" class="todo-group">{{ g.group || 'No group' }}</h5>
+            <ul class="entries">
+              <li v-for="r in g.items" :key="r.id" class="entry todo done">
+                <label class="todo-line">
+                  <input type="checkbox" class="todo-check" :checked="r.done" :disabled="!canTick(r)" @change="toggleTodo(r)" :aria-label="'Mark open: ' + r.text">
+                  <span>{{ r.text }}</span>
+                </label>
+                <div class="meta">{{ r.user }}<span v-if="r.dueDate"> · Due {{ r.dueDate }}</span></div>
+                <div v-if="canTick(r)" class="entry-actions">
+                  <button type="button" class="icon-btn" title="Edit" aria-label="Edit todo" @click="editAnyTodo(r)"><svg class="icon"><use href="#i-edit"/></svg></button>
+                  <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete todo" @click="removeTodo(r)"><svg class="icon"><use href="#i-trash"/></svg></button>
+                </div>
+              </li>
+            </ul>
+          </template>
         </template>
       </div>
 
@@ -160,6 +197,7 @@
               <tr>
                 <th><button type="button" class="sort" @click="sortBy('done')">Status{{ sortArrow('done') }}</button></th>
                 <th><button type="button" class="sort" @click="sortBy('text')">Name{{ sortArrow('text') }}</button></th>
+                <th>Group</th>
                 <th><button type="button" class="sort" @click="sortBy('user')">User{{ sortArrow('user') }}</button></th>
                 <th><button type="button" class="sort" @click="sortBy('dueDate')">Due{{ sortArrow('dueDate') }}</button></th>
                 <th v-if="isAdmin"></th>
@@ -172,6 +210,7 @@
                   <span v-else :class="['pill', r.done ? 'pill-done' : 'pill-open']">{{ r.done ? 'Done' : 'Open' }}</span>
                 </td>
                 <td>{{ r.text }}</td>
+                <td>{{ r.group || '—' }}</td>
                 <td>{{ r.user }}</td>
                 <td>{{ r.dueDate || '—' }}</td>
                 <td v-if="isAdmin" class="row-actions">

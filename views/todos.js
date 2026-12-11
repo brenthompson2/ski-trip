@@ -1,7 +1,8 @@
 // Todos: my todos are editable; everyone's are read-only, except an admin can tick any todo. Wide screens show both side by side.
 import { db, tripId } from "../js/store.js";
 import { reportSaveError } from "../js/status.js";
-import { sortTodos, todoRows, filterRows, sortRows } from "../js/lib/todos.js";
+import { canonicalGroup } from "../js/lib/links.js";
+import { sortTodos, todoRows, filterRows, sortRows, todoGroupNames, groupTodos } from "../js/lib/todos.js";
 import {
   addDoc,
   collection,
@@ -13,7 +14,7 @@ import {
 
 const { ref, computed, nextTick } = Vue;
 
-const emptyTodo = () => ({ text: "", dueDate: "" });
+const emptyTodo = () => ({ text: "", dueDate: "", group: "" });
 
 export default {
   name: "Todos",
@@ -34,6 +35,14 @@ export default {
     const canTick = (r) => r.uid === myUid.value || isAdmin.value;
     const todoSort = ref({ key: "dueDate", dir: "asc" });
 
+    // Group chips: "" is All. Each group in use has a chip with its count across the whole trip.
+    const groupFilter = ref("");
+    const groupNames = computed(() => todoGroupNames(todos.value));
+    const groupChips = computed(() => [
+      { key: "", label: "All", count: todos.value.length },
+      ...groupNames.value.map((g) => ({ key: g, label: g, count: todos.value.filter((t) => t.group === g).length })),
+    ]);
+
     const mineAll = computed(() => sortTodos(todos.value.filter((t) => t.uid === myUid.value)));
     const mineOpen = computed(() => mineAll.value.filter((t) => !t.done));
     const mineDone = computed(() => mineAll.value.filter((t) => t.done));
@@ -47,15 +56,20 @@ export default {
           name: todoNameFilter.value,
           status: todoStatusFilter.value,
           uids: personFilter.value,
+          group: groupFilter.value,
         }).filter((r) => !(hideDoneTodos.value && r.done)),
         todoSort.value.key,
         todoSort.value.dir
       )
     );
 
+    // The lists are sectioned by group. My lists follow the group chip; the table has the same filter.
+    const inGroup = (t) => !groupFilter.value || (t.group || "") === groupFilter.value;
+    const mineOpenGroups = computed(() => groupTodos(mineOpen.value.filter(inGroup)));
+    const mineDoneGroups = computed(() => groupTodos(mineDone.value.filter(inGroup)));
     // Phones show everyone's todos in the same TO DO and DONE groups; the table filters apply to them too.
-    const everyoneOpen = computed(() => everyoneRows.value.filter((r) => !r.done));
-    const everyoneDone = computed(() => everyoneRows.value.filter((r) => r.done));
+    const everyoneOpenGroups = computed(() => groupTodos(everyoneRows.value.filter((r) => !r.done)));
+    const everyoneDoneGroups = computed(() => groupTodos(everyoneRows.value.filter((r) => r.done)));
     // The filter chips: one per trip member, with how many todos they have.
     const userChips = computed(() =>
       members.value.map((m) => ({
@@ -94,7 +108,7 @@ export default {
     function editTodo(t) {
       editingTodoId.value = t.id;
       editingTodoUid.value = t.uid;
-      todoForm.value = { text: t.text, dueDate: t.dueDate || "" };
+      todoForm.value = { text: t.text, dueDate: t.dueDate || "", group: t.group || "" };
       todoError.value = "";
     }
     // Admins edit anyone's todo from the Everyone table. The form sits above My todos, so scroll to it.
@@ -114,7 +128,8 @@ export default {
     async function saveTodo() {
       const text = todoForm.value.text.trim();
       if (!text) return (todoError.value = "Please enter the todo.");
-      const data = { text, dueDate: todoForm.value.dueDate || "" };
+      const group = canonicalGroup(todoForm.value.group || "", groupNames.value);
+      const data = { text, dueDate: todoForm.value.dueDate || "", group };
       try {
         if (editingTodoId.value) {
           // Editing keeps the done flag and the author as they are.
@@ -165,16 +180,19 @@ export default {
       hideDoneTodos,
       personFilter,
       canTick,
-      mineOpen,
-      mineDone,
+      mineOpenGroups,
+      mineDoneGroups,
       myLeft,
       myDated,
       allOpen,
       allDone,
       myProgress,
       everyoneRows,
-      everyoneOpen,
-      everyoneDone,
+      everyoneOpenGroups,
+      everyoneDoneGroups,
+      groupNames,
+      groupFilter,
+      groupChips,
       todoNameFilter,
       todoStatusFilter,
       todoUserFilter,

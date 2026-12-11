@@ -19,21 +19,36 @@ export function todoRows(todos, members) {
       text: t.text,
       done: t.done,
       dueDate: t.dueDate || "",
+      group: t.group || "",
       user: names.get(t.uid),
     }));
+}
+
+// Distinct group names in use, sorted A to Z. Ungrouped todos (group "") are not listed.
+export function todoGroupNames(todos) {
+  return [...new Set(todos.map((t) => t.group).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
+// Sections in group order, with ungrouped todos last under "". Groups with no todos are dropped.
+export function groupTodos(rows) {
+  return [...todoGroupNames(rows), ""]
+    .map((group) => ({ group, items: rows.filter((r) => (r.group || "") === group) }))
+    .filter((g) => g.items.length);
 }
 
 // Keep rows matching all filters:
 //  name: text contained in the todo name (case-insensitive)
 //  status: "all", "open", or "done"
 //  uids: owner uids to keep; an empty list keeps everyone
-export function filterRows(rows, { name = "", status = "all", uids = [] } = {}) {
+//  group: group name to keep; "" keeps every group
+export function filterRows(rows, { name = "", status = "all", uids = [], group = "" } = {}) {
   const q = name.trim().toLowerCase();
   return rows.filter(
     (r) =>
       (!q || r.text.toLowerCase().includes(q)) &&
       (status === "all" || (status === "open" ? !r.done : r.done)) &&
-      (!uids.length || uids.includes(r.uid))
+      (!uids.length || uids.includes(r.uid)) &&
+      (!group || r.group === group)
   );
 }
 
