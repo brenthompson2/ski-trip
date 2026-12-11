@@ -89,12 +89,6 @@ export default {
       }
     }
 
-    // The top-right button: make the trip's code if it has none, then show it.
-    async function inviteGuest() {
-      if (!currentInvite.value) await refreshInvite();
-      document.getElementById("invite-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
     async function copyCode() {
       try {
         await navigator.clipboard.writeText(inviteCodeText.value);
@@ -196,7 +190,6 @@ export default {
       copied,
       copyCode,
       refreshInvite,
-      inviteGuest,
       inviteError,
       adminError,
       flightCount,
