@@ -112,6 +112,8 @@ body {
 /* Wraps the trip select so the chevron can be drawn in the text colour (a mask, not a coloured image). */
 .theme-btn { grid-column: 1; justify-self: start; }
 .user-menu { grid-column: 3; justify-self: end; position: relative; }
+/* Phones reach the account through More > account, so the header cog is desktop only. */
+@media (max-width: 899px) { .user-menu { display: none; } }
 .user-btn,
 .theme-btn {
   width: 2.25rem;
