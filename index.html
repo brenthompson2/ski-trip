@@ -106,21 +106,28 @@
       <p v-if="authError" class="error">{{ authError }}</p>
     </section>
 
-    <section v-else-if="!membershipsLoaded || !tripLoaded" class="signin">
-      <p>Loading trip…</p>
+    <!-- Loading: placeholder blocks in the shape of the page, so the layout holds still while data arrives. -->
+    <section v-else-if="!membershipsLoaded || !tripLoaded" class="signin loading-state" role="status" aria-busy="true">
+      <div class="skeleton skel-title"></div>
+      <div class="skeleton-grid">
+        <div class="skeleton skel-card"></div>
+        <div class="skeleton skel-card"></div>
+        <div class="skeleton skel-card"></div>
+      </div>
+      <div class="skeleton skel-block"></div>
+      <p class="muted">Loading your trip…</p>
     </section>
 
     <!-- The trip is missing (deleted, or the link is wrong) or you are not in it. -->
     <section v-else-if="!canView && !isAdmin" class="signin missing-trip">
-      <h2>This trip isn't available</h2>
-      <p class="muted">It may have been deleted, or you don't have access to it. If you have an invite code, join with it.</p>
-      <form class="form" @submit.prevent="joinTrip">
-        <input v-model="inviteCode" placeholder="Invite code" aria-label="Invite code" autocomplete="off" :aria-invalid="joinError ? 'true' : 'false'">
-        <p v-if="joinError" class="field-error" role="alert"><span aria-hidden="true">⚠</span> {{ joinError }}</p>
-        <div class="actions"><button class="google" type="submit" :disabled="joining">{{ joining ? 'Joining…' : 'Join with a code' }}</button></div>
-      </form>
+      <svg class="icon empty-icon" aria-hidden="true"><use href="#i-plan"/></svg>
+      <h2>We can't find that trip</h2>
+      <p class="muted">The link may be old, or you may not be a guest on this trip. Ask the trip owner for a new invite code.</p>
       <div class="actions">
-        <button v-if="tripOptions.length" type="button" class="linklike" @click="selectTrip(tripOptions[0].id)">Go to my trips</button>
+        <button class="google" type="button" @click="openTripDialog('join')">Join with a code</button>
+        <button v-if="tripOptions.length" type="button" @click="selectTrip(tripOptions[0].id)">Go to my trips</button>
+      </div>
+      <div class="actions">
         <button type="button" class="linklike" @click="logout">Sign out</button>
       </div>
     </section>

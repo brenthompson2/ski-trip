@@ -469,6 +469,19 @@ body {
 .wx-tile-lo, .wx-tile-precip { color: var(--muted); font-size: 0.8rem; }
 .wx-alert { border: 1px solid var(--danger-line); background: var(--danger-bg); border-radius: 12px; padding: 0.75rem 1rem; margin: 0.75rem 0; }
 .wx-alert p { margin: 0 0 0.5rem; }
+.wx-alert .add-btn { width: auto; max-width: none; margin-top: 0.25rem; }
+
+.missing-trip .empty-icon { width: 2.5rem; height: 2.5rem; color: var(--muted); }
+
+/* Loading: placeholder blocks in the shape of the page. */
+.loading-state { display: grid; gap: 0.75rem; }
+.skeleton { background: var(--brand-tint); border-radius: 12px; animation: skeleton-pulse 1.2s ease-in-out infinite alternate; }
+.skeleton-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.75rem; }
+.skel-title { height: 2rem; width: 40%; }
+.skel-card { height: 5.5rem; }
+.skel-block { height: 14rem; }
+@keyframes skeleton-pulse { from { opacity: 0.5; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 .charts { margin-top: 1rem; }
 .chart-block { margin: 0.75rem 0; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .chart-label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem; }
