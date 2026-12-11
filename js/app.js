@@ -205,9 +205,9 @@ const app = createApp({
       cycleTheme,
       setTheme,
       themeOptions: [
-        { value: "system", label: "System" },
-        { value: "light", label: "Light" },
-        { value: "dark", label: "Dark" },
+        { value: "system", label: "System", icon: "system" },
+        { value: "light", label: "Light", icon: "light" },
+        { value: "dark", label: "Dark", icon: "dark" },
       ],
       openTripDialog,
       switchTrip,
