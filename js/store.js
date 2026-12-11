@@ -273,12 +273,15 @@ async function signIn() {
 // Join: check the invite, add my uid to its trip, write my member doc and membership, then open that trip.
 async function joinTrip() {
   joinError.value = "";
-  const code = inviteCode.value.trim();
-  if (!code) return (joinError.value = "Enter an invite code.");
+  const typed = inviteCode.value.trim();
+  if (!typed) return (joinError.value = "Enter an invite code.");
   if (joining.value) return;
   joining.value = true;
   try {
-    const invite = await getDoc(doc(db, "invites", code));
+    // Codes are shown as XXXX-XXXX in capitals. Older codes are kept exactly as they were made, so try the typed text first.
+    let invite = await getDoc(doc(db, "invites", typed));
+    const short = typed.replace(/-/g, "").toUpperCase();
+    if (!invite.exists() && short !== typed) invite = await getDoc(doc(db, "invites", short));
     if (!invite.exists()) return (joinError.value = "That invite code was not found.");
     const target = invite.data().tripId;
 
