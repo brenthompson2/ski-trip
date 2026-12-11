@@ -1,7 +1,7 @@
 // Bootstrap: load every page's template, register the pages, then mount the shell.
 // Loaded as a module; Vue is the classic global from index.html.
 import { store } from "./store.js";
-import { online, toast, dismissToast, retryToast } from "./status.js";
+import { online, lastUpdated, toast, dismissToast, retryToast } from "./status.js";
 import { applyPalette } from "./palette.js";
 import { initials } from "./lib/people.js";
 import overview from "../views/overview.js";
@@ -87,6 +87,15 @@ const app = createApp({
     );
 
     const closeDialog = () => (tripDialog.value = null);
+
+    // The offline banner's "Last updated": "today, 4:12 PM", or the date and time for an older sync.
+    const lastUpdatedText = computed(() => {
+      const d = lastUpdated.value;
+      if (!d) return "";
+      const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      if (d.toDateString() === new Date().toDateString()) return "today, " + time;
+      return d.toLocaleDateString([], { month: "short", day: "numeric" }) + ", " + time;
+    });
 
     // The sidebar shows whenever the trip view does (the same conditions as the template's v-else).
     const showSidebar = computed(
@@ -190,6 +199,7 @@ const app = createApp({
       moreSub,
       tabIcon: TAB_ICON,
       online,
+      lastUpdatedText,
       toast,
       dismissToast,
       retryToast,

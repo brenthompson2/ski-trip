@@ -34,7 +34,9 @@
   </svg>
   <div id="app" v-cloak :class="{ 'is-offline': !online }">
     <div v-if="!online" class="offline-banner" role="status">
-      You're offline. Showing saved data. Changes will not save until you're back online.
+      <strong>You're offline. Showing saved data.</strong>
+      <span v-if="lastUpdatedText" class="offline-meta">Last updated {{ lastUpdatedText }}.</span>
+      <span class="offline-meta">Changes you make now won't be saved. We'll let you know when you're back online.</span>
     </div>
     <header class="site-header" :class="{ 'has-sidebar': showSidebar }">
       <div class="header-bar">

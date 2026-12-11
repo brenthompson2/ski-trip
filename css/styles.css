@@ -215,6 +215,7 @@ body {
   padding: 0.5rem 1rem; background: var(--danger-bg); color: var(--ink);
   border-bottom: 1px solid var(--danger-line); font-size: 0.9rem;
 }
+.offline-banner .offline-meta { display: block; color: var(--ink-2); }
 #app.is-offline :is(.add-btn, .danger-btn, .icon-btn.danger, .google, button[type="submit"], .todo-check, .toast-btn) {
   opacity: 0.5; cursor: not-allowed;
 }

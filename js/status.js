@@ -4,6 +4,9 @@ const { ref } = Vue;
 
 // navigator.onLine turns false only when the device has no network. A server that cannot be reached still counts as online.
 export const online = ref(navigator.onLine);
+
+// When the data last came from the server (not the offline cache). Shown in the offline banner.
+export const lastUpdated = ref(null);
 window.addEventListener("online", () => (online.value = true));
 window.addEventListener("offline", () => (online.value = false));
 
