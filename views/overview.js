@@ -48,7 +48,7 @@ export default {
       return { state: "after", text: "Trip finished" };
     });
 
-    // Forecast: opens FORECAST_LEAD_DAYS before the trip start. Counts down to the opening, then says it is open.
+    // Forecast: opens FORECAST_LEAD_DAYS before the trip start. Counts down to the opening; once open, the card shows the days.
     const forecast = computed(() => {
       const t = trip.value;
       if (!t || !t.startDate) return null;
@@ -56,7 +56,7 @@ export default {
       const left = dayNumber(opens) - today.value;
       return {
         open: left <= 0,
-        countdown: left <= 0 ? "Open now" : plural(left, "day") + " till open",
+        countdown: plural(left, "day") + " till open",
         date: dayLabel(opens),
         noCoords: !(t.location && t.location.latitude != null),
       };

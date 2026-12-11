@@ -45,8 +45,8 @@
     <section v-if="forecast" class="entry forecast-card">
       <button type="button" class="forecast-link" @click="navigate('Weather')">
         <span class="stat-label">Forecast</span>
-        <span class="stat-value">{{ forecast.countdown }}</span>
-        <span class="stat-sub">{{ forecast.open ? 'Open since ' : 'Opens ' }}{{ forecast.date }}</span>
+        <span v-if="!forecast.open" class="stat-value">{{ forecast.countdown }}</span>
+        <span v-if="!forecast.open" class="stat-sub">Opens {{ forecast.date }}</span>
         <span v-if="forecast.noCoords" class="stat-sub">No coordinates yet, so the forecast is off.</span>
         <span v-if="outlook.length" class="outlook">
           <span v-for="d in outlook" :key="d.date" class="outlook-day" :title="d.text">
