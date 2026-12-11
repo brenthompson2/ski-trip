@@ -25,11 +25,11 @@ const pages = [overview, plan, flights, lodging, guests, weather, links, todos];
 const components = [tripForm, timeline, editTrip];
 
 // Phone bottom bar. Each tab opens a page; More holds the pages that have no tab of their own.
-const PHONE_TABS = ["Overview", "Plan", "Todos", "Weather", "More"];
-const TAB_OF = { Overview: "Overview", Plan: "Plan", Flights: "Plan", Lodging: "Plan", Todos: "Todos", Weather: "Weather", Links: "More", Guests: "More" };
-const MORE_PAGES = ["Links", "Guests"];
+const PHONE_TABS = ["Overview", "Plan", "Todos", "Links", "More"];
+const TAB_OF = { Overview: "Overview", Plan: "Plan", Flights: "Plan", Lodging: "Plan", Todos: "Todos", Links: "Links", Weather: "More", Guests: "More" };
+const MORE_PAGES = ["Weather", "Guests"];
 // The icon above each phone tab label, from the sprite in index.html.
-const TAB_ICON = { Overview: "overview", Plan: "plan", Todos: "todos", Weather: "weather", More: "more" };
+const TAB_ICON = { Overview: "overview", Plan: "plan", Todos: "todos", Links: "links", More: "more" };
 
 // Fetch every template before mounting, so a page never renders half-loaded.
 // A page whose template fails shows its own error; the other pages still work.
@@ -170,7 +170,7 @@ const app = createApp({
     // The subtitle under each "This trip" row.
     const moreSub = computed(() => ({
       Guests: String(store.members.value.length),
-      Links: "Shared with everyone",
+      Weather: "Forecast and charts",
     }));
 
     return {
