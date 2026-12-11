@@ -70,7 +70,6 @@
 
       <div v-if="hourly.length" class="charts">
         <h4>By the hour · {{ dayLabel(selectedDay) }}</h4>
-        <p :class="['chart-readout', { muted: hoverIndex == null }]">{{ readout }}</p>
         <div
           v-if="hourTip"
           class="chart-tip"
@@ -96,6 +95,9 @@
               <line v-if="cursorX != null" class="cursor" :x1="cursorX" :x2="cursorX" y1="0" y2="60" />
             </svg>
           </div>
+          <div class="chart-axis" aria-hidden="true">
+            <span v-for="t in ticks" :key="t.hour" :class="['chart-tick', { start: t.left === 0 }]" :style="{ left: t.left + '%' }">{{ t.hour }}</span>
+          </div>
         </div>
         <div class="chart-block">
           <div class="chart-head">
@@ -110,6 +112,9 @@
               <rect v-for="(b, i) in chart.precip" :key="i" :class="['precip', { current: i === hoverIndex }]" :x="b.x" :y="b.y" :width="b.w" :height="b.h" />
               <line v-if="cursorX != null" class="cursor" :x1="cursorX" :x2="cursorX" y1="0" y2="60" />
             </svg>
+          </div>
+          <div class="chart-axis" aria-hidden="true">
+            <span v-for="t in ticks" :key="t.hour" :class="['chart-tick', { start: t.left === 0 }]" :style="{ left: t.left + '%' }">{{ t.hour }}</span>
           </div>
         </div>
         <div class="chart-block">
@@ -126,14 +131,9 @@
               <line v-if="cursorX != null" class="cursor" :x1="cursorX" :x2="cursorX" y1="0" y2="60" />
             </svg>
           </div>
-        </div>
-        <div class="chart-axis" aria-hidden="true">
-          <span
-            v-for="t in ticks"
-            :key="t.hour"
-            :class="['chart-tick', { start: t.left === 0 }]"
-            :style="{ left: t.left + '%' }"
-          >{{ t.hour }}</span>
+          <div class="chart-axis" aria-hidden="true">
+            <span v-for="t in ticks" :key="t.hour" :class="['chart-tick', { start: t.left === 0 }]" :style="{ left: t.left + '%' }">{{ t.hour }}</span>
+          </div>
         </div>
         <p class="meta">{{ hourly[0].hour }} to {{ hourly[hourly.length - 1].hour }}, {{ tripTz }}</p>
       </div>

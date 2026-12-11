@@ -509,8 +509,6 @@ body {
 .chart-block line.grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .chart-block line.cursor { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
 .chart-block rect.precip.current { fill: var(--brand-text); }
-.chart-readout { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--ink); min-height: 1.3em; }
-.chart-readout.muted { color: var(--muted); }
 .chart-axis { position: relative; height: 1.2rem; margin: 0 0 0.5rem 2.6rem; font-size: 0.75rem; color: var(--muted); }
 .chart-tick { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .chart-tick.start { transform: none; }

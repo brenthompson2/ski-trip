@@ -163,13 +163,6 @@ export default {
       if (hoverIndex.value == null || n < 2) return null;
       return ((hoverIndex.value * 300) / (n - 1)).toFixed(1);
     });
-    const readout = computed(() => {
-      const r = hourly.value[hoverIndex.value];
-      if (!r) return "Move over a chart, or tap it, to read one hour.";
-      return (
-        r.hour + " · " + Math.round(r.temp) + "°F · " + r.precip.toFixed(2) + " in · " + Math.round(r.wind) + " mph"
-      );
-    });
     function point(e) {
       const n = hourly.value.length;
       if (n < 2) return;
@@ -270,7 +263,6 @@ export default {
       axes,
       hoverIndex,
       cursorX,
-      readout,
       point,
       leave,
       chart,
