@@ -20,7 +20,13 @@ const LABEL_PX = 110;
 export default {
   name: "Timeline",
   view: "views/timeline.html",
-  setup({ trip, flights, lodging, members, tripTz, myUid, nameOf }) {
+  // show: "all" (the Plan page: grid, and the day list on phones), "grid" (grid only), or "list" (day list only).
+  props: ["show"],
+  setup({ trip, flights, lodging, members, tripTz, myUid, nameOf }, props) {
+    const mode = computed(() => props.show || "all");
+    const showGrid = computed(() => mode.value !== "list");
+    const showList = computed(() => mode.value !== "grid");
+    const listPhoneOnly = computed(() => mode.value === "all");
     const selected = ref(null);
 
     // Each flight gives two markers (departure and arrival); each stay is a span.
@@ -303,6 +309,9 @@ export default {
       dayBlocks,
       expandedQuiet,
       toggleQuiet,
+      showGrid,
+      showList,
+      listPhoneOnly,
       hcCard,
       hcTip,
       hcPinned,

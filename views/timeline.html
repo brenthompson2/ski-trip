@@ -1,4 +1,5 @@
 <!-- On phones the Plan segment already names this view, so the heading shows on wide screens only. -->
+<template v-if="showGrid">
 <h3 class="desktop-only">Timeline</h3>
 
 <section v-if="headcount" ref="hcCard" class="headcount" aria-label="Who's in the trip">
@@ -78,8 +79,9 @@
     <p v-if="!lodging.length" class="muted lodging-hint">No lodging yet · Add a stay to see it here</p>
   </div>
   <p v-else class="muted">No flights or lodging yet.</p>
+</template>
 
-<section class="day-list phone-only" aria-label="Items by day">
+<section v-if="showList" :class="['day-list', { 'phone-only': listPhoneOnly }]" aria-label="Items by day">
   <template v-for="b in dayBlocks" :key="b.key">
     <button
       v-if="b.type === 'quiet'"
