@@ -104,7 +104,7 @@
             @pointerenter="hoverGuests(l.id, $event)"
             @pointerleave="leaveGuests($event)"
             @click="tapGuests(l.id)"
-          ><svg class="icon"><use href="#i-guests"/></svg></button>
+          ><svg class="icon"><use href="#i-guests"/></svg><span class="guest-count" aria-hidden="true">{{ guestsOf(l).length }}</span></button>
           <div v-if="shownGuests === l.id" class="guest-pop" role="status">
             <div v-for="g in guestsOf(l)" :key="g">{{ nameOf(g) }}</div>
           </div>
