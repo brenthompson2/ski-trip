@@ -1,6 +1,6 @@
 // Lodging: same pattern as flights. Anyone can add; only the author can change or delete.
 // A stay has check-in and check-out dates, with optional times, and one time zone.
-import { db, tripId, TIME_ZONES, missing } from "../js/store.js";
+import { db, tripId, TIME_ZONES } from "../js/store.js";
 import { reportSaveError } from "../js/status.js";
 import { zonedToUtc, addDays } from "../js/lib/time.js";
 import { stayTz, stayText, guestsOf, checkInZone, checkOutZone, nightsOf, zoneAbbr, shortRange } from "../js/lib/lodging.js";
@@ -48,6 +48,13 @@ export default {
     const lodgingForm = ref(freshForm());
     const editingLodgingId = ref(null);
     const lodgingError = ref("");
+    // The stay form's problems, keyed by field: the summary lists them, and each field shows its own.
+    const lodgingFieldErrors = ref({});
+    const lodgingErrorList = computed(() => Object.values(lodgingFieldErrors.value));
+    const lodgingSummary = computed(() => {
+      const n = lodgingErrorList.value.length;
+      return n === 1 ? "1 thing to fix before saving." : n + " things to fix before saving.";
+    });
     const showLodgingForm = ref(false);
 
     function openIfRequested(n) {
@@ -56,6 +63,7 @@ export default {
       editingLodgingId.value = null;
       lodgingForm.value = freshForm();
       lodgingError.value = "";
+      lodgingFieldErrors.value = {};
       showLodgingForm.value = true;
     }
     openIfRequested(props.addRequest);
@@ -140,6 +148,7 @@ export default {
       showLodgingForm.value = false;
       lodgingForm.value = freshForm();
       lodgingError.value = "";
+      lodgingFieldErrors.value = {};
     }
     // The guest names on a stay: shown on hover (mouse), kept open by a tap, closed by a second tap or a tap elsewhere.
     const pinnedGuests = ref("");
@@ -168,16 +177,16 @@ export default {
       lodgingForm.value.guestUids = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
     }
     async function saveLodging() {
-      lodgingError.value = missing(lodgingForm.value, ["propertyName", "checkInDate", "checkOutDate"]);
-      if (lodgingError.value) return;
       const f = lodgingForm.value;
+      const errors = {};
+      if (!f.propertyName.trim()) errors.propertyName = "Enter a name for this stay.";
+      if (!f.checkInDate) errors.checkInDate = "Pick a check-in date.";
+      if (!f.checkOutDate) errors.checkOutDate = "Pick a check-out date.";
       // A stay is at least one night, so check-out must fall on a later date than check-in.
-      if (f.checkOutDate <= f.checkInDate) {
-        return (lodgingError.value = "Check-out must be after check-in.");
-      }
-      if (!f.guestUids.length) {
-        return (lodgingError.value = "Pick at least one guest.");
-      }
+      else if (f.checkInDate && f.checkOutDate <= f.checkInDate) errors.checkOutDate = "Check-out must be after check-in.";
+      if (!f.guestUids.length) errors.guests = "Pick at least one guest.";
+      lodgingFieldErrors.value = errors;
+      if (Object.keys(errors).length) return;
       const data = {
         propertyName: f.propertyName.trim(),
         address: f.address.trim(),
@@ -220,6 +229,9 @@ export default {
       lodgingForm,
       editingLodgingId,
       lodgingError,
+      lodgingFieldErrors,
+      lodgingErrorList,
+      lodgingSummary,
       showLodgingForm,
       embedded,
       sortedLodging,

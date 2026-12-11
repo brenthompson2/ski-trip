@@ -31,11 +31,21 @@
   <div class="dialog" role="dialog" :aria-label="editingLodgingId ? 'Edit stay' : 'Add a stay'">
     <form class="form" @submit.prevent="saveLodging">
       <h4>{{ editingLodgingId ? 'Edit stay' : 'Add a stay' }}</h4>
-      <input v-model="lodgingForm.propertyName" placeholder="Property name" aria-label="Property name">
+      <div v-if="lodgingErrorList.length" class="form-summary" role="alert">
+        <strong>{{ lodgingSummary }}</strong>
+        <ul>
+          <li v-for="(msg, i) in lodgingErrorList" :key="i">{{ msg }}</li>
+        </ul>
+      </div>
+      <input v-model="lodgingForm.propertyName" placeholder="Property name" aria-label="Property name"
+        :aria-invalid="lodgingFieldErrors.propertyName ? 'true' : 'false'">
+      <span v-if="lodgingFieldErrors.propertyName" class="field-error"><span aria-hidden="true">⚠</span> {{ lodgingFieldErrors.propertyName }}</span>
       <input v-model="lodgingForm.address" placeholder="Address" aria-label="Address">
       <div class="dates">
         <label>Check-in date
-          <input type="date" v-model="lodgingForm.checkInDate" aria-label="Check-in date">
+          <input type="date" v-model="lodgingForm.checkInDate" aria-label="Check-in date"
+            :aria-invalid="lodgingFieldErrors.checkInDate ? 'true' : 'false'">
+          <span v-if="lodgingFieldErrors.checkInDate" class="field-error"><span aria-hidden="true">⚠</span> {{ lodgingFieldErrors.checkInDate }}</span>
         </label>
         <label>Check-in time (optional)
           <input type="time" v-model="lodgingForm.checkInTime" aria-label="Check-in time, optional">
@@ -48,7 +58,9 @@
       </label>
       <div class="dates">
         <label>Check-out date
-          <input type="date" v-model="lodgingForm.checkOutDate" aria-label="Check-out date">
+          <input type="date" v-model="lodgingForm.checkOutDate" aria-label="Check-out date"
+            :aria-invalid="lodgingFieldErrors.checkOutDate ? 'true' : 'false'">
+          <span v-if="lodgingFieldErrors.checkOutDate" class="field-error"><span aria-hidden="true">⚠</span> {{ lodgingFieldErrors.checkOutDate }}</span>
         </label>
         <label>Check-out time (optional)
           <input type="time" v-model="lodgingForm.checkOutTime" aria-label="Check-out time, optional">
@@ -72,6 +84,7 @@
           >{{ m.displayName }}</button>
         </div>
       </div>
+      <p v-if="lodgingFieldErrors.guests" class="field-error"><span aria-hidden="true">⚠</span> {{ lodgingFieldErrors.guests }}</p>
       <textarea v-model="lodgingForm.notes" placeholder="Notes" aria-label="Notes"></textarea>
       <p v-if="lodgingError" class="error">{{ lodgingError }}</p>
       <div class="actions">

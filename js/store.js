@@ -23,6 +23,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { tripId as siteTripId } from "./site-config.js";
+import { lastUpdated } from "./status.js";
 
 const { ref, computed, watch } = Vue;
 
@@ -176,7 +177,10 @@ function attachTrip() {
   const listen = (target, list) =>
     onSnapshot(
       target,
-      (snap) => (list.value = snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      (snap) => {
+        list.value = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!snap.metadata.fromCache) lastUpdated.value = new Date();
+      },
       onError
     );
 
