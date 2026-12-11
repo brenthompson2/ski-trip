@@ -187,6 +187,15 @@
               </span>
               <span class="chev" aria-hidden="true">›</span>
             </button>
+            <button type="button" class="more-item danger" @click="logout"><span>Sign out</span></button>
+
+            <h3 class="more-heading">This trip</h3>
+            <button v-for="name in moreItems" :key="name" type="button" class="more-item" @click="currentView = name">
+              <span>{{ name }}</span><span class="muted">{{ moreSub[name] }}</span>
+            </button>
+            <button v-if="canEdit" type="button" class="more-item" @click="openEditTrip">
+              <span>Edit trip details</span><span class="muted">Name, dates, location</span>
+            </button>
 
             <h3 class="more-heading">Trips</h3>
             <button type="button" class="trip-card trip-switch" aria-label="Switch trip" @click="openSwitchTrip">
@@ -199,17 +208,8 @@
             <button type="button" class="more-item" @click="openTripDialog('join')"><span>Join a trip…</span></button>
             <button v-if="isAdmin" type="button" class="more-item" @click="openTripDialog('new')"><span>New trip…</span></button>
 
-            <h3 class="more-heading">This trip</h3>
-            <button v-for="name in moreItems" :key="name" type="button" class="more-item" @click="currentView = name">
-              <span>{{ name }}</span><span class="muted">{{ moreSub[name] }}</span>
-            </button>
-            <button v-if="canEdit" type="button" class="more-item" @click="openEditTrip">
-              <span>Edit trip details</span><span class="muted">Name, dates, location</span>
-            </button>
-
             <h3 class="more-heading">App</h3>
             <button type="button" class="more-item" @click="accountOpen = true"><span>Appearance</span><span class="muted">{{ themeLabel }}</span></button>
-            <button type="button" class="more-item danger" @click="logout"><span>Sign out</span></button>
           </div>
 
           <!-- Account panel: the appearance choice. -->
