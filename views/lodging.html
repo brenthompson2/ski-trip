@@ -106,10 +106,13 @@
         <span class="stay-zone">{{ zoneAbbr(checkOutZone(l, defaultTz()), l.checkOutLocal) }}</span>
       </div>
     </div>
-    <p class="stay-guests">{{ guestsOf(l).map((g) => nameOf(g)).join(', ') }}</p>
-    <div v-if="canManage(l)" class="entry-actions">
-      <button type="button" class="icon-btn" title="Edit" aria-label="Edit stay" @click="editLodging(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
-      <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete stay" @click="removeLodging(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
+    <p v-if="l.notes" class="stay-notes">{{ l.notes }}</p>
+    <div class="stay-foot">
+      <p class="stay-guests">{{ guestsOf(l).map((g) => nameOf(g)).join(', ') }}</p>
+      <div v-if="canManage(l)" class="entry-actions">
+        <button type="button" class="icon-btn" title="Edit" aria-label="Edit stay" @click="editLodging(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
+        <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete stay" @click="removeLodging(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
+      </div>
     </div>
   </li>
 </ul>
