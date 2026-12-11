@@ -36,7 +36,8 @@ const TAB_ICON = { Overview: "overview", Plan: "plan", Todos: "todos", Links: "l
 await Promise.all(
   [...pages, ...components].map(async (page) => {
     try {
-      const res = await fetch(page.view);
+      // Revalidate each template so a reload never shows an older copy from the browser cache.
+      const res = await fetch(page.view, { cache: "no-cache" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       page.template = await res.text();
     } catch (err) {
@@ -192,7 +193,7 @@ const app = createApp({
       toast,
       dismissToast,
       retryToast,
-      title: "Japan Ski Trip Planner",
+      title: "Trips by BT",
       currentView,
       userMenuOpen,
       userInitials,
