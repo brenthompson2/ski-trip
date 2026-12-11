@@ -7,18 +7,23 @@
     <button type="button" class="plan-add-btn" aria-label="Add a todo" @click="showTodoForm = true">+</button>
   </div>
 
-  <form v-if="showTodoForm || editingTodoId" id="todo-form" class="form" @submit.prevent="saveTodo">
-    <h4>{{ todoFormTitle }}</h4>
-    <input v-model="todoForm.text" placeholder="What needs doing?" aria-label="Todo">
-    <label>Due (optional)
-      <input type="date" v-model="todoForm.dueDate">
-    </label>
-    <p v-if="todoError" class="error">{{ todoError }}</p>
-    <div class="actions">
-      <button class="google" type="submit">{{ editingTodoId ? 'Save changes' : 'Add todo' }}</button>
-      <button type="button" @click="cancelTodoEdit">Cancel</button>
+  <!-- Add and edit: a dialog on wide screens, a bottom sheet on phones. -->
+  <div v-if="showTodoForm || editingTodoId" class="dialog-backdrop" @click.self="cancelTodoEdit">
+    <div class="dialog">
+      <form id="todo-form" class="form" @submit.prevent="saveTodo">
+      <h4>{{ todoFormTitle }}</h4>
+      <input v-model="todoForm.text" placeholder="What needs doing?" aria-label="Todo">
+      <label>Due (optional)
+        <input type="date" v-model="todoForm.dueDate">
+      </label>
+      <p v-if="todoError" class="error">{{ todoError }}</p>
+      <div class="actions">
+        <button class="google" type="submit">{{ editingTodoId ? 'Save changes' : 'Add todo' }}</button>
+        <button type="button" @click="cancelTodoEdit">Cancel</button>
+      </div>
+    </form>
     </div>
-  </form>
+  </div>
 
   <label class="inline"><input type="checkbox" v-model="hideDoneTodos"> Hide completed</label>
 
