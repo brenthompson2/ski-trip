@@ -1033,10 +1033,12 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   cursor: pointer;
 }
 @media (min-width: 900px) {
-  .overview-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "main side" "list side"; gap: 1rem; align-items: start; }
+  .overview-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "main side" "list side"; column-gap: 1rem; row-gap: 0; align-items: start; }
   .overview-main { grid-area: main; display: block; min-width: 0; }
+  .overview-main .gantt { margin-bottom: 0; }
   .overview-side { grid-area: side; }
   .overview-list { grid-area: list; margin-top: 0; }
+  .overview-list .day-list { margin-top: 0; }
 }
 /* Wide enough for the trip tile and four tiles in one row. Narrower, the tiles stay in two columns. */
 @media (min-width: 1180px) {
