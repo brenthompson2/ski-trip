@@ -175,6 +175,7 @@ export default {
     }
 
     return {
+      trip,
       members,
       isAdmin,
       isOwner,
