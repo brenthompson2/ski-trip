@@ -90,6 +90,7 @@
   <h4>{{ group.title }}</h4>
   <ul class="entries">
     <li v-for="f in group.items" :key="f.id" :class="['entry', 'boarding', 'dir-' + f.direction]">
+      <div class="bp-top">
       <div class="bp-head">
         <span :class="['pill', 'dir-' + f.direction]">{{ f.direction }}</span>
         <strong>{{ f.airline }} {{ f.flightNumber }}</strong>
@@ -107,7 +108,9 @@
           <span class="bp-time">{{ dayOf(f.arriveLocal) }} · {{ timeOf(f.arriveLocal, f.arriveTz, tripTz) }}</span>
         </div>
       </div>
+      </div>
       <div class="bp-perf" aria-hidden="true"></div>
+      <div class="bp-bottom">
       <div class="bp-foot">
         <span class="bp-avatar" :style="avatarStyle(f.uid)" aria-hidden="true">{{ initials(nameOf(f.uid)) }}</span>
         <div class="bp-who">
@@ -118,6 +121,7 @@
           <button type="button" class="icon-btn" title="Edit" aria-label="Edit flight" @click="editFlight(f)"><svg class="icon"><use href="#i-edit"/></svg></button>
           <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete flight" @click="removeFlight(f)"><svg class="icon"><use href="#i-trash"/></svg></button>
         </div>
+      </div>
       </div>
     </li>
   </ul>
