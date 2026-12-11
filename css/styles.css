@@ -942,6 +942,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .overview-head h2 { margin-bottom: 0.15rem; }
 .overview-head p { margin: 0; }
 .desktop-only { display: none; }
+/* On phones, appearance is changed only from More > account (the account panel), not the user menu. */
+@media (max-width: 899px) { .user-panel .segmented { display: none; } }
 @media (min-width: 900px) {
   .desktop-only { display: block; }
 }
