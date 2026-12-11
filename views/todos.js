@@ -182,6 +182,7 @@ export default {
       canTick,
       mineOpenGroups,
       mineDoneGroups,
+      mineDone,
       myLeft,
       myDated,
       allOpen,
