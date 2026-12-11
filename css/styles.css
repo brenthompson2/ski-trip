@@ -777,8 +777,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .segmented button { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; }
 .segmented .icon { width: 1rem; height: 1rem; flex: none; }
 /* In the popover, the three options share the width evenly and never wrap or clip. */
-.user-panel .segmented { width: 100%; box-sizing: border-box; margin: 0.5rem 0; }
-.user-panel .segmented button { flex: 1 1 0; min-width: max-content; padding: 0.45rem 0.7rem; white-space: nowrap; }
+.user-panel .segmented { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; box-sizing: border-box; margin: 0.5rem 0; }
+.user-panel .segmented button { min-width: 0; padding: 0.45rem 0.5rem; white-space: nowrap; }
 .segmented button.on {
   background: var(--surface);
   color: var(--brand-text);
