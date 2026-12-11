@@ -59,6 +59,22 @@ export default {
       if (!r || forecastWindow.value) return "";
       return r.start > localDate(Date.now(), tripTz.value) ? addDays(r.start, -15) : "";
     });
+    // Before the window opens: the "N days till open" pill, worded as the Overview's forecast card is.
+    const opensText = computed(() => {
+      if (!opensOn.value) return "";
+      const days = Math.round((Date.parse(opensOn.value + "T00:00:00Z") - Date.parse(localDate(Date.now(), tripTz.value) + "T00:00:00Z")) / 86400000);
+      return days === 1 ? "1 day till open" : days + " days till open";
+    });
+    // Under the title: the place and the trip's dates, e.g. "Sapporo, Japan · Feb 4 – Feb 15, 2027".
+    const headerText = computed(() => {
+      const t = trip.value;
+      if (!t || !t.startDate) return "";
+      const md = (ymd) => new Date(ymd + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+      const end = t.endDate || t.startDate;
+      const dates = (t.startDate === end ? md(t.startDate) : md(t.startDate) + " – " + md(end)) + ", " + t.startDate.slice(0, 4);
+      const place = (t.location && t.location.name) || "";
+      return place ? place + " · " + dates : dates;
+    });
     // The trip's dates are all in the past, so there is no forecast to wait for.
     const tripEnded = computed(() => {
       const r = weatherRange.value;
@@ -92,6 +108,9 @@ export default {
       }
       return rows;
     });
+
+    // The day behind the summary card: the selected day's row, when it has a forecast.
+    const selectedRow = computed(() => weatherRows.value.find((r) => r.date === selectedDay.value && r.available) || null);
 
     // Tooltip for a day tile, placed under the strip and centred on the tile. Hover shows it for a mouse.
     // A tap pins it; a second tap on the same tile, or a tap anywhere else, closes it.
@@ -143,13 +162,6 @@ export default {
       const n = hourly.value.length;
       if (hoverIndex.value == null || n < 2) return null;
       return ((hoverIndex.value * 300) / (n - 1)).toFixed(1);
-    });
-    const readout = computed(() => {
-      const r = hourly.value[hoverIndex.value];
-      if (!r) return "Move over a chart, or tap it, to read one hour.";
-      return (
-        r.hour + " · " + Math.round(r.temp) + "°F · " + r.precip.toFixed(2) + " in · " + Math.round(r.wind) + " mph"
-      );
     });
     function point(e) {
       const n = hourly.value.length;
@@ -239,6 +251,10 @@ export default {
       weatherRange,
       forecastWindow,
       opensOn,
+      opensText,
+      headerText,
+      selectedRow,
+      tripTz,
       tripEnded,
       selectedDay,
       hourly,
@@ -247,7 +263,6 @@ export default {
       axes,
       hoverIndex,
       cursorX,
-      readout,
       point,
       leave,
       chart,
