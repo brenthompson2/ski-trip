@@ -4,7 +4,7 @@ import { db, tripId, TIME_ZONES } from "../js/store.js";
 import { PALETTES, DEFAULT_PALETTE, paletteOf, applyPalette } from "../js/palette.js";
 import { collection, doc, serverTimestamp, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const { ref, computed } = Vue;
+const { ref, computed, watch } = Vue;
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -47,7 +47,7 @@ export default {
   view: "views/trip-form.html",
   props: ["mode", "done"],
   setup(store, props) {
-    const { user, trip, selectTrip } = store;
+    const { user, trip, selectTrip, flights, lodging } = store;
 
     // Edit starts from the trip on screen; create starts empty.
     const initial = () => {
@@ -69,6 +69,28 @@ export default {
     const fieldErrors = ref({});
     const saveError = ref("");
     const saving = ref(false);
+    // Edit only: flights and stays that fall outside the new dates. Saving shows them once; a second save goes ahead.
+    const outsideItems = ref([]);
+    watch(() => [form.value.startDate, form.value.endDate], () => (outsideItems.value = []));
+    function outsideOf(f) {
+      const start = f.startDate || "";
+      const end = f.endDate || "";
+      if (props.mode !== "edit" || (!start && !end)) return [];
+      const outside = (v) => {
+        const d = (v || "").slice(0, 10);
+        return !!d && ((start && d < start) || (end && d > end));
+      };
+      const list = [];
+      for (const x of flights.value) {
+        if (outside(x.departLocal) || outside(x.arriveLocal)) {
+          list.push("Flight " + ([x.airline, x.flightNumber].filter(Boolean).join(" ") || "(no number)"));
+        }
+      }
+      for (const x of lodging.value) {
+        if (outside(x.checkInLocal) || outside(x.checkOutLocal)) list.push("Stay at " + (x.propertyName || "(no name)"));
+      }
+      return list;
+    }
 
     // Owners and co-hosts see the trip colors. Everyone else leaves palette out of their saves.
     const showPalette = computed(
@@ -123,6 +145,11 @@ export default {
       const errors = validate(form.value);
       fieldErrors.value = errors;
       if (Object.keys(errors).length) return;
+      const outside = outsideOf(form.value);
+      if (outside.length && !outsideItems.value.length) {
+        outsideItems.value = outside;
+        return;
+      }
       saving.value = true;
       try {
         const data = readForm();
@@ -148,6 +175,7 @@ export default {
       summary,
       saveError,
       saving,
+      outsideItems,
       save,
       cancel: () => {
         applyPalette(trip.value && trip.value.palette);

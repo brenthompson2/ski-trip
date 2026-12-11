@@ -189,15 +189,26 @@ body {
 .palette-picker legend { font-size: 0.9rem; color: var(--ink-2); padding: 0; margin-bottom: 0.4rem; }
 .palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.5rem; }
 .palette-swatch {
-  display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.4rem 0.6rem;
+  display: flex; flex-direction: column; align-items: stretch; gap: 0.4rem; min-height: 44px; padding: 0.5rem;
   background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 10px;
   font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer;
 }
 .palette-swatch.on { border-color: var(--brand-text); box-shadow: 0 0 0 2px var(--brand-text); }
 .palette-swatch:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
-.palette-chip { width: 1.6rem; height: 1.6rem; flex: 0 0 auto; border-radius: 50%; border: 1px solid var(--line-strong); }
-/* Alpine's chip (the other chips are generated at the end of this file). Same values as the Alpine block above. */
-.palette-chip[data-palette="alpine"] { background: linear-gradient(135deg, #e9f1f9 50%, #1769d1 50%); }
+
+/* Colour preview card: a dot, a bar and an accent in the palette's own colours (set per palette below). */
+.palette-card { display: flex; align-items: center; gap: 0.35rem; height: 2rem; padding: 0 0.5rem; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--pc-bg); }
+.pc-dot { width: 0.5rem; height: 0.5rem; flex: none; border-radius: 50%; background: var(--pc-ink); }
+.pc-bar { flex: 1; height: 0.3rem; border-radius: 999px; background: var(--pc-ink); opacity: 0.4; }
+.pc-accent { width: 1rem; height: 0.3rem; flex: none; border-radius: 999px; background: #c8462d; }
+.palette-card[data-palette="alpine"] { --pc-bg: #e9f1f9; --pc-ink: #0b2a4a; }
+.palette-card[data-palette="passport"] { --pc-bg: #f3ead2; --pc-ink: #17492f; }
+.palette-card[data-palette="lagoon"] { --pc-bg: #def2ef; --pc-ink: #00585e; }
+.palette-card[data-palette="orchid"] { --pc-bg: #f1ebfa; --pc-ink: #3d2279; }
+.palette-card[data-palette="graphite"] { --pc-bg: #ececec; --pc-ink: #111111; }
+.palette-card[data-palette="terracotta"] { --pc-bg: #f6ebe2; --pc-ink: #6b2e1a; }
+.palette-card[data-palette="sage"] { --pc-bg: #e8eee4; --pc-ink: #2f4a32; }
+.palette-card[data-palette="rosewood"] { --pc-bg: #f6e9ec; --pc-ink: #5a1f36; }
 
 /* Offline: a banner, and the controls that write look dimmed (js/status.js stops them working). */
 .offline-banner {
@@ -918,6 +929,27 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .danger-zone .actions { margin-top: 0.75rem; }
 .danger-zone p { margin: 0.5rem 0 0; }
 .danger-btn:disabled { opacity: 0.4; cursor: default; }
+/* The delete confirmation sheet, opened from the Danger zone. */
+.delete-sheet { display: grid; gap: 0.5rem; }
+.delete-sheet h3 { margin: 0; }
+.delete-list { margin: 0; padding-left: 1.25rem; }
+.delete-sheet label { display: grid; gap: 0.25rem; margin-top: 0.25rem; font-size: 0.9rem; color: var(--muted); }
+.delete-sheet input { font: inherit; padding: 0.6rem 0.7rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.delete-sheet .actions { display: flex; flex-direction: column; gap: 0.5rem; }
+.delete-sheet .actions button { width: 100%; }
+.coords-hint { margin: -0.25rem 0 0.5rem; }
+
+/* The edit page: a close X on wide screens, a back arrow on phones, where it fills the screen. */
+.edit-close .glyph-back { display: none; }
+.edit-close .glyph-x, .edit-close .glyph-back { font-size: 1.6rem; line-height: 1; }
+@media (max-width: 899px) {
+  .edit-dialog { height: 100%; max-height: none; border-radius: 0; }
+  .edit-close { order: -1; }
+  .edit-close .glyph-x { display: none; }
+  .edit-close .glyph-back { display: inline; }
+  .edit-form .actions { flex-direction: column; }
+  .edit-form .actions button { width: 100%; }
+}
 
 .sidebar-edit {
   display: block;
@@ -1342,10 +1374,6 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --orb: #a87b10;
 }
 
-.palette-chip[data-palette="passport"] {
-  background: linear-gradient(135deg, #f3ead2 50%, #17492f 50%);
-}
-
 :root[data-palette="lagoon"] {
   color-scheme: light;
   --bg: #def2ef;
@@ -1414,10 +1442,6 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --bar-partial: #1f8f95;
   --overlay: #020b0c;
   --orb: #c47f00;
-}
-
-.palette-chip[data-palette="lagoon"] {
-  background: linear-gradient(135deg, #def2ef 50%, #00757c 50%);
 }
 
 :root[data-palette="orchid"] {
@@ -1490,10 +1514,6 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --orb: #8f5fe8;
 }
 
-.palette-chip[data-palette="orchid"] {
-  background: linear-gradient(135deg, #f1ebfa 50%, #6d3fc7 50%);
-}
-
 :root[data-palette="graphite"] {
   color-scheme: light;
   --bg: #ececec;
@@ -1562,10 +1582,6 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --bar-partial: #6a6a70;
   --overlay: #000000;
   --orb: #8a8a8f;
-}
-
-.palette-chip[data-palette="graphite"] {
-  background: linear-gradient(135deg, #ececec 50%, #111111 50%);
 }
 
 :root[data-palette="terracotta"] {
@@ -1638,10 +1654,6 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --orb: #b8835c;
 }
 
-.palette-chip[data-palette="terracotta"] {
-  background: linear-gradient(135deg, #f6ebe2 50%, #b5502d 50%);
-}
-
 :root[data-palette="sage"] {
   color-scheme: light;
   --bg: #e8eee4;
@@ -1712,10 +1724,6 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --orb: #7c9743;
 }
 
-.palette-chip[data-palette="sage"] {
-  background: linear-gradient(135deg, #e8eee4 50%, #3f6b45 50%);
-}
-
 :root[data-palette="rosewood"] {
   color-scheme: light;
   --bg: #f6e9ec;
@@ -1784,10 +1792,6 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --bar-partial: #b0577c;
   --overlay: #0b0508;
   --orb: #d06d96;
-}
-
-.palette-chip[data-palette="rosewood"] {
-  background: linear-gradient(135deg, #f6e9ec 50%, #9c2f5a 50%);
 }
 
 /* Guests: travelers on the left; invite code, ownership and leave trip on the right on wide screens. */

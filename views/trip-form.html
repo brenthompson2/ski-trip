@@ -1,4 +1,4 @@
-<form class="form" novalidate @submit.prevent="save">
+<form class="form" :class="{ 'edit-form': mode === 'edit' }" novalidate @submit.prevent="save">
   <div v-if="errorList.length" class="form-summary" role="alert">
     <strong>{{ summary }}</strong>
     <ul>
@@ -6,6 +6,12 @@
     </ul>
   </div>
   <p v-if="saveError" class="error" role="alert">{{ saveError }}</p>
+  <div v-if="outsideItems.length" class="form-summary" role="alert">
+    <strong>These are outside the new dates. Save anyway, or change the dates.</strong>
+    <ul>
+      <li v-for="(msg, i) in outsideItems" :key="i">{{ msg }}</li>
+    </ul>
+  </div>
 
   <label>Name
     <input v-model="form.name" placeholder="e.g. 2027-02 Japan Ski Trip" aria-label="Name"
@@ -32,16 +38,17 @@
   <label>Location
     <input v-model="form.locationName" placeholder="e.g. Sapporo, Japan" aria-label="Location">
   </label>
-  <label>Latitude (optional, for the forecast)
+  <label>Latitude
     <input v-model="form.latitude" inputmode="decimal" placeholder="e.g. 43.0618" aria-label="Latitude"
       :aria-invalid="fieldErrors.latitude ? 'true' : 'false'" aria-describedby="trip-lat-error">
     <span v-if="fieldErrors.latitude" id="trip-lat-error" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.latitude }}</span>
   </label>
-  <label>Longitude (optional, for the forecast)
+  <label>Longitude
     <input v-model="form.longitude" inputmode="decimal" placeholder="e.g. 141.3545" aria-label="Longitude"
       :aria-invalid="fieldErrors.longitude ? 'true' : 'false'" aria-describedby="trip-lon-error">
     <span v-if="fieldErrors.longitude" id="trip-lon-error" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.longitude }}</span>
   </label>
+  <p class="meta coords-hint">Latitude and longitude are optional. They turn on the forecast.</p>
   <fieldset v-if="showPalette" class="palette-picker">
     <legend>Trip colors</legend>
     <div class="palette-grid" role="radiogroup" aria-label="Trip colors">
@@ -54,15 +61,15 @@
         :class="['palette-swatch', { on: form.palette === p.id }]"
         @click="choosePalette(p.id)"
       >
-        <span class="palette-chip" :data-palette="p.id" aria-hidden="true"></span>
+        <span class="palette-card" :data-palette="p.id" aria-hidden="true"><span class="pc-dot"></span><span class="pc-bar"></span><span class="pc-accent"></span></span>
         <span>{{ p.label }}</span>
       </button>
     </div>
-    <p class="meta">Everyone on the trip sees these colors. Owners and co-hosts can change them.</p>
+    <p class="meta">Everyone on this trip sees these colors. Light and dark mode stay a personal setting. Save changes to apply.</p>
   </fieldset>
   <div class="actions">
     <button class="google" type="submit" :disabled="saving">
-      {{ saving ? 'Saving…' : (mode === 'create' ? 'Create trip' : 'Save changes') }}
+      {{ saving ? 'Saving…' : (mode === 'create' ? 'Create trip' : (outsideItems.length ? 'Save anyway' : 'Save changes')) }}
     </button>
     <button type="button" @click="cancel">Cancel</button>
   </div>
