@@ -22,6 +22,15 @@ export function stayLocalForTimeline(local, which) {
   return local.includes("T") ? local : local + "T" + DEFAULT_TIME[which];
 }
 
+// The zone of the check-in time and of the check-out time. Each end has its own zone; a stay saved with
+// one zone uses it for both ends.
+export function checkInZone(stay, fallback = "Asia/Tokyo") {
+  return stay.checkInTz || stayTz(stay, fallback);
+}
+export function checkOutZone(stay, fallback = "Asia/Tokyo") {
+  return stay.checkOutTz || stayTz(stay, fallback);
+}
+
 // Display text: the date, then the time when one was given.
 export function stayText(local) {
   if (!local) return "";

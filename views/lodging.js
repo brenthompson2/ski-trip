@@ -3,12 +3,11 @@
 import { db, tripId, TIME_ZONES, missing, dayLabel } from "../js/store.js";
 import { reportSaveError } from "../js/status.js";
 import { zonedToUtc, addDays } from "../js/lib/time.js";
-import { stayTz, stayText, guestsOf } from "../js/lib/lodging.js";
+import { stayTz, stayText, guestsOf, checkInZone, checkOutZone } from "../js/lib/lodging.js";
 import {
   addDoc,
   collection,
   deleteDoc,
-  deleteField,
   doc,
   serverTimestamp,
   updateDoc,
@@ -27,7 +26,8 @@ const emptyLodging = (tz) => ({
   checkInTime: "",
   checkOutDate: "",
   checkOutTime: "",
-  tz,
+  checkInTz: tz,
+  checkOutTz: tz,
   guestUids: [],
   notes: "",
 });
@@ -100,7 +100,8 @@ export default {
         checkInTime,
         checkOutDate,
         checkOutTime,
-        tz: stayTz(l, defaultTz()),
+        checkInTz: checkInZone(l, defaultTz()),
+        checkOutTz: checkOutZone(l, defaultTz()),
         guestUids: guestsOf(l),
         notes: l.notes || "",
       };
@@ -132,7 +133,9 @@ export default {
         address: f.address.trim(),
         checkInLocal: joinLocal(f.checkInDate, f.checkInTime),
         checkOutLocal: joinLocal(f.checkOutDate, f.checkOutTime),
-        tz: f.tz,
+        checkInTz: f.checkInTz,
+        checkOutTz: f.checkOutTz,
+        tz: f.checkInTz,
         guestUids: f.guestUids,
         notes: f.notes,
       };
@@ -140,9 +143,6 @@ export default {
         if (editingLodgingId.value) {
           await updateDoc(doc(db, "trips", tripId, "lodging", editingLodgingId.value), {
             ...data,
-            // Stays saved before the single zone had separate zones for each end; drop those.
-            checkInTz: deleteField(),
-            checkOutTz: deleteField(),
             updatedAt: serverTimestamp(),
           });
         } else {
@@ -176,6 +176,8 @@ export default {
       nights,
       nightsNeedDates,
       timeZones: TIME_ZONES,
+      checkInZone,
+      checkOutZone,
       members,
       toggleGuest,
       guestsOf,

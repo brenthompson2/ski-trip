@@ -35,6 +35,11 @@
           <input type="time" v-model="lodgingForm.checkInTime" aria-label="Check-in time, optional">
         </label>
       </div>
+      <label>Check-in time zone
+        <select v-model="lodgingForm.checkInTz" aria-label="Check-in time zone">
+          <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
+        </select>
+      </label>
       <div class="dates">
         <label>Check-out date
           <input type="date" v-model="lodgingForm.checkOutDate" aria-label="Check-out date">
@@ -43,8 +48,8 @@
           <input type="time" v-model="lodgingForm.checkOutTime" aria-label="Check-out time, optional">
         </label>
       </div>
-      <label>Time zone
-        <select v-model="lodgingForm.tz" aria-label="Stay time zone">
+      <label>Check-out time zone
+        <select v-model="lodgingForm.checkOutTz" aria-label="Check-out time zone">
           <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
         </select>
       </label>
