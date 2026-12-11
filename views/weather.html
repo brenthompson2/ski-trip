@@ -1,9 +1,13 @@
+  <p v-if="headerText" class="muted count-line">{{ headerText }}</p>
   <p class="attrib">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
   <p v-if="trip && !hasCoords" class="muted">Add the trip's latitude and longitude in the trip details on the Overview tab to see the forecast.</p>
   <p v-else-if="!weatherRange" class="muted">Set the trip dates, or add flights or lodging, to see the forecast.</p>
   <template v-else>
-    <div v-if="opensOn" class="empty" role="status">
-      <p class="muted">Forecast opens {{ dayLabel(opensOn) }}.</p>
+    <div v-if="opensOn" class="stay-empty" role="status">
+      <svg class="icon empty-icon" aria-hidden="true"><use href="#i-weather"/></svg>
+      <h4>Forecast opens {{ dayLabel(opensOn) }}</h4>
+      <span class="wx-opens-pill">{{ opensText }}</span>
+      <p class="muted">The forecast covers the next 15 days, so it opens 15 days before the trip starts.</p>
     </div>
     <div v-else-if="tripEnded" class="empty">
       <p class="muted">This trip has ended, so there is no forecast to show.</p>
@@ -19,9 +23,8 @@
         </button>
       </div>
       <p v-else-if="weatherLoading && !weather" class="muted" role="status" aria-busy="true">Loading forecast…</p>
-      <button v-else type="button" class="add-btn" :disabled="weatherLoading" @click="loadWeather">
-        {{ weatherLoading ? 'Loading forecast…' : 'Refresh forecast' }}
-      </button>
+      <!-- Top right, beside the title: a secondary action. -->
+      <button v-else type="button" class="wx-refresh" :disabled="weatherLoading" aria-label="Refresh forecast" title="Refresh forecast" @click="loadWeather">⟳</button>
 
       <div v-if="weather && weatherRows.length" ref="wxWrap" class="wx-strip-wrap">
         <div class="wx-strip" role="list" aria-label="Daily forecast">
@@ -40,8 +43,7 @@
           >
             <span class="wx-tile-day">{{ d.label }}</span>
             <span class="wx-icon" aria-hidden="true">{{ d.icon }}</span>
-            <span class="wx-tile-hi">{{ d.hi }}</span>
-            <span class="wx-tile-lo">{{ d.lo }}</span>
+            <span class="wx-tile-temps">{{ d.hi }} / {{ d.lo }}</span>
             <span class="wx-tile-precip">{{ d.precip }}</span>
           </button>
         </div>
@@ -53,6 +55,17 @@
             <div>Rain {{ tipRow.precip }} · Wind {{ tipRow.wind }}</div>
           </template>
           <div v-else>Forecast not available yet</div>
+        </div>
+      </div>
+
+      <div v-if="selectedRow" class="wx-summary" aria-label="Selected day">
+        <div class="wx-summary-day">{{ selectedRow.label }}</div>
+        <div class="wx-summary-main"><span class="wx-icon" aria-hidden="true">{{ selectedRow.icon }}</span>{{ selectedRow.text }}</div>
+        <div class="wx-summary-grid">
+          <span>High <strong>{{ selectedRow.hi }}</strong></span>
+          <span>Low <strong>{{ selectedRow.lo }}</strong></span>
+          <span>Rain <strong>{{ selectedRow.precip }}</strong></span>
+          <span>Wind <strong>{{ selectedRow.wind }}</strong></span>
         </div>
       </div>
 
@@ -123,7 +136,7 @@
             :style="{ left: t.left + '%' }"
           >{{ t.hour }}</span>
         </div>
-        <p class="meta">{{ hourly[0].hour }} to {{ hourly[hourly.length - 1].hour }}, local time</p>
+        <p class="meta">{{ hourly[0].hour }} to {{ hourly[hourly.length - 1].hour }}, {{ tripTz }}</p>
       </div>
     </template>
   </template>

@@ -459,6 +459,25 @@ body {
 .wx-tile:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
 .wx-tile .wx-icon { margin: 0; font-size: 1.4rem; }
 .wx-tile-day { font-weight: 600; font-size: 0.85rem; }
+.wx-tile-temps { font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
+/* Phones: five days fill the strip width; longer trips scroll sideways. */
+@media (max-width: 899px) {
+  .wx-strip { gap: 0.35rem; }
+  .wx-tile { flex: 0 0 calc((100% - 1.4rem) / 5); min-width: 0; padding: 0.6rem 0.2rem; }
+}
+.wx-refresh {
+  position: absolute; top: 0; right: 0; z-index: 6;
+  width: 2.25rem; height: 2.25rem; border: 1px solid var(--line-strong); border-radius: 50%;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer;
+}
+.wx-refresh:disabled { opacity: 0.5; cursor: default; }
+.wx-opens-pill { display: inline-block; margin: 0.25rem 0 0.5rem; padding: 0.2rem 0.7rem; border-radius: 999px; background: var(--brand-tint); color: var(--brand-text); font-size: 0.9rem; }
+.wx-summary { margin: 0.5rem 0 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.wx-summary-day { font-weight: 600; }
+.wx-summary-main { margin: 0.25rem 0 0.5rem; }
+.wx-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 1rem; font-size: 0.9rem; color: var(--muted); }
+.wx-summary-grid strong { color: var(--ink); }
+@media (min-width: 900px) { .wx-summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .wx-tile-hi { font-weight: 600; }
 .wx-tile-lo, .wx-tile-precip { color: var(--muted); font-size: 0.8rem; }
 .wx-alert { border: 1px solid var(--danger-line); background: var(--danger-bg); border-radius: 12px; padding: 0.75rem 1rem; margin: 0.75rem 0; }
