@@ -20,9 +20,9 @@ const emptyTodo = () => ({ text: "", dueDate: "", group: "", guestUids: [] });
 export default {
   name: "Todos",
   view: "views/todos.html",
-  setup({ todos, members, myUid, nameOf, isAdmin, canEdit }) {
-    // A new todo starts with its author as the only guest.
-    const freshTodo = () => ({ ...emptyTodo(), guestUids: myUid.value ? [myUid.value] : [] });
+  setup({ todos, members, myUid, isMember, nameOf, isAdmin, canEdit }) {
+    // A new todo starts with its author as the only guest, when the author is in the trip. An admin outside it picks guests.
+    const freshTodo = () => ({ ...emptyTodo(), guestUids: myUid.value && isMember.value ? [myUid.value] : [] });
     const showTodoForm = ref(false);
     const editingTodoId = ref(null);
     const editingTodoUid = ref(null);
@@ -35,7 +35,7 @@ export default {
     const todoFiltersOpen = ref(false);
     // Null until the user picks a person; until then the filter is the current user. An empty list means everyone.
     const todoUserFilter = ref(null);
-    const personFilter = computed(() => todoUserFilter.value ?? (myUid.value ? [myUid.value] : []));
+    const personFilter = computed(() => todoUserFilter.value ?? (myUid.value && isMember.value ? [myUid.value] : []));
     // Groups picked from the chips. None picked means every group.
     const groupFilter = ref([]);
     // Each guest ticks their own box. Admins, owners and co-hosts can tick anyone's.
