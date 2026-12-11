@@ -187,7 +187,6 @@
               </span>
               <span class="chev" aria-hidden="true">›</span>
             </button>
-            <button type="button" class="more-item danger" @click="logout"><span>Sign out</span></button>
 
             <h3 class="more-heading">This trip</h3>
             <button v-for="name in moreItems" :key="name" type="button" class="more-item" @click="currentView = name">
@@ -225,6 +224,7 @@
                 @click="setTheme(o.value)"
               >{{ o.label }}</button>
             </div>
+            <button type="button" class="more-item danger" @click="logout"><span>Sign out</span></button>
           </div>
           <component v-else :is="currentView" />
         </section>
