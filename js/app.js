@@ -25,9 +25,11 @@ const pages = [overview, plan, flights, lodging, guests, weather, links, todos];
 const components = [tripForm, timeline, editTrip];
 
 // Phone bottom bar. Each tab opens a page; More holds the pages that have no tab of their own.
-const PHONE_TABS = ["Overview", "Plan", "Todos", "Weather", "More"];
-const TAB_OF = { Overview: "Overview", Plan: "Plan", Flights: "Plan", Lodging: "Plan", Todos: "Todos", Weather: "Weather", Links: "More", Guests: "More" };
-const MORE_PAGES = ["Links", "Guests"];
+const PHONE_TABS = ["Overview", "Plan", "Todos", "Links", "More"];
+const TAB_OF = { Overview: "Overview", Plan: "Plan", Flights: "Plan", Lodging: "Plan", Todos: "Todos", Links: "Links", Weather: "More", Guests: "More" };
+const MORE_PAGES = ["Weather", "Guests"];
+// The icon above each phone tab label, from the sprite in index.html.
+const TAB_ICON = { Overview: "overview", Plan: "plan", Todos: "todos", Links: "links", More: "more" };
 
 // Fetch every template before mounting, so a page never renders half-loaded.
 // A page whose template fails shows its own error; the other pages still work.
@@ -83,16 +85,6 @@ const app = createApp({
       MORE_PAGES.filter((name) => visiblePages.value.some((p) => p.name === name))
     );
 
-    // The trip dropdown's special entries open a dialog; the select itself keeps showing the current trip.
-    function pickTrip(e) {
-      const value = e.target.value;
-      if (value === "__join" || value === "__new") {
-        openTripDialog(value === "__join" ? "join" : "new");
-        e.target.value = store.currentTripId.value ?? "";
-        return;
-      }
-      store.selectTrip(value);
-    }
     const closeDialog = () => (tripDialog.value = null);
 
     // The sidebar shows whenever the trip view does (the same conditions as the template's v-else).
@@ -135,13 +127,67 @@ const app = createApp({
       store.selectTrip(id);
       currentView.value = "Overview";
     };
+    const openSwitchTrip = () => {
+      userMenuOpen.value = false;
+      tripQuery.value = "";
+      switchTripOpen.value = true;
+    };
+    const closeSwitchTrip = () => (switchTripOpen.value = false);
+    const pickSwitchTrip = (id) => {
+      closeSwitchTrip();
+      switchTrip(id);
+    };
     async function joinFromDialog() {
       await store.joinTrip();
       if (!store.joinError.value) closeDialog();
     }
 
+    // Phone More page: the account panel (appearance and the account's details) and the trip-in-focus summary.
+    const accountOpen = ref(false);
+    // Switch trip popup: a search box over the full trip list. Opened from the phone trip card and both desktop popovers.
+    const switchTripOpen = ref(false);
+    const tripQuery = ref("");
+    const filteredTrips = computed(() => {
+      const q = tripQuery.value.trim().toLowerCase();
+      return store.tripOptions.value.filter((t) => t.name.toLowerCase().includes(q));
+    });
+    const userName = computed(() => (store.user.value && (store.user.value.displayName || store.user.value.email)) || "");
+    const tripRole = computed(() => {
+      if (store.isOwner.value) return "Owner";
+      if (store.myRole.value === "cohost") return "Co-host";
+      if (store.isMember.value) return "Member";
+      return "Admin";
+    });
+    const tripName = computed(() => (store.trip.value && store.trip.value.name) || "");
+    const tripMeta = computed(() => {
+      const t = store.trip.value;
+      if (!t || !t.startDate) return tripRole.value;
+      const md = (ymd) => new Date(ymd + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+      const end = t.endDate || t.startDate;
+      const range = t.startDate === end ? md(t.startDate) : md(t.startDate) + " – " + md(end);
+      return range + ", " + t.startDate.slice(0, 4) + " · " + tripRole.value;
+    });
+    // The subtitle under each "This trip" row.
+    const moreSub = computed(() => ({
+      Guests: String(store.members.value.length),
+      Weather: "Forecast and charts",
+    }));
+
     return {
       ...store,
+      accountOpen,
+      switchTripOpen,
+      tripQuery,
+      filteredTrips,
+      openSwitchTrip,
+      closeSwitchTrip,
+      pickSwitchTrip,
+      userName,
+      tripRole,
+      tripName,
+      tripMeta,
+      moreSub,
+      tabIcon: TAB_ICON,
       online,
       toast,
       dismissToast,
@@ -151,7 +197,6 @@ const app = createApp({
       userMenuOpen,
       userInitials,
       tripDialog,
-      pickTrip,
       closeDialog,
       joinFromDialog,
       showSidebar,
@@ -160,9 +205,9 @@ const app = createApp({
       cycleTheme,
       setTheme,
       themeOptions: [
-        { value: "system", label: "System" },
-        { value: "light", label: "Light" },
-        { value: "dark", label: "Dark" },
+        { value: "system", label: "System", icon: "system" },
+        { value: "light", label: "Light", icon: "light" },
+        { value: "dark", label: "Dark", icon: "dark" },
       ],
       openTripDialog,
       switchTrip,
