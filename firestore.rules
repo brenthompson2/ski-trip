@@ -125,15 +125,15 @@ service cloud.firestore {
     }
 
     // Flights and lodging: everyone in the trip reads; only the author writes.
+    // Admins change any flight on any trip, including trips they are not on.
     match /trips/{tripId}/flights/{docId} {
       allow read: if isAdmin() || isMember(tripId);
-      allow create: if isMember(tripId) && isOwnDoc();
-      allow update: if isMember(tripId) && (
-           (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
-        || (isAdmin() && request.resource.data.uid == resource.data.uid));
+      allow create: if (isMember(tripId) || isAdmin()) && isOwnDoc();
+      allow update: if (isMember(tripId) && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
+        || (isAdmin() && request.resource.data.uid == resource.data.uid);
       // Delete has no incoming document, so only the stored uid is checked here.
-      allow delete: if isMember(tripId)
-        && (resource.data.uid == request.auth.uid || isAdmin() || roleIn(tripId, ['owner', 'cohost']));
+      allow delete: if (isMember(tripId) && (resource.data.uid == request.auth.uid || roleIn(tripId, ['owner', 'cohost'])))
+        || isAdmin();
     }
 
     // Stays: members add their own; the author edits; owners and co-hosts edit any stay in their trip.
@@ -155,34 +155,34 @@ service cloud.firestore {
     }
 
     // Links: all members read; members create their own; only the author edits or deletes.
+    // Admins change any link on any trip, including trips they are not on.
     match /trips/{tripId}/links/{linkId} {
       allow read: if isAdmin() || isMember(tripId);
-      allow create: if isMember(tripId) && isOwnDoc();
-      allow update: if isMember(tripId) && (
-           (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
-        || (isAdmin() && request.resource.data.uid == resource.data.uid));
+      allow create: if (isMember(tripId) || isAdmin()) && isOwnDoc();
+      allow update: if (isMember(tripId) && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
+        || (isAdmin() && request.resource.data.uid == resource.data.uid);
       // Delete has no incoming document, so only the stored uid is checked here.
-      allow delete: if isMember(tripId)
-        && (resource.data.uid == request.auth.uid || isAdmin() || roleIn(tripId, ['owner', 'cohost']));
+      allow delete: if (isMember(tripId) && (resource.data.uid == request.auth.uid || roleIn(tripId, ['owner', 'cohost'])))
+        || isAdmin();
     }
 
-    // Todos: all members read; only the owner writes their own todos.
+    // Todos: all members read. Authors write their own; guests tick their own box; owners and co-hosts
+    // tick anyone's box; admins change any todo on any trip.
     match /trips/{tripId}/todos/{todoId} {
       allow read: if isAdmin() || isMember(tripId);
-      allow create: if isMember(tripId) && isOwnDoc();
-      allow update: if isMember(tripId) && (
-           (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
-        || (isAdmin() && request.resource.data.uid == resource.data.uid)
-        // A guest ticks or unticks only their own box: exactly one uid is added to or removed from doneUids.
-        || (request.auth.uid in resource.data.get('guestUids', [resource.data.uid])
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['doneUids', 'updatedAt'])
-            && onlyMyTick(resource.data.get('doneUids', []), request.resource.data.get('doneUids', []))))
-        // Owners and co-hosts tick anyone's boxes.
-        || (roleIn(tripId, ['owner', 'cohost'])
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['doneUids', 'updatedAt']));
+      allow create: if (isMember(tripId) || isAdmin()) && isOwnDoc();
+      allow update: if (isAdmin() && request.resource.data.uid == resource.data.uid)
+        || (isMember(tripId) && (
+             (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
+          // A guest ticks or unticks only their own box: exactly one uid is added to or removed from doneUids.
+          || (request.auth.uid in resource.data.get('guestUids', [resource.data.uid])
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['doneUids', 'updatedAt'])
+              && onlyMyTick(resource.data.get('doneUids', []), request.resource.data.get('doneUids', [])))
+          || (roleIn(tripId, ['owner', 'cohost'])
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['doneUids', 'updatedAt']))));
       // Delete has no incoming document, so only the stored uid is checked here.
-      allow delete: if isMember(tripId)
-        && (resource.data.uid == request.auth.uid || isAdmin() || roleIn(tripId, ['owner', 'cohost']));
+      allow delete: if (isMember(tripId) && (resource.data.uid == request.auth.uid || roleIn(tripId, ['owner', 'cohost'])))
+        || isAdmin();
     }
   }
 }
