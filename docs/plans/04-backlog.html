@@ -142,6 +142,7 @@
     <li><span class="status-icon">⬜</span> <strong><a href="#page-6">6. Viewer role</a></strong>: invite people to see a trip's data, read-only. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-7">7. Admin access to lodging</a></strong>: admins add, edit, and delete stays on trips they are not on. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-8">8. Packing list</a></strong>: build and check off a packing list, similar to todos. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-9">9. Test suite</a></strong>: tests for the whole repo: the pure helpers, the Firestore rules, and the pages. Planned; decisions needed.</li>
   </ul>
 </section>
 
@@ -343,6 +344,34 @@
     <li><strong>Shared items:</strong> can someone add an item to another person's list, such as "shared tent" or "first aid kit" for the group?</li>
     <li><strong>Categories:</strong> plain list, or sections such as Clothes, Gear, and Documents, as the links use groups?</li>
     <li><strong>Visibility to the todo page:</strong> show packing progress on the Todos page, or keep it on its own page?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-9">
+  <div class="step-header"><span class="step-num">9</span><h2>Test suite</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: cover the whole repo with a suite of tests.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Only one test file:</strong> <code>tests/todo-groups.test.mjs</code> covers the todo helpers. The other helpers in <code>js/lib</code>, the pages, and the Firestore rules have no tests.</li>
+    <li><strong>Rules are unchecked:</strong> the rules for lodging, admins, and todos (guest and owner ticks) have never run in the Firestore emulator, so a mistake there would only show up in use.</li>
+    <li><strong>No browser checks:</strong> the pages are only checked by hand, so layout and filter bugs, such as the Todos crash found in manual testing, are caught late.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Helper tests:</strong> a test file for each module in <code>js/lib</code>, covering its edge cases (empty input, legacy data, and the filters).</li>
+    <li><strong>Rules tests:</strong> run the rules in the Firestore emulator for each collection, with the signed-in user as an admin, owner, co-host, member, guest, and stranger, for create, update, and delete.</li>
+    <li><strong>Page smoke tests:</strong> load each page in a headless browser and check it renders with sample data, with no errors in the console.</li>
+    <li><strong>One command:</strong> a single script runs all three, so it can run before each merge.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Runner:</strong> Node's built-in test runner, so the repo gets no new framework for the helpers.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Browser:</strong> which headless browser to use for the page checks, and whether the checks run against the Firebase emulator or a fixed set of sample data.</li>
+    <li><strong>CI:</strong> should the suite run on every pull request, or only on demand?</li>
+    <li><strong>Coverage target:</strong> a minimum percentage, or only the rules and helpers that every change touches?</li>
   </ul>
 </section>
 
