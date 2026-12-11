@@ -3,7 +3,7 @@
 import { db, tripId, TIME_ZONES, missing, dayLabel } from "../js/store.js";
 import { reportSaveError } from "../js/status.js";
 import { zonedToUtc, addDays } from "../js/lib/time.js";
-import { stayTz, stayText } from "../js/lib/lodging.js";
+import { stayTz, stayText, guestsOf } from "../js/lib/lodging.js";
 import {
   addDoc,
   collection,
@@ -28,6 +28,7 @@ const emptyLodging = (tz) => ({
   checkOutDate: "",
   checkOutTime: "",
   tz,
+  guestUids: [],
   notes: "",
 });
 
@@ -39,9 +40,11 @@ export default {
   view: "views/lodging.html",
   // Plan (phones) bumps addRequest when its + menu picks "Add a stay"; that opens the form here.
   props: ["addRequest"],
-  setup({ lodging, trip, myUid, nameOf, canManage }, props) {
+  setup({ lodging, trip, members, myUid, nameOf, canManage }, props) {
     const defaultTz = () => (trip.value && trip.value.timezone) || "Asia/Tokyo";
-    const lodgingForm = ref(emptyLodging(defaultTz()));
+    // A new stay starts with its author as the guest.
+    const freshForm = () => ({ ...emptyLodging(defaultTz()), guestUids: myUid.value ? [myUid.value] : [] });
+    const lodgingForm = ref(freshForm());
     const editingLodgingId = ref(null);
     const lodgingError = ref("");
     const showLodgingForm = ref(false);
@@ -50,7 +53,7 @@ export default {
       if (!n || n === lastAddRequest) return;
       lastAddRequest = n;
       editingLodgingId.value = null;
-      lodgingForm.value = emptyLodging(defaultTz());
+      lodgingForm.value = freshForm();
       lodgingError.value = "";
       showLodgingForm.value = true;
     }
@@ -98,6 +101,7 @@ export default {
         checkOutDate,
         checkOutTime,
         tz: stayTz(l, defaultTz()),
+        guestUids: guestsOf(l),
         notes: l.notes || "",
       };
       lodgingError.value = "";
@@ -105,8 +109,12 @@ export default {
     function cancelLodgingEdit() {
       editingLodgingId.value = null;
       showLodgingForm.value = false;
-      lodgingForm.value = emptyLodging(defaultTz());
+      lodgingForm.value = freshForm();
       lodgingError.value = "";
+    }
+    function toggleGuest(uid) {
+      const ids = lodgingForm.value.guestUids;
+      lodgingForm.value.guestUids = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
     }
     async function saveLodging() {
       lodgingError.value = missing(lodgingForm.value, ["propertyName", "checkInDate", "checkOutDate"]);
@@ -116,12 +124,16 @@ export default {
       if (f.checkOutDate <= f.checkInDate) {
         return (lodgingError.value = "Check-out must be after check-in.");
       }
+      if (!f.guestUids.length) {
+        return (lodgingError.value = "Pick at least one guest.");
+      }
       const data = {
         propertyName: f.propertyName.trim(),
         address: f.address.trim(),
         checkInLocal: joinLocal(f.checkInDate, f.checkInTime),
         checkOutLocal: joinLocal(f.checkOutDate, f.checkOutTime),
         tz: f.tz,
+        guestUids: f.guestUids,
         notes: f.notes,
       };
       try {
@@ -164,6 +176,9 @@ export default {
       nights,
       nightsNeedDates,
       timeZones: TIME_ZONES,
+      members,
+      toggleGuest,
+      guestsOf,
       myUid,
       nameOf,
       canManage,

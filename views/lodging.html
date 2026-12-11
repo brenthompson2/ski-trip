@@ -48,6 +48,19 @@
           <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
         </select>
       </label>
+      <div class="chip-group">
+        <span class="chip-label">Guests sleeping here</span>
+        <div class="chip-row" role="group" aria-label="Guests sleeping here">
+          <button
+            v-for="m in members"
+            :key="m.id"
+            type="button"
+            :class="['chip', { on: lodgingForm.guestUids.includes(m.id) }]"
+            :aria-pressed="lodgingForm.guestUids.includes(m.id) ? 'true' : 'false'"
+            @click="toggleGuest(m.id)"
+          >{{ m.displayName }}</button>
+        </div>
+      </div>
       <textarea v-model="lodgingForm.notes" placeholder="Notes" aria-label="Notes"></textarea>
       <p v-if="lodgingError" class="error">{{ lodgingError }}</p>
       <div class="actions">
@@ -65,7 +78,7 @@
       Check in {{ stayText(l.checkInLocal) }}<br>
       Check out {{ stayText(l.checkOutLocal) }}<br>
       Time zone {{ stayTz(l, defaultTz()) }}<br>
-      <span v-if="l.address">{{ l.address }} · </span>{{ nameOf(l.uid) }}
+      <span v-if="l.address">{{ l.address }} · </span>{{ guestsOf(l).map((g) => nameOf(g)).join(', ') }}
     </div>
     <div v-if="canManage(l)" class="entry-actions">
       <button type="button" class="icon-btn" title="Edit" aria-label="Edit stay" @click="editLodging(l)"><svg class="icon"><use href="#i-edit"/></svg></button>

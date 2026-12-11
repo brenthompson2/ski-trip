@@ -5,6 +5,12 @@
 // Where a stay has no time, the timeline places it at these times.
 export const DEFAULT_TIME = { in: "15:00", out: "11:00" };
 
+// The guests sleeping at a stay: `guestUids`, or the author for stays saved before guests existed.
+export function guestsOf(stay) {
+  if (Array.isArray(stay.guestUids) && stay.guestUids.length) return stay.guestUids;
+  return stay.uid ? [stay.uid] : [];
+}
+
 // The time zone of a stay.
 export function stayTz(stay, fallback = "Asia/Tokyo") {
   return stay.tz || stay.checkInTz || fallback;
