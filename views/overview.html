@@ -48,6 +48,14 @@
         <span class="stat-value">{{ forecast.countdown }}</span>
         <span class="stat-sub">{{ forecast.open ? 'Open since ' : 'Opens ' }}{{ forecast.date }}</span>
         <span v-if="forecast.noCoords" class="stat-sub">No coordinates yet, so the forecast is off.</span>
+        <span v-if="outlook.length" class="outlook">
+          <span v-for="d in outlook" :key="d.date" class="outlook-day" :title="d.text">
+            <span class="outlook-name">{{ d.label }}</span>
+            <span class="outlook-icon" aria-hidden="true">{{ d.icon }}</span>
+            <span class="outlook-temps">{{ d.hi }} / {{ d.lo }}</span>
+          </span>
+        </span>
+        <span v-if="outlookError" class="stat-sub">Forecast did not load.</span>
       </button>
     </section>
   </aside>

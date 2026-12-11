@@ -1018,6 +1018,11 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .next-item { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.5rem 0; border-top: 1px solid var(--line); }
 .next-item:first-child { border-top: 0; }
 .next-text { color: var(--ink); font-weight: 600; }
+.outlook { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; width: 100%; margin-top: 0.4rem; }
+.outlook-day { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.4rem 0.2rem; border-radius: 8px; background: var(--surface-2); font-size: 0.8rem; }
+.outlook-name { color: var(--muted); }
+.outlook-icon { font-size: 1.1rem; line-height: 1.2; }
+.outlook-temps { font-weight: 600; white-space: nowrap; }
 .forecast-link {
   display: flex;
   flex-direction: column;

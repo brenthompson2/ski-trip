@@ -6,14 +6,16 @@ import { localDate, addDays } from "../js/lib/time.js";
 import { flightRows } from "../js/lib/flights.js";
 import { sortTodos } from "../js/lib/todos.js";
 import { dayLabel } from "../js/store.js";
+import { forecastUrl, weatherLabel } from "../js/lib/weather.js";
 
-const { ref, computed, onUnmounted } = Vue;
+const { ref, computed, watch, onUnmounted } = Vue;
 
 const DAY_MS = 86400000;
 // The forecast opens this many days before the trip starts. Open-Meteo's forecast_days reaches 16 counting today,
 // so day 1 is in range 15 days out; 16 would put the last day past some models' 15-day limit.
 const FORECAST_LEAD_DAYS = 15;
 const NEXT_UP_COUNT = 3;
+const OUTLOOK_DAYS = 4;
 
 // A YYYY-MM-DD date as a day number, so two dates can be subtracted.
 const dayNumber = (ymd) => {
@@ -59,6 +61,62 @@ export default {
         noCoords: !(t.location && t.location.latitude != null),
       };
     });
+
+    // The first few forecast days, once the forecast is open: from the trip's start, or from today during the trip.
+    // Cut at the trip's end and at the forecast's last day (today + 15), so every day asked for has a forecast.
+    const outlookRange = computed(() => {
+      const t = trip.value;
+      if (!t || !t.startDate || !forecast.value || !forecast.value.open) return null;
+      if (!t.location || t.location.latitude == null) return null;
+      const todayYmd = localDate(now.value, tripTz.value);
+      const end = t.endDate || t.startDate;
+      const from = todayYmd > t.startDate ? todayYmd : t.startDate;
+      if (from > end) return null;
+      let to = addDays(from, OUTLOOK_DAYS - 1);
+      if (to > end) to = end;
+      const last = addDays(todayYmd, FORECAST_LEAD_DAYS);
+      if (to > last) to = last;
+      return { from, to };
+    });
+    const outlookKey = computed(() => {
+      const r = outlookRange.value;
+      return r ? JSON.stringify([r, trip.value.location, tripTz.value]) : "";
+    });
+    const outlook = ref([]);
+    const outlookError = ref("");
+    // Refetches only when the range, the location or the zone changes; a stale reply is dropped.
+    watch(
+      outlookKey,
+      async (key) => {
+        outlook.value = [];
+        outlookError.value = "";
+        if (!key) return;
+        const r = outlookRange.value;
+        const loc = trip.value.location;
+        try {
+          const res = await fetch(
+            forecastUrl({ latitude: loc.latitude, longitude: loc.longitude, timeZone: tripTz.value, startDate: r.from, endDate: r.to })
+          );
+          if (!res.ok) throw new Error("Forecast request failed (" + res.status + ")");
+          const daily = (await res.json()).daily;
+          if (key !== outlookKey.value) return;
+          outlook.value = daily.time.map((date, i) => {
+            const code = weatherLabel(daily.weather_code[i]);
+            return {
+              date,
+              label: dayLabel(date).split(", ")[0],
+              icon: code.icon,
+              text: code.text,
+              hi: Math.round(daily.temperature_2m_max[i]) + "°",
+              lo: Math.round(daily.temperature_2m_min[i]) + "°",
+            };
+          });
+        } catch (err) {
+          if (key === outlookKey.value) outlookError.value = err.message;
+        }
+      },
+      { immediate: true }
+    );
 
     const rows = computed(() => flightRows(flights.value, members.value, tripTz.value));
     const arrivals = computed(() => rows.value.filter((r) => r.direction === "arrival").length);
@@ -111,6 +169,8 @@ export default {
       trip,
       hero,
       forecast,
+      outlook,
+      outlookError,
       tiles,
       nextUp,
       location: computed(() => (trip.value && trip.value.location && trip.value.location.name) || ""),
