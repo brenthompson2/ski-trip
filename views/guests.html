@@ -1,66 +1,78 @@
-<button v-if="canEdit" type="button" class="add-btn" @click="createInvite">+ Invite guest</button>
-<p v-if="newInviteCode" class="invite">New invite code: <code>{{ newInviteCode }}</code></p>
-<p v-if="inviteError" class="error">{{ inviteError }}</p>
+<p class="muted count-line">{{ countLine }}</p>
+<button v-if="canEdit" type="button" class="add-btn page-add" @click="inviteGuest">+ Invite guest</button>
 <p v-if="adminError" class="error">{{ adminError }}</p>
 
-<ul class="entries">
-  <li v-for="m in members" :key="m.id" class="entry member">
-    <div class="member-row">
-      <span class="person-avatar" :style="avatarStyle(m.id)" aria-hidden="true">{{ initials(m.displayName) }}</span>
-      <div class="member-info">
-        <strong>{{ m.displayName }}</strong>
-        <span v-if="m.id === myUid" class="you">(you)</span>
-        <div class="meta">
-          <select
-            v-if="canEdit && m.role !== 'owner'"
-            :value="m.role"
-            aria-label="Role"
-            @change="setRole(m, $event.target.value)"
-          >
-            <option value="member">member</option>
-            <option value="cohost">cohost</option>
-          </select>
-          <span v-else class="pill">{{ m.role }}</span>
+<div class="guests-cols">
+  <section class="guests-people">
+    <h3>Travelers</h3>
+    <ul class="entries">
+      <li v-for="m in members" :key="m.id" class="entry member">
+        <div class="member-row">
+          <span class="person-avatar" :style="avatarStyle(m.id)" aria-hidden="true">{{ initials(m.displayName) }}</span>
+          <div class="member-info">
+            <strong>{{ m.displayName }}</strong>
+            <span v-if="m.id === myUid" class="you">(you)</span>
+            <div class="meta traveler-stats">
+              <span v-if="flightCount(m)">{{ flightCount(m) }} {{ flightCount(m) === 1 ? 'flight' : 'flights' }} · {{ todoCount(m) }} {{ todoCount(m) === 1 ? 'todo' : 'todos' }}</span>
+              <span v-else class="stat-missing">No flights yet · {{ todoCount(m) }} {{ todoCount(m) === 1 ? 'todo' : 'todos' }}</span>
+            </div>
+            <div class="role-row">
+              <span class="pill">{{ m.role }}</span>
+              <select
+                v-if="canEdit && m.role !== 'owner'"
+                :value="m.role"
+                aria-label="Role"
+                @change="setRole(m, $event.target.value)"
+              >
+                <option value="member">member</option>
+                <option value="cohost">cohost</option>
+              </select>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-    <div v-if="canEdit && m.role !== 'owner' && m.id !== myUid" class="entry-actions">
-      <button type="button" class="icon-btn danger" title="Remove" aria-label="Remove guest" @click="removeGuest(m)"><svg class="icon"><use href="#i-trash"/></svg></button>
-    </div>
-  </li>
-</ul>
-<p v-if="!members.length" class="muted">No members yet.</p>
+        <div v-if="canEdit && m.role !== 'owner' && m.id !== myUid" class="entry-actions">
+          <button type="button" class="icon-btn danger desktop-only" title="Remove" aria-label="Remove guest" @click="removeGuest(m)"><svg class="icon"><use href="#i-trash"/></svg></button>
+          <button type="button" class="text-btn danger phone-only" @click="removeGuest(m)">Remove</button>
+        </div>
+      </li>
+    </ul>
+    <p v-if="!members.length" class="muted">No members yet.</p>
+  </section>
 
-<template v-if="canEdit">
-  <h3>Invite codes</h3>
-  <ul class="entries">
-    <li v-for="i in invites" :key="i.id" class="entry">
-      <code>{{ i.id }}</code>
-      <div class="meta">Created {{ inviteTime(i) }}</div>
-      <div class="entry-actions">
-        <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete invite" @click="removeInvite(i)"><svg class="icon"><use href="#i-trash"/></svg></button>
-      </div>
-    </li>
-  </ul>
-  <p v-if="!invites.length" class="muted">No invite codes yet.</p>
-</template>
+  <aside class="guests-side">
+    <section v-if="canEdit" id="invite-card" class="guest-card">
+      <h3>Invite code</h3>
+      <template v-if="currentInvite">
+        <code class="invite-code">{{ inviteCodeText }}</code>
+        <div class="meta">{{ createdText }}</div>
+        <div class="invite-actions">
+          <button type="button" class="add-btn" @click="copyCode">{{ copied ? 'Copied' : 'Copy' }}</button>
+          <button type="button" class="add-btn secondary" @click="refreshInvite">Refresh</button>
+        </div>
+      </template>
+      <p v-else class="muted">No invite code yet. Use Invite guest to make one.</p>
+      <p class="muted">Refresh makes a new code. The old one stops working.</p>
+      <p v-if="inviteError" class="error">{{ inviteError }}</p>
+    </section>
 
-<template v-if="isOwner || isAdmin">
-  <h3>Ownership</h3>
-  <p v-if="!otherMembers.length" class="muted">Add a guest before handing the trip over.</p>
-  <form v-else class="form" @submit.prevent="transferOwnership">
-    <label>Hand ownership to
-      <select v-model="transferTo" aria-label="New owner">
-        <option value="">Choose a member</option>
-        <option v-for="m in otherMembers" :key="m.id" :value="m.id">{{ m.displayName }}</option>
-      </select>
-    </label>
-    <div class="actions"><button type="submit">Transfer ownership</button></div>
-  </form>
-</template>
+    <section v-if="isOwner || isAdmin" class="guest-card">
+      <h3>Ownership</h3>
+      <p class="muted">Hand the trip to another guest.<span v-if="isOwner"> You'll become a regular member.</span></p>
+      <p v-if="!otherMembers.length" class="muted">Add a guest before handing the trip over.</p>
+      <form v-else class="form" @submit.prevent="transferOwnership">
+        <select v-model="transferTo" aria-label="New owner">
+          <option value="">Choose a guest</option>
+          <option v-for="m in otherMembers" :key="m.id" :value="m.id">{{ m.displayName }}</option>
+        </select>
+        <div class="actions"><button type="submit">Transfer ownership</button></div>
+      </form>
+    </section>
 
-<template v-if="isMember">
-  <h3>Leave trip</h3>
-  <p v-if="isOwner" class="muted">Hand ownership to someone else before you leave.</p>
-  <div v-else class="actions"><button type="button" class="danger-btn" @click="leaveTrip">Leave trip</button></div>
-</template>
+    <section v-if="isMember" class="guest-card">
+      <h3>Leave trip</h3>
+      <p class="muted">You will lose access to this trip.</p>
+      <p v-if="isOwner" class="muted">Hand ownership to another guest before you leave.</p>
+      <button type="button" class="danger-btn" :disabled="isOwner" @click="leaveTrip">Leave trip</button>
+    </section>
+  </aside>
+</div>
