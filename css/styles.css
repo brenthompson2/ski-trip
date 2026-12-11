@@ -483,7 +483,7 @@ body {
 .wx-alert { border: 1px solid var(--danger-line); background: var(--danger-bg); border-radius: 12px; padding: 0.75rem 1rem; margin: 0.75rem 0; }
 .wx-alert p { margin: 0 0 0.5rem; }
 .charts { margin-top: 1rem; }
-.chart-block { margin: 0.75rem 0; }
+.chart-block { margin: 0.75rem 0; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .chart-label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem; }
 .chart-block svg {
   display: block;

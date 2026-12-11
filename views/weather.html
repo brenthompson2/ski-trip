@@ -1,5 +1,4 @@
   <p v-if="headerText" class="muted count-line">{{ headerText }}</p>
-  <p class="attrib">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
   <p v-if="trip && !hasCoords" class="muted">Add the trip's latitude and longitude in the trip details on the Overview tab to see the forecast.</p>
   <p v-else-if="!weatherRange" class="muted">Set the trip dates, or add flights or lodging, to see the forecast.</p>
   <template v-else>
@@ -140,3 +139,4 @@
       </div>
     </template>
   </template>
+  <p class="attrib">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
