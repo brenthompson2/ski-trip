@@ -40,8 +40,8 @@ export default {
     const groupFilter = ref([]);
     // Each guest ticks their own box. Admins, owners and co-hosts can tick anyone's.
     const canTick = (uid) => uid === myUid.value || canEdit.value;
-    // Only the author edits or deletes a todo; admins can edit any.
-    const canEditTodo = (r) => r.uid === myUid.value || isAdmin.value;
+    // The author edits or deletes a todo; admins, owners and co-hosts can edit any.
+    const canEditTodo = (r) => r.uid === myUid.value || canEdit.value;
     const todoSort = ref({ key: "dueDate", dir: "asc" });
 
     // Todos I am a guest on, and whether I have ticked them.

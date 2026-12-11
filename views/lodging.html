@@ -122,7 +122,7 @@
             <div v-for="g in guestsOf(l)" :key="g">{{ nameOf(g) }}</div>
           </div>
         </div>
-        <template v-if="canEditStay(l)">
+        <template v-if="canManage(l)">
           <button type="button" class="icon-btn" title="Edit" aria-label="Edit stay" @click="editLodging(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
           <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete stay" @click="removeLodging(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
         </template>

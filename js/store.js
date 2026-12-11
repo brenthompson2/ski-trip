@@ -102,8 +102,8 @@ const myRole = computed(() => {
   return m ? m.role : null;
 });
 const isOwner = computed(() => Boolean(trip.value && myUid.value === trip.value.ownerUid));
-// Authors can change their own entries; admins can change any entry in the trip.
-const canManage = (entry) => Boolean(entry.uid === myUid.value || isAdmin.value);
+// Authors can change their own entries; admins, owners and co-hosts can change any entry in the trip.
+const canManage = (entry) => Boolean(entry.uid === myUid.value || canEdit.value);
 const canEdit = computed(() => isAdmin.value || myRole.value === "owner" || myRole.value === "cohost");
 const tripTz = computed(() => (trip.value && trip.value.timezone) || "Asia/Tokyo");
 
