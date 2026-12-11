@@ -1,7 +1,7 @@
 // Links: groups are whatever the links use, so the picker always offers the groups already in the trip.
 import { db, tripId, missing } from "../js/store.js";
 import { reportSaveError } from "../js/status.js";
-import { safeUrl, groupLinks, groupNames, canonicalGroup } from "../js/lib/links.js";
+import { safeUrl, domainOf, groupLinks, groupNames, canonicalGroup } from "../js/lib/links.js";
 import {
   addDoc,
   collection,
@@ -25,8 +25,20 @@ export default {
     const linkError = ref("");
     const linkSearch = ref("");
 
+    // Group chips: "" is All. Each group in use has a chip with its count.
+    const linkGroupFilter = ref("");
     const linkGroupNames = computed(() => groupNames(links.value));
-    const groupedLinks = computed(() => groupLinks(links.value, linkSearch.value));
+    const groupChips = computed(() => [
+      { key: "", label: "All", count: links.value.length },
+      ...linkGroupNames.value.map((g) => ({ key: g, label: g, count: links.value.filter((l) => l.group === g).length })),
+    ]);
+    const linkCount = computed(() => links.value.length + " shared " + (links.value.length === 1 ? "link" : "links"));
+    const groupedLinks = computed(() =>
+      groupLinks(
+        links.value.filter((l) => !linkGroupFilter.value || l.group === linkGroupFilter.value),
+        linkSearch.value
+      )
+    );
 
     function editLink(l) {
       editingLinkId.value = l.id;
@@ -82,8 +94,12 @@ export default {
       linkError,
       linkSearch,
       linkGroupNames,
+      linkGroupFilter,
+      groupChips,
+      linkCount,
       groupedLinks,
       safeUrl,
+      domainOf,
       myUid,
       nameOf,
       canManage,

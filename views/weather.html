@@ -23,7 +23,7 @@
       </div>
       <p v-else-if="weatherLoading && !weather" class="muted" role="status" aria-busy="true">Loading forecast…</p>
       <!-- Top right, beside the title: a secondary action. -->
-      <button v-else type="button" class="wx-refresh" :disabled="weatherLoading" aria-label="Refresh forecast" title="Refresh forecast" @click="loadWeather">⟳</button>
+      <button v-else type="button" class="wx-refresh" :disabled="weatherLoading" aria-label="Refresh forecast" title="Refresh forecast" @click="loadWeather"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
 
       <div v-if="weather && weatherRows.length" ref="wxWrap" class="wx-strip-wrap">
         <div class="wx-strip" role="list" aria-label="Daily forecast">
