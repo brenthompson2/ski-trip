@@ -136,15 +136,17 @@ service cloud.firestore {
         && (resource.data.uid == request.auth.uid || isAdmin() || roleIn(tripId, ['owner', 'cohost']));
     }
 
+    // Stays: members add their own; the author edits; owners and co-hosts edit any stay in their trip.
+    // Admins add, edit and delete stays on any trip, including trips they are not on.
     match /trips/{tripId}/lodging/{docId} {
       allow read: if isAdmin() || isMember(tripId);
-      allow create: if isMember(tripId) && isOwnDoc();
-      allow update: if isMember(tripId) && (
-           (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
-        || (isAdmin() && request.resource.data.uid == resource.data.uid));
+      allow create: if (isMember(tripId) || isAdmin()) && isOwnDoc();
+      allow update: if (isMember(tripId) && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
+        || (roleIn(tripId, ['owner', 'cohost']) && request.resource.data.uid == resource.data.uid)
+        || (isAdmin() && request.resource.data.uid == resource.data.uid);
       // Delete has no incoming document, so only the stored uid is checked here.
-      allow delete: if isMember(tripId)
-        && (resource.data.uid == request.auth.uid || isAdmin() || roleIn(tripId, ['owner', 'cohost']));
+      allow delete: if (isMember(tripId) && (resource.data.uid == request.auth.uid || roleIn(tripId, ['owner', 'cohost'])))
+        || isAdmin();
     }
 
     // Itinerary: deferred. Members read and write for now.
