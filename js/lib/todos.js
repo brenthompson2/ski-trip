@@ -40,15 +40,15 @@ export function groupTodos(rows) {
 //  name: text contained in the todo name (case-insensitive)
 //  status: "all", "open", or "done"
 //  uids: owner uids to keep; an empty list keeps everyone
-//  group: group name to keep; "" keeps every group
-export function filterRows(rows, { name = "", status = "all", uids = [], group = "" } = {}) {
+//  groups: group names to keep; an empty list keeps every group
+export function filterRows(rows, { name = "", status = "all", uids = [], groups = [] } = {}) {
   const q = name.trim().toLowerCase();
   return rows.filter(
     (r) =>
       (!q || r.text.toLowerCase().includes(q)) &&
       (status === "all" || (status === "open" ? !r.done : r.done)) &&
       (!uids.length || uids.includes(r.uid)) &&
-      (!group || r.group === group)
+      (!groups.length || groups.includes(r.group))
   );
 }
 

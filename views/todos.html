@@ -43,9 +43,9 @@
         v-for="c in groupChips"
         :key="c.key"
         type="button"
-        :class="['chip', { on: groupFilter === c.key }]"
-        :aria-pressed="groupFilter === c.key ? 'true' : 'false'"
-        @click="groupFilter = c.key"
+        :class="['chip', { on: groupFilter.includes(c.key) }]"
+        :aria-pressed="groupFilter.includes(c.key) ? 'true' : 'false'"
+        @click="toggleGroup(c.key)"
       >{{ c.label }} <span class="chip-count">{{ c.count }}</span></button>
     </div>
   </div>

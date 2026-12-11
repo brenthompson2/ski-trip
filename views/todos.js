@@ -35,13 +35,16 @@ export default {
     const canTick = (r) => r.uid === myUid.value || isAdmin.value;
     const todoSort = ref({ key: "dueDate", dir: "asc" });
 
-    // Group chips: "" is All. Each group in use has a chip with its count across the whole trip.
-    const groupFilter = ref("");
+    // Group chips: one per group in use, with its count across the trip. None selected means every group.
+    const groupFilter = ref([]);
     const groupNames = computed(() => todoGroupNames(todos.value));
-    const groupChips = computed(() => [
-      { key: "", label: "All", count: todos.value.length },
-      ...groupNames.value.map((g) => ({ key: g, label: g, count: todos.value.filter((t) => t.group === g).length })),
-    ]);
+    const groupChips = computed(() =>
+      groupNames.value.map((g) => ({ key: g, label: g, count: todos.value.filter((t) => t.group === g).length }))
+    );
+    function toggleGroup(g) {
+      const picked = groupFilter.value;
+      groupFilter.value = picked.includes(g) ? picked.filter((x) => x !== g) : [...picked, g];
+    }
 
     const mineAll = computed(() => sortTodos(todos.value.filter((t) => t.uid === myUid.value)));
     const mineOpen = computed(() => mineAll.value.filter((t) => !t.done));
@@ -56,7 +59,7 @@ export default {
           name: todoNameFilter.value,
           status: todoStatusFilter.value,
           uids: personFilter.value,
-          group: groupFilter.value,
+          groups: groupFilter.value,
         }).filter((r) => !(hideDoneTodos.value && r.done)),
         todoSort.value.key,
         todoSort.value.dir
@@ -64,7 +67,7 @@ export default {
     );
 
     // The lists are sectioned by group. My lists follow the group chip; the table has the same filter.
-    const inGroup = (t) => !groupFilter.value || (t.group || "") === groupFilter.value;
+    const inGroup = (t) => !groupFilter.value.length || groupFilter.value.includes(t.group || "");
     const mineOpenGroups = computed(() => groupTodos(mineOpen.value.filter(inGroup)));
     const mineDoneGroups = computed(() => groupTodos(mineDone.value.filter(inGroup)));
     // Phones show everyone's todos in the same TO DO and DONE groups; the table filters apply to them too.
@@ -194,6 +197,7 @@ export default {
       groupNames,
       groupFilter,
       groupChips,
+      toggleGroup,
       todoNameFilter,
       todoStatusFilter,
       todoUserFilter,

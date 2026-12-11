@@ -29,11 +29,13 @@ test("sections keep group order and put ungrouped todos last", () => {
   assert.deepEqual(groupTodos([]), []);
 });
 
-test("group filter keeps one group, or everything when empty", () => {
+test("group filter keeps the picked groups, or everything when none is picked", () => {
   const rows = todoRows(todos, members);
   assert.equal(rows.length, 5);
   assert.equal(rows.find((r) => r.id === "d").group, "");
-  assert.deepEqual(filterRows(rows, { group: "Travel" }).map((r) => r.id), ["b"]);
+  assert.deepEqual(filterRows(rows, { groups: ["Travel"] }).map((r) => r.id), ["b"]);
+  assert.deepEqual(filterRows(rows, { groups: ["Travel", "Packing"] }).map((r) => r.id), ["a", "b"]);
+  assert.equal(filterRows(rows, { groups: [] }).length, 5);
   assert.equal(filterRows(rows, {}).length, 5);
 });
 
