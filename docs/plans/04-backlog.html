@@ -137,6 +137,7 @@
     <li><span class="status-icon">⬜</span> <strong><a href="#page-1">1. World clock</a></strong>: trip day and time, US Eastern, US Pacific. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-2">2. Excursions</a></strong>: miscellaneous events on the trip. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-3">3. Todo groups</a></strong>: group todos the same way links are grouped. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-4">4. Guest headshots</a></strong>: show each guest's Google profile photo. Planned; decisions needed.</li>
   </ul>
 </section>
 
@@ -214,6 +215,30 @@
     <li><strong>Group source:</strong> a fixed list in the site config, as links use, or free-form groups typed by whoever adds the todo?</li>
     <li><strong>Shared groups:</strong> is a group a label on one person's todos only, or does a group name mean the same thing across everyone's lists?</li>
     <li><strong>Ungrouped todos:</strong> show them first, last, or under a plain "No group" section?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-4">
+  <div class="step-header"><span class="step-num">4</span><h2>Guest headshots</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: use the Google profile image as each guest's headshot.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Initials only:</strong> the Guests page shows a colored circle with initials for every traveler, even when their Google account has a profile photo.</li>
+    <li><strong>The photo is already saved:</strong> each member's Google <code>photoURL</code> is stored when they sign in, so the data is there and only the display is missing.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Show the photo:</strong> where a guest has a <code>photoURL</code>, show it as a round headshot in place of the initials circle. Use it on the Guests page, and on the Timeline where a traveler's avatar appears.</li>
+    <li><strong>Fallback:</strong> a guest with no photo keeps the initials circle and its color, so the page never shows a broken image.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Source:</strong> the Google profile image that is already stored with the member, not an uploaded photo.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Stale photos:</strong> the stored URL is saved at sign-in, so should it refresh on each sign-in, or is the sign-in-time copy enough?</li>
+    <li><strong>Where it shows:</strong> only the Guests page, or also the account button and the Timeline rows?</li>
   </ul>
 </section>
 
