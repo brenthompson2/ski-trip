@@ -1859,3 +1859,13 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 /* Phone tab bar: an icon above each label. */
 .tab-bar button { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; }
 .tab-icon { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Account popover: a menu. Each action is a full-width row, not an underlined link. */
+.user-panel { display: flex; flex-direction: column; align-items: stretch; gap: 0.15rem; width: max-content; min-width: 14rem; max-width: 18rem; }
+.user-panel .user-name { margin: 0 0 0.25rem; }
+.user-panel .muted { margin: 0.5rem 0 0.1rem; font-size: 0.85rem; }
+.user-panel .segmented { width: 100%; margin: 0.25rem 0; }
+.user-panel .linklike { display: flex; justify-content: flex-start; width: 100%; min-height: 40px; padding: 0.4rem 0.5rem; border-radius: 6px; text-decoration: none; text-align: left; }
+.user-panel .linklike:hover, .user-panel .linklike:focus-visible { background: var(--brand-tint); }
+.user-panel .linklike.on { font-weight: 600; }
+.user-panel .linklike.danger { color: var(--accent); }
