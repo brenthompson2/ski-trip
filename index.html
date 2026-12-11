@@ -71,8 +71,31 @@
           <template v-if="userMenuOpen">
             <div class="user-backdrop" @click="userMenuOpen = false"></div>
             <div class="user-panel">
-              <p class="user-name">{{ user.displayName || user.email }}</p>
-              <button type="button" class="linklike" @click="logout">Sign out</button>
+              <p class="user-name">{{ userName }}</p>
+              <p v-if="isOwner" class="muted">Owner of {{ tripName }}</p>
+              <div class="segmented" role="group" aria-label="Appearance">
+                <button
+                  v-for="o in themeOptions"
+                  :key="o.value"
+                  type="button"
+                  :class="{ on: theme === o.value }"
+                  :aria-pressed="theme === o.value ? 'true' : 'false'"
+                  @click="setTheme(o.value)"
+                >{{ o.label }}</button>
+              </div>
+              <button v-if="canEdit" type="button" class="linklike" @click="userMenuOpen = false; openEditTrip()">Edit trip details</button>
+              <p class="muted">Switch trip</p>
+              <button
+                v-for="t in tripOptions"
+                :key="t.id"
+                type="button"
+                class="linklike"
+                :class="{ on: t.id === currentTripId }"
+                @click="userMenuOpen = false; switchTrip(t.id)"
+              >{{ t.name }}</button>
+              <button v-if="isAdmin" type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('new')">New trip</button>
+              <button type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('join')">Join a trip with a code</button>
+              <button type="button" class="linklike danger" @click="logout">Sign out</button>
             </div>
           </template>
         </div>
@@ -146,8 +169,31 @@
             <template v-if="userMenuOpen">
               <div class="user-backdrop" @click="userMenuOpen = false"></div>
               <div class="user-panel">
-                <p class="user-name">{{ user.displayName || user.email }}</p>
-                <button type="button" class="linklike" @click="logout">Sign out</button>
+                <p class="user-name">{{ userName }}</p>
+                <p v-if="isOwner" class="muted">Owner of {{ tripName }}</p>
+                <div class="segmented" role="group" aria-label="Appearance">
+                  <button
+                    v-for="o in themeOptions"
+                    :key="o.value"
+                    type="button"
+                    :class="{ on: theme === o.value }"
+                    :aria-pressed="theme === o.value ? 'true' : 'false'"
+                    @click="setTheme(o.value)"
+                  >{{ o.label }}</button>
+                </div>
+                <button v-if="canEdit" type="button" class="linklike" @click="userMenuOpen = false; openEditTrip()">Edit trip details</button>
+                <p class="muted">Switch trip</p>
+                <button
+                  v-for="t in tripOptions"
+                  :key="t.id"
+                  type="button"
+                  class="linklike"
+                  :class="{ on: t.id === currentTripId }"
+                  @click="userMenuOpen = false; switchTrip(t.id)"
+                >{{ t.name }}</button>
+                <button v-if="isAdmin" type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('new')">New trip</button>
+                <button type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('join')">Join a trip with a code</button>
+                <button type="button" class="linklike danger" @click="logout">Sign out</button>
               </div>
             </template>
           </div>
@@ -263,9 +309,9 @@
         </div>
         <template v-if="tripDialog === 'join'">
           <form class="form" @submit.prevent="joinFromDialog">
-            <input v-model="inviteCode" placeholder="Invite code" aria-label="Invite code" autocomplete="off" :aria-invalid="joinError ? 'true' : 'false'">
+            <input v-model="inviteCode" placeholder="XXXX-XXXX" aria-label="Invite code" autocomplete="off" :aria-invalid="joinError ? 'true' : 'false'">
             <p v-if="joinError" class="field-error" role="alert"><span aria-hidden="true">⚠</span> {{ joinError }}</p>
-            <div class="actions"><button class="google" type="submit" :disabled="joining">{{ joining ? 'Joining…' : 'Join' }}</button></div>
+            <div class="actions"><button class="google" type="submit" :disabled="joining || !inviteCode.trim()">{{ joining ? 'Joining…' : 'Join trip' }}</button></div>
           </form>
         </template>
         <trip-form v-else mode="create" :done="closeDialog" />
