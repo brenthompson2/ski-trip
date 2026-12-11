@@ -264,7 +264,7 @@
           <h3>Switch trip</h3>
           <button type="button" class="linklike" @click="closeSwitchTrip">Close</button>
         </div>
-        <input v-model="tripQuery" type="search" placeholder="Search trips" aria-label="Search trips" autocomplete="off">
+        <input v-model="tripQuery" class="switch-search" type="search" placeholder="Search trips" aria-label="Search trips" autocomplete="off">
         <div class="switch-list">
           <button
             v-for="t in filteredTrips"
