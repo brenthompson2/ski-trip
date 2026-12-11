@@ -28,6 +28,8 @@ const components = [tripForm, timeline, editTrip];
 const PHONE_TABS = ["Overview", "Plan", "Todos", "Weather", "More"];
 const TAB_OF = { Overview: "Overview", Plan: "Plan", Flights: "Plan", Lodging: "Plan", Todos: "Todos", Weather: "Weather", Links: "More", Guests: "More" };
 const MORE_PAGES = ["Links", "Guests"];
+// The icon above each phone tab label, from the sprite in index.html.
+const TAB_ICON = { Overview: "overview", Plan: "plan", Todos: "todos", Weather: "weather", More: "more" };
 
 // Fetch every template before mounting, so a page never renders half-loaded.
 // A page whose template fails shows its own error; the other pages still work.
@@ -140,8 +142,41 @@ const app = createApp({
       if (!store.joinError.value) closeDialog();
     }
 
+    // Phone More page: the account panel (appearance and the account's details) and the trip-in-focus summary.
+    const accountOpen = ref(false);
+    const switchOpen = ref(false);
+    const userName = computed(() => (store.user.value && (store.user.value.displayName || store.user.value.email)) || "");
+    const tripRole = computed(() => {
+      if (store.isOwner.value) return "Owner";
+      if (store.myRole.value === "cohost") return "Co-host";
+      if (store.isMember.value) return "Member";
+      return "Admin";
+    });
+    const tripName = computed(() => (store.trip.value && store.trip.value.name) || "");
+    const tripMeta = computed(() => {
+      const t = store.trip.value;
+      if (!t || !t.startDate) return tripRole.value;
+      const md = (ymd) => new Date(ymd + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+      const end = t.endDate || t.startDate;
+      const range = t.startDate === end ? md(t.startDate) : md(t.startDate) + " – " + md(end);
+      return range + ", " + t.startDate.slice(0, 4) + " · " + tripRole.value;
+    });
+    // The subtitle under each "This trip" row.
+    const moreSub = computed(() => ({
+      Guests: String(store.members.value.length),
+      Links: "Shared with everyone",
+    }));
+
     return {
       ...store,
+      accountOpen,
+      switchOpen,
+      userName,
+      tripRole,
+      tripName,
+      tripMeta,
+      moreSub,
+      tabIcon: TAB_ICON,
       online,
       toast,
       dismissToast,
