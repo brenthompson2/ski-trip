@@ -175,7 +175,7 @@
       <main>
         <section class="view">
           <!-- Overview has its own heading (shown on wide screens only), so the shell adds none. -->
-          <h2 v-if="currentView !== 'Overview'">{{ currentView }}</h2>
+          <h2 v-if="currentView !== 'Overview'">{{ accountOpen && currentView === 'More' ? 'Account' : currentView }}</h2>
           <p v-if="dataError" class="error">{{ dataError }}</p>
           <!-- Phone More page: the account row opens the account panel; then the trip in focus, this trip, and the app. -->
           <div v-if="currentView === 'More' && !accountOpen" class="more-list">
@@ -212,7 +212,10 @@
           <!-- Account panel: the appearance choice. -->
           <div v-else-if="currentView === 'More'" class="more-list">
             <button type="button" class="more-item back" @click="accountOpen = false">‹ More</button>
-            <h3 class="more-heading">{{ userName }}</h3>
+            <div class="trip-card">
+              <strong>{{ userName }}</strong>
+              <span v-if="user && user.displayName && user.email" class="muted">{{ user.email }}</span>
+            </div>
             <h3 class="more-heading">Appearance</h3>
             <div class="segmented" role="group" aria-label="Appearance">
               <button
