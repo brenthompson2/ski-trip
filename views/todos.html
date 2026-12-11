@@ -6,7 +6,7 @@
       v-if="!showTodoForm && !editingTodoId"
       type="button"
       class="add-btn"
-      @click="showTodoForm = true"
+      @click="openAddTodo()"
     >+ Add a todo</button>
   </div>
 
@@ -30,6 +30,19 @@
           :class="['chip', { on: todoForm.group.trim().toLowerCase() === g.toLowerCase() }]"
           @click="todoForm.group = g"
         >{{ g }}</button>
+      </div>
+      <div class="chip-group">
+        <span class="chip-label">For</span>
+        <div class="chip-row" role="group" aria-label="Guests">
+          <button
+            v-for="m in members"
+            :key="m.id"
+            type="button"
+            :class="['chip', { on: todoForm.guestUids.includes(m.id) }]"
+            :aria-pressed="todoForm.guestUids.includes(m.id) ? 'true' : 'false'"
+            @click="toggleGuest(m.id)"
+          >{{ m.displayName }}</button>
+        </div>
       </div>
       <p v-if="todoError" class="error">{{ todoError }}</p>
       <div class="actions">
@@ -101,15 +114,18 @@
       <template v-for="g in cardOpenGroups" :key="'o' + g.group">
         <h5 v-if="g.group || cardOpenGroups.length > 1" class="todo-group">{{ g.group || 'No group' }}</h5>
         <ul class="entries">
-          <li v-for="r in g.items" :key="r.id" class="entry todo">
-            <label class="todo-line">
-              <input type="checkbox" class="todo-check" :checked="r.done" :disabled="!canTick(r)" @change="toggleTodo(r)" :aria-label="'Mark done: ' + r.text">
-              <div class="todo-text">
-                <span>{{ r.text }}</span>
-                <div class="meta">{{ r.user }}<span v-if="r.dueDate"> · Due {{ r.dueDate }}</span></div>
+          <li v-for="r in g.items" :key="r.id" :class="['entry', 'todo', { done: r.done }]">
+            <div class="todo-text">
+              <span>{{ r.text }}</span>
+              <div class="guest-checks" role="group" aria-label="Who has done it">
+                <label v-for="guest in r.guests" :key="guest.uid" :class="['chip', 'guest-check', { on: guest.done }]">
+                  <input type="checkbox" :checked="guest.done" :disabled="!canTick(guest.uid)" @change="setTicked(r, guest.uid, !guest.done)" :aria-label="guest.name + ' has done it'">
+                  {{ guest.uid === myUid ? 'Me' : guest.name }}
+                </label>
               </div>
-            </label>
-            <div v-if="canTick(r)" class="entry-actions">
+              <div v-if="r.dueDate" class="meta">Due {{ r.dueDate }}</div>
+            </div>
+            <div v-if="canEditTodo(r)" class="entry-actions">
               <button type="button" class="icon-btn" title="Edit" aria-label="Edit todo" @click="editAnyTodo(r)"><svg class="icon"><use href="#i-edit"/></svg></button>
               <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete todo" @click="removeTodo(r)"><svg class="icon"><use href="#i-trash"/></svg></button>
             </div>
@@ -123,15 +139,18 @@
       <template v-for="g in cardDoneGroups" :key="'d' + g.group">
         <h5 v-if="g.group || cardDoneGroups.length > 1" class="todo-group">{{ g.group || 'No group' }}</h5>
         <ul class="entries">
-          <li v-for="r in g.items" :key="r.id" class="entry todo done">
-            <label class="todo-line">
-              <input type="checkbox" class="todo-check" :checked="r.done" :disabled="!canTick(r)" @change="toggleTodo(r)" :aria-label="'Mark open: ' + r.text">
-              <div class="todo-text">
-                <span>{{ r.text }}</span>
-                <div class="meta">{{ r.user }}<span v-if="r.dueDate"> · Due {{ r.dueDate }}</span></div>
+          <li v-for="r in g.items" :key="r.id" :class="['entry', 'todo', { done: r.done }]">
+            <div class="todo-text">
+              <span>{{ r.text }}</span>
+              <div class="guest-checks" role="group" aria-label="Who has done it">
+                <label v-for="guest in r.guests" :key="guest.uid" :class="['chip', 'guest-check', { on: guest.done }]">
+                  <input type="checkbox" :checked="guest.done" :disabled="!canTick(guest.uid)" @change="setTicked(r, guest.uid, !guest.done)" :aria-label="guest.name + ' has done it'">
+                  {{ guest.uid === myUid ? 'Me' : guest.name }}
+                </label>
               </div>
-            </label>
-            <div v-if="canTick(r)" class="entry-actions">
+              <div v-if="r.dueDate" class="meta">Due {{ r.dueDate }}</div>
+            </div>
+            <div v-if="canEditTodo(r)" class="entry-actions">
               <button type="button" class="icon-btn" title="Edit" aria-label="Edit todo" @click="editAnyTodo(r)"><svg class="icon"><use href="#i-edit"/></svg></button>
               <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete todo" @click="removeTodo(r)"><svg class="icon"><use href="#i-trash"/></svg></button>
             </div>
@@ -145,8 +164,8 @@
   <div v-else class="stay-empty">
     <svg class="icon empty-icon" aria-hidden="true"><use href="#i-todos"/></svg>
     <h4>No todos yet</h4>
-    <p class="muted">Add what needs doing, and group related todos, such as Packing or Reservations.</p>
-    <button v-if="!showTodoForm && !editingTodoId" type="button" class="add-btn" @click="showTodoForm = true">+ Add a todo</button>
+    <p class="muted">Add what needs doing, pick who it is for, and group related todos, such as Packing or Reservations.</p>
+    <button v-if="!showTodoForm && !editingTodoId" type="button" class="add-btn" @click="openAddTodo()">+ Add a todo</button>
   </div>
 
   <!-- The grid under the cards: wide screens only, as the flights grid is. -->
@@ -166,7 +185,7 @@
             <th><button type="button" class="sort" @click="sortBy('done')">Status{{ sortArrow('done') }}</button></th>
             <th><button type="button" class="sort" @click="sortBy('text')">Name{{ sortArrow('text') }}</button></th>
             <th>Group</th>
-            <th><button type="button" class="sort" @click="sortBy('user')">User{{ sortArrow('user') }}</button></th>
+            <th><button type="button" class="sort" @click="sortBy('user')">Guests{{ sortArrow('user') }}</button></th>
             <th><button type="button" class="sort" @click="sortBy('dueDate')">Due{{ sortArrow('dueDate') }}</button></th>
             <th v-if="isAdmin"></th>
           </tr>
@@ -174,7 +193,7 @@
         <tbody>
           <tr v-for="r in tableRows" :key="r.id" :class="{ done: r.done }">
             <td>
-              <button v-if="isAdmin" type="button" :class="['pill', r.done ? 'pill-done' : 'pill-open', 'pill-btn']" :title="r.done ? 'Mark open' : 'Mark done'" @click="toggleTodo(r)">{{ r.done ? 'Done' : 'Open' }}</button>
+              <button v-if="isAdmin" type="button" :class="['pill', r.done ? 'pill-done' : 'pill-open', 'pill-btn']" :title="r.done ? 'Mark open for everyone' : 'Mark done for everyone'" @click="setAllTicked(r, !r.done)">{{ r.done ? 'Done' : 'Open' }}</button>
               <span v-else :class="['pill', r.done ? 'pill-done' : 'pill-open']">{{ r.done ? 'Done' : 'Open' }}</span>
             </td>
             <td>{{ r.text }}</td>

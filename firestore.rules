@@ -22,6 +22,13 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
+    // True when `after` differs from `before` by adding or removing only the signed-in user's uid.
+    function onlyMyTick(before, after) {
+      return (request.auth.uid in after && !(request.auth.uid in before)
+              && after.size() == before.size() + 1 && after.hasAll(before))
+        || (request.auth.uid in before && !(request.auth.uid in after)
+              && before.size() == after.size() + 1 && before.hasAll(after));
+    }
 
     // Users: any signed-in user reads; each person writes only their own doc.
     match /users/{uid} {
@@ -163,7 +170,11 @@ service cloud.firestore {
       allow create: if isMember(tripId) && isOwnDoc();
       allow update: if isMember(tripId) && (
            (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
-        || (isAdmin() && request.resource.data.uid == resource.data.uid));
+        || (isAdmin() && request.resource.data.uid == resource.data.uid)
+        // A guest ticks or unticks only their own box: exactly one uid is added to or removed from doneUids.
+        || (request.auth.uid in resource.data.get('guestUids', [resource.data.uid])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['doneUids', 'updatedAt'])
+            && onlyMyTick(resource.data.get('doneUids', []), request.resource.data.get('doneUids', []))));
       // Delete has no incoming document, so only the stored uid is checked here.
       allow delete: if isMember(tripId)
         && (resource.data.uid == request.auth.uid || isAdmin() || roleIn(tripId, ['owner', 'cohost']));

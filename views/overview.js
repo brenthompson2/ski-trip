@@ -4,7 +4,7 @@
 // Editing the trip is in Edit trip details (views/edit-trip.js), not here.
 import { localDate, addDays } from "../js/lib/time.js";
 import { flightRows } from "../js/lib/flights.js";
-import { sortTodos } from "../js/lib/todos.js";
+import { sortTodos, isTodoDone } from "../js/lib/todos.js";
 import { dayLabel } from "../js/store.js";
 import { forecastUrl, weatherLabel } from "../js/lib/weather.js";
 
@@ -121,7 +121,7 @@ export default {
     const rows = computed(() => flightRows(flights.value, members.value, tripTz.value));
     const arrivals = computed(() => rows.value.filter((r) => r.direction === "arrival").length);
     const departures = computed(() => rows.value.length - arrivals.value);
-    const openTodos = computed(() => todos.value.filter((t) => !t.done));
+    const openTodos = computed(() => todos.value.filter((t) => !isTodoDone(t)));
 
     // Stat tiles. Each opens its page.
     const tiles = computed(() => [

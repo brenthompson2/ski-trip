@@ -317,6 +317,11 @@ body {
 .entry.todo:has(.entry-actions) { padding-right: 0.4rem; }
 .entry.todo .entry-actions { position: static; flex: none; }
 .todo.done .todo-text > span { text-decoration: line-through; color: var(--muted); }
+/* One box per guest on a todo card. A ticked guest's chip is filled; a guest you cannot tick is dimmed. */
+.guest-checks { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.4rem 0 0.2rem; }
+.guest-check { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+.guest-check input { margin: 0; width: 1rem; height: 1rem; }
+.guest-check:has(input:disabled) { opacity: 0.6; cursor: default; }
 .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 0.75rem; }
 .filters input, .filters select {
   font: inherit;

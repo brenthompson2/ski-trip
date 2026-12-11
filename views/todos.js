@@ -1,8 +1,9 @@
-// Todos: one filter bar (search, people, groups, hide completed) drives the cards and the table. It defaults to you. Admins can tick and edit anyone's todo.
+// Todos: one filter bar (search, people, groups, hide completed) drives the cards and the table. It defaults to you.
+// A todo has guests; each guest ticks their own box. Only the author (or an admin) edits or deletes a todo.
 import { db, tripId } from "../js/store.js";
 import { reportSaveError } from "../js/status.js";
 import { canonicalGroup } from "../js/lib/links.js";
-import { todoRows, filterRows, sortRows, todoGroupNames, groupTodos } from "../js/lib/todos.js";
+import { todoRows, filterRows, sortRows, todoGroupNames, groupTodos, guestsOfTodo, doneFor, isTodoDone } from "../js/lib/todos.js";
 import {
   addDoc,
   collection,
@@ -14,16 +15,18 @@ import {
 
 const { ref, computed, nextTick } = Vue;
 
-const emptyTodo = () => ({ text: "", dueDate: "", group: "" });
+const emptyTodo = () => ({ text: "", dueDate: "", group: "", guestUids: [] });
 
 export default {
   name: "Todos",
   view: "views/todos.html",
   setup({ todos, members, myUid, nameOf, isAdmin }) {
+    // A new todo starts with its author as the only guest.
+    const freshTodo = () => ({ ...emptyTodo(), guestUids: myUid.value ? [myUid.value] : [] });
     const showTodoForm = ref(false);
     const editingTodoId = ref(null);
     const editingTodoUid = ref(null);
-    const todoForm = ref(emptyTodo());
+    const todoForm = ref(freshTodo());
     const todoError = ref("");
     const hideDoneTodos = ref(false);
     const todoNameFilter = ref("");
@@ -35,14 +38,17 @@ export default {
     const personFilter = computed(() => todoUserFilter.value ?? (myUid.value ? [myUid.value] : []));
     // Groups picked from the chips. None picked means every group.
     const groupFilter = ref([]);
-    // Admins can tick anyone's todo; everyone else only their own.
-    const canTick = (r) => r.uid === myUid.value || isAdmin.value;
+    // Each guest ticks their own box; admins can tick anyone's.
+    const canTick = (uid) => uid === myUid.value || isAdmin.value;
+    // Only the author edits or deletes a todo; admins can edit any.
+    const canEditTodo = (r) => r.uid === myUid.value || isAdmin.value;
     const todoSort = ref({ key: "dueDate", dir: "asc" });
 
-    const mine = computed(() => todos.value.filter((t) => t.uid === myUid.value));
-    const myLeft = computed(() => mine.value.filter((t) => !t.done).length);
-    const myDated = computed(() => mine.value.filter((t) => !t.done && t.dueDate).length);
-    const allOpen = computed(() => todos.value.filter((t) => !t.done).length);
+    // Todos I am a guest on, and whether I have ticked them.
+    const mine = computed(() => todos.value.filter((t) => guestsOfTodo(t).includes(myUid.value)));
+    const myLeft = computed(() => mine.value.filter((t) => !doneFor(t, myUid.value)).length);
+    const myDated = computed(() => mine.value.filter((t) => !doneFor(t, myUid.value) && t.dueDate).length);
+    const allOpen = computed(() => todos.value.filter((t) => !isTodoDone(t)).length);
     const allDone = computed(() => todos.value.length - allOpen.value);
 
     // Group chips: one per group in use, with its count across the trip.
@@ -73,18 +79,18 @@ export default {
     // The table adds its own status filter on top of the shared ones.
     const tableRows = computed(() => filterRows(cardRows.value, { status: todoStatusFilter.value }));
 
-    // The filter chips: one per trip member, with how many todos they have.
+    // The filter chips: one per trip member, with how many todos they are a guest on.
     const userChips = computed(() =>
       members.value.map((m) => ({
         id: m.id,
         name: m.displayName,
-        count: todos.value.filter((t) => t.uid === m.id).length,
+        count: todos.value.filter((t) => guestsOfTodo(t).includes(m.id)).length,
       }))
     );
 
-    // Progress ring for my todos: counts every todo of mine, so hiding completed ones doesn't change it.
+    // Progress ring for my todos: counts every todo I am a guest on, so hiding completed ones doesn't change it.
     const myProgress = computed(() => {
-      const done = mine.value.filter((t) => t.done).length;
+      const done = mine.value.filter((t) => doneFor(t, myUid.value)).length;
       return { done, total: mine.value.length, pct: mine.value.length ? Math.round((done / mine.value.length) * 100) : 0 };
     });
 
@@ -101,6 +107,11 @@ export default {
       const ids = personFilter.value;
       todoUserFilter.value = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
     }
+    // The form's guest chips: clicking a person adds or removes them as a guest.
+    function toggleGuest(uid) {
+      const ids = todoForm.value.guestUids;
+      todoForm.value.guestUids = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
+    }
 
     const todoFormTitle = computed(() =>
       !editingTodoId.value ? "Add a todo"
@@ -110,7 +121,12 @@ export default {
     function editTodo(t) {
       editingTodoId.value = t.id;
       editingTodoUid.value = t.uid;
-      todoForm.value = { text: t.text, dueDate: t.dueDate || "", group: t.group || "" };
+      todoForm.value = {
+        text: t.text,
+        dueDate: t.dueDate || "",
+        group: t.group || "",
+        guestUids: guestsOfTodo(t),
+      };
       todoError.value = "";
     }
     // Editing someone else's todo from the cards or table. The form sits above the filters, so scroll to it.
@@ -120,21 +136,27 @@ export default {
       editTodo(t);
       nextTick(() => document.getElementById("todo-form")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     }
+    function openAddTodo() {
+      todoForm.value = freshTodo();
+      todoError.value = "";
+      showTodoForm.value = true;
+    }
     function cancelTodoEdit() {
       editingTodoId.value = null;
       editingTodoUid.value = null;
       showTodoForm.value = false;
-      todoForm.value = emptyTodo();
+      todoForm.value = freshTodo();
       todoError.value = "";
     }
     async function saveTodo() {
       const text = todoForm.value.text.trim();
       if (!text) return (todoError.value = "Please enter the todo.");
+      if (!todoForm.value.guestUids.length) return (todoError.value = "Pick at least one guest.");
       const group = canonicalGroup(todoForm.value.group || "", groupNames.value);
-      const data = { text, dueDate: todoForm.value.dueDate || "", group };
+      const data = { text, dueDate: todoForm.value.dueDate || "", group, guestUids: todoForm.value.guestUids };
       try {
         if (editingTodoId.value) {
-          // Editing keeps the done flag and the author as they are.
+          // Editing keeps each guest's ticks and the author as they are.
           await updateDoc(doc(db, "trips", tripId, "todos", editingTodoId.value), {
             ...data,
             updatedAt: serverTimestamp(),
@@ -143,7 +165,7 @@ export default {
           await addDoc(collection(db, "trips", tripId, "todos"), {
             ...data,
             uid: myUid.value,
-            done: false,
+            doneUids: [],
             createdAt: serverTimestamp(),
           });
         }
@@ -152,21 +174,37 @@ export default {
         todoError.value = err.message;
       }
     }
-    async function toggleTodo(t) {
+
+    // Ticks or unticks one guest's box. The list is written as it was, with that one uid added or removed.
+    async function setTicked(r, uid, value) {
+      const t = todos.value.find((x) => x.id === r.id);
+      if (!t) return;
+      const current = Array.isArray(t.doneUids) ? t.doneUids : t.done ? guestsOfTodo(t) : [];
+      const doneUids = value ? [...current, uid] : current.filter((x) => x !== uid);
+      try {
+        await updateDoc(doc(db, "trips", tripId, "todos", t.id), { doneUids, updatedAt: serverTimestamp() });
+      } catch (err) {
+        reportSaveError(err, () => setTicked(r, uid, value));
+      }
+    }
+    // The table's status: an admin marks the whole todo done or open, for every guest.
+    async function setAllTicked(r, value) {
+      const t = todos.value.find((x) => x.id === r.id);
+      if (!t) return;
       try {
         await updateDoc(doc(db, "trips", tripId, "todos", t.id), {
-          done: !t.done,
+          doneUids: value ? guestsOfTodo(t) : [],
           updatedAt: serverTimestamp(),
         });
       } catch (err) {
-        reportSaveError(err, () => toggleTodo(t));
+        reportSaveError(err, () => setAllTicked(r, value));
       }
     }
-    async function removeTodo(t) {
+    async function removeTodo(r) {
       try {
-        await deleteDoc(doc(db, "trips", tripId, "todos", t.id));
+        await deleteDoc(doc(db, "trips", tripId, "todos", r.id));
       } catch (err) {
-        reportSaveError(err, () => removeTodo(t));
+        reportSaveError(err, () => removeTodo(r));
       }
     }
 
@@ -175,6 +213,7 @@ export default {
       isAdmin,
       todoFormTitle,
       editAnyTodo,
+      openAddTodo,
       showTodoForm,
       editingTodoId,
       todoForm,
@@ -182,7 +221,9 @@ export default {
       hideDoneTodos,
       todoFiltersOpen,
       personFilter,
+      myUid,
       canTick,
+      canEditTodo,
       myLeft,
       myDated,
       allOpen,
@@ -196,6 +237,8 @@ export default {
       todoUserFilter,
       userChips,
       toggleUser,
+      toggleGuest,
+      members,
       groupNames,
       groupFilter,
       groupChips,
@@ -205,7 +248,8 @@ export default {
       editTodo,
       cancelTodoEdit,
       saveTodo,
-      toggleTodo,
+      setTicked,
+      setAllTicked,
       removeTodo,
     };
   },
