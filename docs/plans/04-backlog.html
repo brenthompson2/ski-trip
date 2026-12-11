@@ -139,6 +139,7 @@
     <li><span class="status-icon">⬜</span> <strong><a href="#page-3">3. Todo groups</a></strong>: group todos the same way links are grouped. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-4">4. Guest headshots</a></strong>: show each guest's Google profile photo. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-5">5. Weather per location</a></strong>: forecast for where the group is each day, from lodging or excursions. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-6">6. Viewer role</a></strong>: invite people to see a trip's data, read-only. Planned; decisions needed.</li>
   </ul>
 </section>
 
@@ -265,6 +266,33 @@
     <li><strong>Which place wins:</strong> when an excursion and a stay are on the same day in different places, use the excursion, the stay, or show both?</li>
     <li><strong>Location source:</strong> the trip location already stores coordinates. Should a stay or an excursion store its own coordinates, or look them up from its address text?</li>
     <li><strong>Hourly view:</strong> the hourly chart for a day uses that day's location, so should the hourly chart show the place name too?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-6">
+  <div class="step-header"><span class="step-num">6</span><h2>Viewer role</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: allow folks to be invited to a trip just to see the data, completely read-only.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Invites grant full membership:</strong> an invite code always joins someone as a member, who can add and edit their own flights, stays, links, and todos. There is no way to let someone look without writing.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>A viewer role:</strong> a third role beside member and co-host, that reads every page of the trip and changes nothing.</li>
+    <li><strong>Invite as viewer:</strong> the invite card lets the owner or a co-host choose Viewer or Member for the code.</li>
+    <li><strong>Enforced in the rules:</strong> Firestore rules refuse every write from a viewer, so the read-only rule holds even if the app is changed.</li>
+    <li><strong>Role on Guests:</strong> the role dropdown offers Viewer, and the Guests list marks viewers.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Read-only:</strong> a viewer can read everything a member can read, and cannot create, edit, or delete anything in the trip.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Counting:</strong> do viewers appear in the Timeline rows, the traveler stats, and the guest counts for stays, or only on the Guests page?</li>
+    <li><strong>Upgrades:</strong> can a viewer be promoted to member by the owner or a co-host without a new invite?</li>
+    <li><strong>Leaving:</strong> can a viewer leave the trip on their own, as a member can?</li>
+    <li><strong>Invite choice:</strong> one code per role (a viewer code and a member code), or one code whose role is picked by the person who joins?</li>
   </ul>
 </section>
 
