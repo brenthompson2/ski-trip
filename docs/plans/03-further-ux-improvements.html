@@ -139,7 +139,7 @@
     <li><span class="status-icon">✅</span> <strong><a href="#page-3">3. Flights</a></strong>: boarding passes with city names, all-flights table, direction and guest chips with counts. Done on branch <code>plan-3/3-flights</code>.</li>
     <li><span class="status-icon">✅</span> <strong><a href="#page-4">4. Lodging</a></strong>: nights bar, stay cards, empty state, add form. Done on branch <code>plan-3/4-lodging</code>.</li>
     <li><span class="status-icon">✅</span> <strong><a href="#page-5">5. Todos</a></strong>: progress card, phone groups, everyone's todos, person chips. Done on branch <code>plan-3/5-todos</code>.</li>
-    <li><span class="status-icon">🔄</span> <strong><a href="#page-6">6. Weather</a></strong>: before-open state, day strip, refresh, footer. In progress on branch <code>plan-3/6-weather</code>.</li>
+    <li><span class="status-icon">✅</span> <strong><a href="#page-6">6. Weather</a></strong>: before-open card, day strip, icon refresh, footer, day summary, chart cards. Done on branch <code>plan-3/6-weather</code>.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-7">7. Links</a></strong>: group chips, link cards, empty state, add form. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-8">8. Guests</a></strong>: traveler cards, invite codes, ownership, leave trip. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-9">9. More</a></strong>: account row, trip sections, appearance, sheets, desktop popover. Planned; decisions needed.</li>
@@ -342,7 +342,7 @@
 </section>
 
 <section class="step" id="page-6">
-  <div class="step-header"><span class="step-num">6</span><h2>Weather</h2><span class="badge progress">🔄 In progress</span></div>
+  <div class="step-header"><span class="step-num">6</span><h2>Weather</h2><span class="badge done">✅ Done</span></div>
   <p>Planned from the app's screenshots: the before-open state on desktop and phone, and the open state on phone and desktop. The Weather mockup is compared with the app and with the forecast rule decided in step 1.</p>
   <div class="label">What is missing</div>
   <ul>
@@ -364,6 +364,11 @@
     <li><strong>Refresh:</strong> an icon button in the top right corner, beside the title, as in the mockup. Not a full-width bar. Reason: it is a secondary action, and the corner keeps it out of the content.</li>
     <li><strong>Footer:</strong> show the trip's timezone name on both phone and desktop, in place of "local time". Reason: the same zone rule as Plan and Flights.</li>
     <li><strong>Hourly charts:</strong> keep the three stacked charts and the "Move over a chart" hint. Reason: they work on both screens and need no change.</li>
+  </ul>
+  <div class="label">Done</div>
+  <ul>
+    <li><strong>Hover tooltips:</strong> the day tooltips landed earlier, on the step 2 branch. Step 6 adds the hourly tooltip, and removes the text readout above the charts.</li>
+    <li><strong>Charts:</strong> each chart sits in a card with its own hour labels. The credit line moved to the bottom of the page.</li>
   </ul>
   <div class="label">Decided</div>
   <ul>
