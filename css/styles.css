@@ -1162,7 +1162,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 }
 
 /* Lodging: nights covered bar, one segment per trip night. Covered nights use the support colour. */
-.nights { margin: 0.5rem 0 0.75rem; }
+.nights { margin: 0.5rem 0 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .nights-bar {
   display: flex;
   gap: 2px;
