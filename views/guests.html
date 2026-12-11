@@ -72,7 +72,7 @@
       <h3>Leave trip</h3>
       <p class="muted">You will lose access to this trip.</p>
       <p v-if="isOwner" class="muted">Hand ownership to another guest before you leave.</p>
-      <button type="button" class="danger-btn" :disabled="isOwner" @click="leaveTrip">Leave trip</button>
+      <div class="actions"><button type="button" class="danger-btn" :disabled="isOwner" @click="leaveTrip">Leave trip</button></div>
     </section>
   </aside>
 </div>

@@ -1842,4 +1842,3 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 }
 .you { margin-left: 0.35rem; }
 .role-row select { font: inherit; font-size: 0.85rem; padding: 0.25rem 0.5rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); }
-.guest-card .danger-btn:disabled { opacity: 1; color: var(--muted); border-color: var(--line-strong); }
