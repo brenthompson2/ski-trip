@@ -2,7 +2,8 @@
 import { db, tripId, TIME_ZONES, missing } from "../js/store.js";
 import { reportSaveError } from "../js/status.js";
 import { zonedToUtc } from "../js/lib/time.js";
-import { flightRows, filterFlightRows, sortFlightRows } from "../js/lib/flights.js";
+import { flightRows, filterFlightRows, sortFlightRows, dayOf, timeOf, cityOf } from "../js/lib/flights.js";
+import { avatarStyle, initials } from "../js/lib/people.js";
 import {
   addDoc,
   collection,
@@ -12,7 +13,10 @@ import {
   updateDoc,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const { ref, computed } = Vue;
+const { ref, computed, watch } = Vue;
+
+// The last add request this page has answered. Kept outside setup so switching Plan segments does not reopen the form.
+let lastAddRequest = 0;
 
 const emptyFlight = () => ({
   direction: "arrival",
@@ -31,43 +35,64 @@ const emptyFlight = () => ({
 export default {
   name: "Flights",
   view: "views/flights.html",
-  setup({ flights, members, myUid, nameOf, canManage }) {
+  // Plan (phones) bumps addRequest when its + menu picks "Add a flight"; that opens the form here.
+  props: ["addRequest"],
+  setup({ flights, members, myUid, nameOf, canManage, tripTz }, props) {
     const flightForm = ref(emptyFlight());
     const editingFlightId = ref(null);
     const flightError = ref("");
     const showFlightForm = ref(false);
 
-    // My flights are the cards, in departure order across zones.
-    const myFlights = computed(() =>
-      flights.value
-        .filter((f) => f.uid === myUid.value)
-        .slice()
-        .sort((a, b) => zonedToUtc(a.departLocal, a.departTz) - zonedToUtc(b.departLocal, b.departTz))
-    );
+    // Every flight, as rows. The counts and the filters read these.
+    const allRows = computed(() => flightRows(flights.value, members.value, tripTz.value));
+    const countOf = (pred) => allRows.value.filter(pred).length;
 
-    // On wide screens the cards split into two columns: arrivals on the left, departures on the right.
-    const flightGroups = computed(() => [
-      { title: "Arrivals", empty: "No arrivals yet.", items: myFlights.value.filter((f) => f.direction === "arrival") },
-      { title: "Departures", empty: "No departures yet.", items: myFlights.value.filter((f) => f.direction === "departure") },
-    ]);
-
-    // All flights grid: sorted by departure unless a column is picked; filters narrow the rows.
+    // Filters: direction, guests, and a text search. They all apply together.
     const flightTextFilter = ref("");
-    const flightDirFilter = ref("all");
+    const flightDirFilter = ref([]);
     const flightUserFilter = ref([]);
-    const flightUserOpen = ref(false);
+    const flightFiltersOpen = ref(false);
     const flightSort = ref({ key: "departs", dir: "asc" });
-    const allFlightsRows = computed(() =>
-      sortFlightRows(
-        filterFlightRows(flightRows(flights.value, members.value), {
-          text: flightTextFilter.value,
-          direction: flightDirFilter.value,
-          uids: flightUserFilter.value,
-        }),
-        flightSort.value.key,
-        flightSort.value.dir
-      )
+
+    const filteredRows = computed(() =>
+      filterFlightRows(allRows.value, {
+        text: flightTextFilter.value,
+        directions: flightDirFilter.value,
+        uids: flightUserFilter.value,
+      })
     );
+
+    // The grid: filtered rows, sorted by the picked column.
+    const allFlightsRows = computed(() =>
+      sortFlightRows(filteredRows.value, flightSort.value.key, flightSort.value.dir)
+    );
+
+    // The cards: the filtered flights, split into arrivals and departures, in departure order.
+    const flightGroups = computed(() => {
+      const rows = sortFlightRows(filteredRows.value, "departs", "asc");
+      return [
+        { title: "Arrivals", empty: "No arrivals.", items: rows.filter((r) => r.direction === "arrival").map((r) => r.flight) },
+        { title: "Departures", empty: "No departures.", items: rows.filter((r) => r.direction === "departure").map((r) => r.flight) },
+      ];
+    });
+
+    // Chip counts and the count line count every flight, so they do not shrink as filters narrow the list.
+    const arrivalCount = computed(() => countOf((r) => r.direction === "arrival"));
+    const departureCount = computed(() => countOf((r) => r.direction === "departure"));
+    const dirChips = computed(() => [
+      { key: "arrival", label: "Arrivals", count: arrivalCount.value },
+      { key: "departure", label: "Departures", count: departureCount.value },
+    ]);
+    const guestChips = computed(() =>
+      members.value.map((m) => ({ id: m.id, name: m.displayName, count: countOf((r) => r.uid === m.id) }))
+    );
+    const countLine = computed(() => {
+      const n = allRows.value.length;
+      return (
+        n + (n === 1 ? " flight" : " flights") + " · " + arrivalCount.value + " arriving, " + departureCount.value + " departing"
+      );
+    });
+
     // Clicking the active column flips its direction; clicking another column sorts by it ascending.
     function sortBy(key) {
       const dir = flightSort.value.key === key && flightSort.value.dir === "asc" ? "desc" : "asc";
@@ -75,16 +100,12 @@ export default {
     }
     const sortArrow = (key) =>
       flightSort.value.key !== key ? "" : flightSort.value.dir === "asc" ? " ▲" : " ▼";
-    // Clicking a name toggles it in the filter. No names selected means everyone.
+    // A chip toggles its value in a filter. No chips selected in a group means everything in it.
+    const toggleIn = (list, value) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
+    const toggleDir = (key) => (flightDirFilter.value = toggleIn(flightDirFilter.value, key));
     function toggleUser(uid) {
-      const ids = flightUserFilter.value;
-      flightUserFilter.value = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
+      flightUserFilter.value = toggleIn(flightUserFilter.value, uid);
     }
-    const userFilterLabel = computed(() => {
-      const picked = members.value.filter((m) => flightUserFilter.value.includes(m.id)).map((m) => m.displayName);
-      if (!picked.length) return "Everyone";
-      return picked.length <= 2 ? picked.join(", ") : picked.length + " people";
-    });
 
     function editFlight(f) {
       editingFlightId.value = f.id;
@@ -98,6 +119,18 @@ export default {
       flightForm.value = emptyFlight();
       flightError.value = "";
     }
+    function openIfRequested(n) {
+      if (!n || n === lastAddRequest) return;
+      lastAddRequest = n;
+      editingFlightId.value = null;
+      flightForm.value = emptyFlight();
+      flightError.value = "";
+      showFlightForm.value = true;
+    }
+    openIfRequested(props.addRequest);
+    watch(() => props.addRequest, openIfRequested);
+    // Inside Plan (phones) the Plan + menu is the add button, so this page hides its own header row.
+    const embedded = props.addRequest !== undefined;
     async function saveFlight() {
       flightError.value = missing(flightForm.value, [
         "airline", "flightNumber", "fromAirport", "toAirport", "departLocal", "arriveLocal",
@@ -139,21 +172,31 @@ export default {
       editingFlightId,
       flightError,
       showFlightForm,
-      myFlights,
       flightGroups,
       allFlightsRows,
+      filteredRows,
       flightTextFilter,
       flightDirFilter,
       flightUserFilter,
-      flightUserOpen,
+      flightFiltersOpen,
+      dirChips,
+      embedded,
+      guestChips,
+      countLine,
       sortBy,
       sortArrow,
       toggleUser,
-      userFilterLabel,
+      toggleDir,
       timeZones: TIME_ZONES,
       myUid,
       nameOf,
       canManage,
+      dayOf,
+      timeOf,
+      cityOf,
+      avatarStyle,
+      initials,
+      tripTz,
       editFlight,
       cancelFlightEdit,
       saveFlight,

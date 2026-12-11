@@ -53,7 +53,16 @@ const app = createApp({
     const tripDialog = ref(null);
 
     // Pages use this to open another page (for example, the Overview's tiles and header buttons).
-    store.navigate = (view) => (currentView.value = view);
+    // On phones, Flights and Stays are segments of the Plan page, so they open there.
+    store.navigate = (view) => {
+      const phone = window.matchMedia("(max-width: 899px)").matches;
+      if (phone && (view === "Flights" || view === "Lodging")) {
+        store.planSegmentRequest = view;
+        currentView.value = "Plan";
+        return;
+      }
+      currentView.value = view;
+    };
 
     // The account button shows the user's initials, on phone and desktop.
     const userInitials = computed(() => initials(store.user.value && (store.user.value.displayName || store.user.value.email)));
