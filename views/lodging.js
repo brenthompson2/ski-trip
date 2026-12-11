@@ -41,10 +41,10 @@ export default {
   view: "views/lodging.html",
   // Plan (phones) bumps addRequest when its + menu picks "Add a stay"; that opens the form here.
   props: ["addRequest"],
-  setup({ lodging, flights, trip, members, myUid, nameOf, canManage, tripTz }, props) {
+  setup({ lodging, flights, trip, members, myUid, isMember, nameOf, canManage, tripTz }, props) {
     const defaultTz = () => (trip.value && trip.value.timezone) || "Asia/Tokyo";
-    // A new stay starts with its author as the guest.
-    const freshForm = () => ({ ...emptyLodging(defaultTz()), guestUids: myUid.value ? [myUid.value] : [] });
+    // A new stay starts with its author as the guest, when the author is in the trip. An admin outside it picks guests.
+    const freshForm = () => ({ ...emptyLodging(defaultTz()), guestUids: myUid.value && isMember.value ? [myUid.value] : [] });
     const lodgingForm = ref(freshForm());
     const editingLodgingId = ref(null);
     const lodgingError = ref("");
