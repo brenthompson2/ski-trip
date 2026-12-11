@@ -1,9 +1,10 @@
 // Lodging: same pattern as flights. Anyone can add; only the author can change or delete.
 // A stay has check-in and check-out dates, with optional times, and one time zone.
-import { db, tripId, TIME_ZONES, missing, dayLabel } from "../js/store.js";
+import { db, tripId, TIME_ZONES, missing } from "../js/store.js";
 import { reportSaveError } from "../js/status.js";
 import { zonedToUtc, addDays } from "../js/lib/time.js";
-import { stayTz, stayText, guestsOf, checkInZone, checkOutZone } from "../js/lib/lodging.js";
+import { stayTz, stayText, guestsOf, checkInZone, checkOutZone, nightsOf, zoneAbbr, shortRange } from "../js/lib/lodging.js";
+import { dayOf, timeOf } from "../js/lib/flights.js";
 import {
   addDoc,
   collection,
@@ -40,7 +41,7 @@ export default {
   view: "views/lodging.html",
   // Plan (phones) bumps addRequest when its + menu picks "Add a stay"; that opens the form here.
   props: ["addRequest"],
-  setup({ lodging, trip, members, myUid, nameOf, canManage }, props) {
+  setup({ lodging, flights, trip, members, myUid, nameOf, canManage, tripTz }, props) {
     const defaultTz = () => (trip.value && trip.value.timezone) || "Asia/Tokyo";
     // A new stay starts with its author as the guest.
     const freshForm = () => ({ ...emptyLodging(defaultTz()), guestUids: myUid.value ? [myUid.value] : [] });
@@ -74,18 +75,45 @@ export default {
     const nights = computed(() => {
       const t = trip.value;
       if (!t || !t.startDate || !t.endDate) return null;
+      // The range starts at the trip's dates and grows to cover any flight or stay outside them.
+      const dates = [t.startDate, t.endDate];
+      for (const f of flights.value) dates.push(f.departLocal.slice(0, 10), f.arriveLocal.slice(0, 10));
+      for (const l of lodging.value) {
+        if (l.checkInLocal) dates.push(l.checkInLocal.slice(0, 10));
+        if (l.checkOutLocal) dates.push(l.checkOutLocal.slice(0, 10));
+      }
+      const sorted = dates.filter(Boolean).sort();
       const list = [];
-      for (let d = t.startDate; d < t.endDate; d = addDays(d, 1)) list.push(d);
+      for (let d = sorted[0]; d < sorted.at(-1); d = addDays(d, 1)) list.push(d);
       if (!list.length) return null;
       const days = list.map((date) => ({
         date,
-        label: dayLabel(date),
         covered: lodging.value.some(
           (l) => l.checkInLocal && l.checkOutLocal &&
             l.checkInLocal.slice(0, 10) <= date && date < l.checkOutLocal.slice(0, 10)
         ),
       }));
-      return { days, count: days.filter((d) => d.covered).length, total: days.length };
+      // Runs of uncovered nights, each called out with its dates.
+      const gaps = [];
+      let run = null;
+      for (const d of days) {
+        if (d.covered) {
+          run = null;
+          continue;
+        }
+        if (!run) {
+          run = { key: d.date, from: d.date, to: d.date };
+          gaps.push(run);
+        }
+        run.to = d.date;
+      }
+      return {
+        days,
+        count: days.filter((d) => d.covered).length,
+        total: days.length,
+        rangeLabel: shortRange(days[0].date, days.at(-1).date),
+        gaps: gaps.map((g) => ({ key: g.key, label: "No stay for " + shortRange(g.from, g.to) })),
+      };
     });
     const nightsNeedDates = computed(() => Boolean(trip.value) && !(trip.value.startDate && trip.value.endDate));
 
@@ -178,6 +206,11 @@ export default {
       timeZones: TIME_ZONES,
       checkInZone,
       checkOutZone,
+      nightsOf,
+      zoneAbbr,
+      dayOf,
+      timeOf,
+      tripTz,
       members,
       toggleGuest,
       guestsOf,
