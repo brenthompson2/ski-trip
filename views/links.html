@@ -1,42 +1,65 @@
   <p v-if="linkError && !showLinkForm && !editingLinkId" class="error">{{ linkError }}</p>
-  <button v-if="!showLinkForm && !editingLinkId" type="button" class="add-btn" @click="showLinkForm = true">+ Add a link</button>
 
-  <form v-if="showLinkForm || editingLinkId" class="form" @submit.prevent="saveLink">
-    <h4>{{ editingLinkId ? 'Edit link' : 'Add a link' }}</h4>
-    <input v-model="linkForm.name" placeholder="Name">
-    <input v-model="linkForm.description" placeholder="Description (optional)">
-    <input v-model="linkForm.url" type="url" placeholder="https://…" aria-label="Link address">
-    <label>Group
-      <input v-model="linkForm.group" placeholder="Type a new group or tap one below" aria-label="Group">
-    </label>
-    <div v-if="linkGroupNames.length" class="chips">
+  <p v-if="links.length" class="muted count-line">{{ linkCount }}</p>
+  <!-- Wide screens: the text button. Phones: the round + the Plan page uses. -->
+  <button v-if="!showLinkForm && !editingLinkId" type="button" class="add-btn page-add desktop-only" @click="showLinkForm = true">+ Add a link</button>
+  <div v-if="!showLinkForm && !editingLinkId" class="plan-add phone-only">
+    <button type="button" class="plan-add-btn" aria-label="Add a link" @click="showLinkForm = true">+</button>
+  </div>
+
+  <!-- Add and edit: a dialog on wide screens, a bottom sheet on phones. -->
+  <div v-if="showLinkForm || editingLinkId" class="dialog-backdrop" @click.self="cancelLinkEdit">
+    <div class="dialog">
+      <form class="form" @submit.prevent="saveLink">
+        <h4>{{ editingLinkId ? 'Edit link' : 'Add a link' }}</h4>
+        <input v-model="linkForm.name" placeholder="Name">
+        <input v-model="linkForm.description" placeholder="Description (optional)">
+        <input v-model="linkForm.url" type="url" placeholder="https://…" aria-label="Link address">
+        <label>Group
+          <input v-model="linkForm.group" placeholder="Type a new group or tap one below" aria-label="Group">
+        </label>
+        <div v-if="linkGroupNames.length" class="chips">
+          <button
+            v-for="g in linkGroupNames"
+            :key="g"
+            type="button"
+            :class="['chip', { on: linkForm.group.trim().toLowerCase() === g.toLowerCase() }]"
+            @click="linkForm.group = g"
+          >{{ g }}</button>
+        </div>
+        <p v-if="linkError" class="error">{{ linkError }}</p>
+        <div class="actions">
+          <button class="google" type="submit">{{ editingLinkId ? 'Save changes' : 'Add link' }}</button>
+          <button type="button" @click="cancelLinkEdit">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div v-if="links.length" class="links-tools">
+    <div class="chip-row" role="group" aria-label="Groups">
       <button
-        v-for="g in linkGroupNames"
-        :key="g"
+        v-for="c in groupChips"
+        :key="c.key"
         type="button"
-        :class="['chip', { on: linkForm.group.trim().toLowerCase() === g.toLowerCase() }]"
-        @click="linkForm.group = g"
-      >{{ g }}</button>
+        :class="['chip', { on: linkGroupFilter === c.key }]"
+        :aria-pressed="linkGroupFilter === c.key ? 'true' : 'false'"
+        @click="linkGroupFilter = c.key"
+      >{{ c.label }} <span class="chip-count">{{ c.count }}</span></button>
     </div>
-    <p v-if="linkError" class="error">{{ linkError }}</p>
-    <div class="actions">
-      <button class="google" type="submit">{{ editingLinkId ? 'Save changes' : 'Add link' }}</button>
-      <button type="button" @click="cancelLinkEdit">Cancel</button>
-    </div>
-  </form>
-
-  <input v-if="links.length" v-model="linkSearch" class="search" type="search" placeholder="Search links" aria-label="Search links">
+    <input v-model="linkSearch" class="search" type="search" placeholder="Search links" aria-label="Search links">
+  </div>
 
   <section v-for="g in groupedLinks" :key="g.group" class="link-group">
     <h3>{{ g.group }}</h3>
     <ul class="entries">
-      <li v-for="l in g.items" :key="l.id" class="entry">
-        <a v-if="safeUrl(l.url)" :href="safeUrl(l.url)" target="_blank" rel="noopener">{{ l.name }}</a>
+      <li v-for="l in g.items" :key="l.id" class="entry link-card">
+        <a v-if="safeUrl(l.url)" :href="safeUrl(l.url)" target="_blank" rel="noopener">{{ l.name }}<span class="ext-icon" aria-hidden="true"> ↗</span></a>
         <strong v-else>{{ l.name }}</strong>
         <div class="meta">
-          <span v-if="l.description">{{ l.description }}<br></span>
-          {{ nameOf(l.uid) }}
+          <span v-if="domainOf(l.url)">{{ domainOf(l.url) }} · </span>{{ nameOf(l.uid) }}
         </div>
+        <div v-if="l.description" class="meta">{{ l.description }}</div>
         <div v-if="canManage(l)" class="entry-actions">
           <button type="button" class="icon-btn" title="Edit" aria-label="Edit link" @click="editLink(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
           <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete link" @click="removeLink(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
@@ -44,7 +67,11 @@
       </li>
     </ul>
   </section>
-  <div v-if="!links.length" class="empty">
-    <p class="muted">No links yet. Save the pages the group will keep returning to, and group them by topic, such as Rentals or Restaurants.</p>
+
+  <div v-if="!links.length" class="stay-empty">
+    <svg class="icon empty-icon" aria-hidden="true"><use href="#i-links"/></svg>
+    <h4>No links yet</h4>
+    <p class="muted">Save the pages the group will keep returning to, and group them by topic, such as Rentals or Restaurants.</p>
+    <button v-if="!showLinkForm && !editingLinkId" type="button" class="add-btn" @click="showLinkForm = true">+ Add a link</button>
   </div>
   <p v-else-if="!groupedLinks.length" class="muted">No links match your search.</p>

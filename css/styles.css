@@ -400,6 +400,9 @@ body {
 }
 
 /* Links */
+.links-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin: 0.75rem 0 0.25rem; }
+.links-tools .search { flex: 1 1 14rem; max-width: 22rem; margin: 0; }
+.ext-icon { color: var(--muted); font-size: 0.85em; }
 .search {
   width: 100%;
   max-width: 32rem;

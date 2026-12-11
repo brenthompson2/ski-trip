@@ -8,11 +8,17 @@ export function safeUrl(value) {
   }
 }
 
-// True when the link's name or description contains the query (case-insensitive). Empty query matches all.
+// The host of a web link without "www.", so a reader sees where it goes. Empty for anything else.
+export function domainOf(value) {
+  const url = safeUrl(value);
+  return url ? new URL(url).hostname.replace(/^www\./, "") : "";
+}
+
+// True when the link's name, description or domain contains the query (case-insensitive). Empty query matches all.
 export function matchesLink(link, query) {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  return (link.name + " " + (link.description || "")).toLowerCase().includes(q);
+  return (link.name + " " + (link.description || "") + " " + domainOf(link.url)).toLowerCase().includes(q);
 }
 
 // Distinct group names in use, sorted A to Z.
