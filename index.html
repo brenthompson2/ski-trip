@@ -297,10 +297,10 @@
     </div>
 
     <div v-if="editTripOpen" class="dialog-backdrop" @click.self="closeEditTrip">
-      <div class="dialog" role="dialog" aria-label="Edit trip details">
+      <div class="dialog edit-dialog" role="dialog" aria-label="Edit trip details">
         <div class="card-head">
           <h3>Edit trip</h3>
-          <button type="button" class="linklike" @click="closeEditTrip">Close</button>
+          <button type="button" class="icon-btn edit-close" aria-label="Close" @click="closeEditTrip"><span class="glyph-x" aria-hidden="true">×</span><span class="glyph-back" aria-hidden="true">‹</span></button>
         </div>
         <edit-trip :done="closeEditTrip" />
       </div>
