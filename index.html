@@ -84,15 +84,19 @@
                 >{{ o.label }}</button>
               </div>
               <button v-if="canEdit" type="button" class="linklike" @click="userMenuOpen = false; openEditTrip()">Edit trip details</button>
-              <p class="muted">Switch trip</p>
-              <button
-                v-for="t in tripOptions"
-                :key="t.id"
-                type="button"
-                class="linklike"
-                :class="{ on: t.id === currentTripId }"
-                @click="userMenuOpen = false; switchTrip(t.id)"
-              >{{ t.name }}</button>
+              <button type="button" class="linklike" @click="menuSwitchOpen = !menuSwitchOpen">
+                Switch trip <span class="chev" aria-hidden="true">{{ menuSwitchOpen ? '▴' : '▾' }}</span>
+              </button>
+              <template v-if="menuSwitchOpen">
+                <button
+                  v-for="t in tripOptions"
+                  :key="t.id"
+                  type="button"
+                  class="linklike sub"
+                  :class="{ on: t.id === currentTripId }"
+                  @click="userMenuOpen = false; switchTrip(t.id)"
+                >{{ t.name }}</button>
+              </template>
               <button v-if="isAdmin" type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('new')">New trip</button>
               <button type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('join')">Join a trip with a code</button>
               <button type="button" class="linklike danger" @click="logout">Sign out</button>
@@ -182,15 +186,19 @@
                   >{{ o.label }}</button>
                 </div>
                 <button v-if="canEdit" type="button" class="linklike" @click="userMenuOpen = false; openEditTrip()">Edit trip details</button>
-                <p class="muted">Switch trip</p>
-                <button
-                  v-for="t in tripOptions"
-                  :key="t.id"
-                  type="button"
-                  class="linklike"
-                  :class="{ on: t.id === currentTripId }"
-                  @click="userMenuOpen = false; switchTrip(t.id)"
-                >{{ t.name }}</button>
+                <button type="button" class="linklike" @click="menuSwitchOpen = !menuSwitchOpen">
+                  Switch trip <span class="chev" aria-hidden="true">{{ menuSwitchOpen ? '▴' : '▾' }}</span>
+                </button>
+                <template v-if="menuSwitchOpen">
+                  <button
+                    v-for="t in tripOptions"
+                    :key="t.id"
+                    type="button"
+                    class="linklike sub"
+                    :class="{ on: t.id === currentTripId }"
+                    @click="userMenuOpen = false; switchTrip(t.id)"
+                  >{{ t.name }}</button>
+                </template>
                 <button v-if="isAdmin" type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('new')">New trip</button>
                 <button type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('join')">Join a trip with a code</button>
                 <button type="button" class="linklike danger" @click="logout">Sign out</button>

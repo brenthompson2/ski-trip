@@ -145,6 +145,7 @@ const app = createApp({
     // Phone More page: the account panel (appearance and the account's details) and the trip-in-focus summary.
     const accountOpen = ref(false);
     const switchOpen = ref(false);
+    const menuSwitchOpen = ref(false);
     const userName = computed(() => (store.user.value && (store.user.value.displayName || store.user.value.email)) || "");
     const tripRole = computed(() => {
       if (store.isOwner.value) return "Owner";
@@ -171,6 +172,7 @@ const app = createApp({
       ...store,
       accountOpen,
       switchOpen,
+      menuSwitchOpen,
       userName,
       tripRole,
       tripName,

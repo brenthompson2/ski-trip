@@ -1870,3 +1870,4 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .user-panel .linklike:hover, .user-panel .linklike:focus-visible { background: var(--brand-tint); }
 .user-panel .linklike.on { font-weight: 600; }
 .user-panel .linklike.danger { color: var(--accent); }
+.user-panel .linklike.sub { padding-left: 1.5rem; }
