@@ -14,7 +14,7 @@ import {
   updateDoc,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const { ref, computed, watch } = Vue;
+const { ref, computed, watch, onMounted, onUnmounted } = Vue;
 
 // The last add request this page answered. Kept outside setup so switching Plan segments does not reopen the form.
 let lastAddRequest = 0;
@@ -141,6 +141,28 @@ export default {
       lodgingForm.value = freshForm();
       lodgingError.value = "";
     }
+    // The guest names on a stay: shown on hover (mouse), kept open by a tap, closed by a second tap or a tap elsewhere.
+    const pinnedGuests = ref("");
+    const hoverGuestsId = ref("");
+    const shownGuests = computed(() => pinnedGuests.value || hoverGuestsId.value);
+    const hoverGuests = (id, e) => {
+      if (e.pointerType === "mouse") hoverGuestsId.value = id;
+    };
+    const leaveGuests = (e) => {
+      if (e.pointerType === "mouse") hoverGuestsId.value = "";
+    };
+    const tapGuests = (id) => {
+      pinnedGuests.value = pinnedGuests.value === id ? "" : id;
+      hoverGuestsId.value = "";
+    };
+    const closeGuestsOutside = (e) => {
+      if (e.target.closest && e.target.closest(".guest-wrap")) return;
+      pinnedGuests.value = "";
+      hoverGuestsId.value = "";
+    };
+    onMounted(() => document.addEventListener("click", closeGuestsOutside));
+    onUnmounted(() => document.removeEventListener("click", closeGuestsOutside));
+
     function toggleGuest(uid) {
       const ids = lodgingForm.value.guestUids;
       lodgingForm.value.guestUids = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
@@ -206,6 +228,10 @@ export default {
       timeZones: TIME_ZONES,
       checkInZone,
       checkOutZone,
+      shownGuests,
+      hoverGuests,
+      leaveGuests,
+      tapGuests,
       nightsOf,
       zoneAbbr,
       dayOf,

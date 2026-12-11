@@ -84,36 +84,50 @@
 
 <ul v-if="lodging.length" class="entries">
   <li v-for="l in sortedLodging" :key="l.id" class="entry stay-card">
-    <div class="stay-head">
-      <strong>{{ l.propertyName }}</strong>
-      <span class="nights-badge">{{ nightsOf(l) }} {{ nightsOf(l) === 1 ? 'night' : 'nights' }}</span>
+    <div class="stay-top">
+      <span class="stay-icon" aria-hidden="true"><svg class="icon"><use href="#i-lodging"/></svg></span>
+      <div class="stay-title">
+        <strong>{{ l.propertyName }}</strong>
+        <span class="nights-badge">{{ nightsOf(l) }} {{ nightsOf(l) === 1 ? 'night' : 'nights' }}</span>
+        <p v-if="l.address" class="stay-place">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          {{ l.address }}
+        </p>
+      </div>
+      <div class="stay-actions">
+        <div class="guest-wrap">
+          <button
+            type="button"
+            class="icon-btn"
+            :aria-label="'Guests: ' + guestsOf(l).map((g) => nameOf(g)).join(', ')"
+            :aria-expanded="shownGuests === l.id ? 'true' : 'false'"
+            @pointerenter="hoverGuests(l.id, $event)"
+            @pointerleave="leaveGuests($event)"
+            @click="tapGuests(l.id)"
+          ><svg class="icon"><use href="#i-guests"/></svg></button>
+          <div v-if="shownGuests === l.id" class="guest-pop" role="status">
+            <div v-for="g in guestsOf(l)" :key="g">{{ nameOf(g) }}</div>
+          </div>
+        </div>
+        <template v-if="canManage(l)">
+          <button type="button" class="icon-btn" title="Edit" aria-label="Edit stay" @click="editLodging(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
+          <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete stay" @click="removeLodging(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
+        </template>
+      </div>
     </div>
-    <p v-if="l.address" class="stay-place">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
-      {{ l.address }}
-    </p>
     <div class="stay-cells">
       <div v-if="l.checkInLocal" class="stay-cell">
-        <span class="stay-label">Check in</span>
-        <strong>{{ dayOf(l.checkInLocal) }}</strong>
-        <span v-if="l.checkInLocal.includes('T')">{{ timeOf(l.checkInLocal, checkInZone(l, defaultTz()), checkInZone(l, defaultTz())) }}</span>
-        <span class="stay-zone">{{ zoneAbbr(checkInZone(l, defaultTz()), l.checkInLocal) }}</span>
+        <span class="stay-label">Check-in</span>
+        <strong>{{ dayOf(l.checkInLocal) }}<template v-if="l.checkInLocal.includes('T')"> · {{ timeOf(l.checkInLocal, checkInZone(l, defaultTz()), checkInZone(l, defaultTz())) }}</template></strong>
+        <span class="stay-zone">{{ checkInZone(l, defaultTz()) }}</span>
       </div>
       <div v-if="l.checkOutLocal" class="stay-cell">
-        <span class="stay-label">Check out</span>
-        <strong>{{ dayOf(l.checkOutLocal) }}</strong>
-        <span v-if="l.checkOutLocal.includes('T')">{{ timeOf(l.checkOutLocal, checkOutZone(l, defaultTz()), checkOutZone(l, defaultTz())) }}</span>
-        <span class="stay-zone">{{ zoneAbbr(checkOutZone(l, defaultTz()), l.checkOutLocal) }}</span>
+        <span class="stay-label">Check-out</span>
+        <strong>{{ dayOf(l.checkOutLocal) }}<template v-if="l.checkOutLocal.includes('T')"> · {{ timeOf(l.checkOutLocal, checkOutZone(l, defaultTz()), checkOutZone(l, defaultTz())) }}</template></strong>
+        <span class="stay-zone">{{ checkOutZone(l, defaultTz()) }}</span>
       </div>
     </div>
     <p v-if="l.notes" class="stay-notes">{{ l.notes }}</p>
-    <div class="stay-foot">
-      <p class="stay-guests">{{ guestsOf(l).map((g) => nameOf(g)).join(', ') }}</p>
-      <div v-if="canManage(l)" class="entry-actions">
-        <button type="button" class="icon-btn" title="Edit" aria-label="Edit stay" @click="editLodging(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
-        <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete stay" @click="removeLodging(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
-      </div>
-    </div>
   </li>
 </ul>
 <p v-if="lodging.length" class="muted stay-note phone-only">Times use each stay's own time zone. This trip defaults to {{ tripTz }}.</p>
