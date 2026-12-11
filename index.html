@@ -22,6 +22,11 @@
     <symbol id="i-weather" viewBox="0 0 24 24"><path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol>
     <symbol id="i-links" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
     <symbol id="i-todos" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+    <symbol id="i-switch" viewBox="0 0 24 24"><path d="M7 3L3 7l4 4M3 7h14M17 21l4-4-4-4M21 17H7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-join" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 8v6M23 11h-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-signout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
   </svg>
   <div id="app" v-cloak :class="{ 'is-offline': !online }">
     <div v-if="!online" class="offline-banner" role="status">
@@ -76,11 +81,11 @@
                   @click="setTheme(o.value)"
                 >{{ o.label }}</button>
               </div>
-              <button v-if="canEdit" type="button" class="linklike" @click="userMenuOpen = false; openEditTrip()">Edit trip details</button>
-              <button type="button" class="linklike" @click="openSwitchTrip">Switch trip</button>
-              <button v-if="isAdmin" type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('new')">New trip</button>
-              <button type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('join')">Join a trip with a code</button>
-              <button type="button" class="linklike danger" @click="logout">Sign out</button>
+              <button v-if="canEdit" type="button" class="linklike" @click="userMenuOpen = false; openEditTrip()"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-edit"/></svg>Edit trip details</button>
+              <button type="button" class="linklike" @click="openSwitchTrip"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-switch"/></svg>Switch trip</button>
+              <button v-if="isAdmin" type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('new')"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-plus"/></svg>New trip</button>
+              <button type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('join')"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-join"/></svg>Join a trip with a code</button>
+              <button type="button" class="linklike danger" @click="logout"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-signout"/></svg>Sign out</button>
             </div>
           </template>
         </div>
@@ -160,11 +165,11 @@
                     @click="setTheme(o.value)"
                   >{{ o.label }}</button>
                 </div>
-                <button v-if="canEdit" type="button" class="linklike" @click="userMenuOpen = false; openEditTrip()">Edit trip details</button>
-                <button type="button" class="linklike" @click="openSwitchTrip">Switch trip</button>
-                <button v-if="isAdmin" type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('new')">New trip</button>
-                <button type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('join')">Join a trip with a code</button>
-                <button type="button" class="linklike danger" @click="logout">Sign out</button>
+                <button v-if="canEdit" type="button" class="linklike" @click="userMenuOpen = false; openEditTrip()"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-edit"/></svg>Edit trip details</button>
+                <button type="button" class="linklike" @click="openSwitchTrip"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-switch"/></svg>Switch trip</button>
+                <button v-if="isAdmin" type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('new')"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-plus"/></svg>New trip</button>
+                <button type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('join')"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-join"/></svg>Join a trip with a code</button>
+                <button type="button" class="linklike danger" @click="logout"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-signout"/></svg>Sign out</button>
               </div>
             </template>
           </div>
@@ -190,22 +195,25 @@
 
             <h3 class="more-heading">This trip</h3>
             <button v-for="name in moreItems" :key="name" type="button" class="more-item" @click="currentView = name">
-              <span>{{ name }}</span><span class="muted">{{ moreSub[name] }}</span>
+              <span class="row-label"><svg class="icon" aria-hidden="true"><use :href="'#i-' + name.toLowerCase()"/></svg>{{ name }}</span><span class="muted">{{ moreSub[name] }}</span>
             </button>
             <button v-if="canEdit" type="button" class="more-item" @click="openEditTrip">
-              <span>Edit trip details</span><span class="muted">Name, dates, location</span>
+              <span class="row-label"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>Edit trip details</span><span class="muted">Name, dates, location</span>
             </button>
 
             <h3 class="more-heading">Trips</h3>
             <button type="button" class="trip-card trip-switch" aria-label="Switch trip" @click="openSwitchTrip">
-              <span class="trip-text">
-                <strong>{{ tripName }}</strong>
-                <span class="muted">{{ tripMeta }}</span>
+              <span class="trip-main">
+                <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+                <span class="trip-text">
+                  <strong>{{ tripName }}</strong>
+                  <span class="muted">{{ tripMeta }}</span>
+                </span>
               </span>
               <span class="chev" aria-hidden="true">›</span>
             </button>
-            <button type="button" class="more-item" @click="openTripDialog('join')"><span>Join a trip…</span></button>
-            <button v-if="isAdmin" type="button" class="more-item" @click="openTripDialog('new')"><span>New trip…</span></button>
+            <button type="button" class="more-item" @click="openTripDialog('join')"><span class="row-label"><svg class="icon" aria-hidden="true"><use href="#i-join"/></svg>Join a trip…</span></button>
+            <button v-if="isAdmin" type="button" class="more-item" @click="openTripDialog('new')"><span class="row-label"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>New trip…</span></button>
 
           </div>
 
@@ -227,7 +235,7 @@
                 @click="setTheme(o.value)"
               >{{ o.label }}</button>
             </div>
-            <button type="button" class="more-item danger" @click="logout"><span>Sign out</span></button>
+            <button type="button" class="more-item danger" @click="logout"><span class="row-label"><svg class="icon" aria-hidden="true"><use href="#i-signout"/></svg>Sign out</span></button>
           </div>
           <component v-else :is="currentView" />
         </section>

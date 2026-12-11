@@ -1810,6 +1810,9 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .more-list .more-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; text-align: left; }
 .trip-card.trip-switch { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .trip-text { display: flex; flex-direction: column; gap: 0.15rem; }
+.trip-main, .row-label { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.trip-main > .icon, .row-label > .icon { width: 1.1rem; height: 1.1rem; flex: none; color: var(--brand-text); }
+.menu-icon { width: 1rem; height: 1rem; flex: none; margin-right: 0.5rem; }
 .switch-search { width: 100%; font: inherit; padding: 0.6rem 0.7rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); }
 .switch-list { display: flex; flex-direction: column; gap: 0.5rem; max-height: 60vh; overflow-y: auto; margin-top: 0.75rem; }
 .switch-list .more-item { text-align: left; }
