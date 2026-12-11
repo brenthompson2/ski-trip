@@ -138,6 +138,7 @@
     <li><span class="status-icon">⬜</span> <strong><a href="#page-2">2. Excursions</a></strong>: miscellaneous events on the trip. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-3">3. Todo groups</a></strong>: group todos the same way links are grouped. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-4">4. Guest headshots</a></strong>: show each guest's Google profile photo. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-5">5. Weather per location</a></strong>: forecast for where the group is each day, from lodging or excursions. Planned; decisions needed.</li>
   </ul>
 </section>
 
@@ -239,6 +240,31 @@
   <ul>
     <li><strong>Stale photos:</strong> the stored URL is saved at sign-in, so should it refresh on each sign-in, or is the sign-in-time copy enough?</li>
     <li><strong>Where it shows:</strong> only the Guests page, or also the account button and the Timeline rows?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-5">
+  <div class="step-header"><span class="step-num">5</span><h2>Weather per location</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: update the weather location for each day, based on lodging or excursions.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>One location for the whole trip:</strong> the Weather page fetches one forecast for the trip's location, so a day in a different town (a stay or an excursion) shows the wrong weather.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Location per day:</strong> for each trip day, use the place the group is that day: the lodging stay that covers the night, or an excursion's location when one is on that day.</li>
+    <li><strong>Forecast per day:</strong> fetch the forecast for each day's location, and show the location name next to each day on the Weather page.</li>
+    <li><strong>Fallback:</strong> a day with no lodging, excursion, or location falls back to the trip's location.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Trip location stays:</strong> the trip's own location is still the fallback for any day with nothing else set.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Which place wins:</strong> when an excursion and a stay are on the same day in different places, use the excursion, the stay, or show both?</li>
+    <li><strong>Location source:</strong> the trip location already stores coordinates. Should a stay or an excursion store its own coordinates, or look them up from its address text?</li>
+    <li><strong>Hourly view:</strong> the hourly chart for a day uses that day's location, so should the hourly chart show the place name too?</li>
   </ul>
 </section>
 
