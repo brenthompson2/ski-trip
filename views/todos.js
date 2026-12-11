@@ -1,4 +1,4 @@
-// Todos: my todos are editable; everyone's are read-only, in one filterable table.
+// Todos: my todos are editable; everyone's are read-only, except an admin can tick any todo. Wide screens show both side by side.
 import { db, tripId } from "../js/store.js";
 import { reportSaveError } from "../js/status.js";
 import { sortTodos, todoRows, filterRows, sortRows } from "../js/lib/todos.js";
@@ -27,24 +27,42 @@ export default {
     const hideDoneTodos = ref(false);
     const todoNameFilter = ref("");
     const todoStatusFilter = ref("all");
-    const todoUserFilter = ref([]);
-    const todoUserOpen = ref(false);
+    // Null until the user picks a person; until then the filter is the current user. An empty list means everyone.
+    const todoUserFilter = ref(null);
+    const personFilter = computed(() => todoUserFilter.value ?? (myUid.value ? [myUid.value] : []));
+    // Admins can tick anyone's todo; everyone else only their own.
+    const canTick = (r) => r.uid === myUid.value || isAdmin.value;
     const todoSort = ref({ key: "dueDate", dir: "asc" });
 
-    const myTodos = computed(() => {
-      const mine = sortTodos(todos.value.filter((t) => t.uid === myUid.value));
-      return hideDoneTodos.value ? mine.filter((t) => !t.done) : mine;
-    });
+    const mineAll = computed(() => sortTodos(todos.value.filter((t) => t.uid === myUid.value)));
+    const mineOpen = computed(() => mineAll.value.filter((t) => !t.done));
+    const mineDone = computed(() => mineAll.value.filter((t) => t.done));
+    const myLeft = computed(() => mineOpen.value.length);
+    const myDated = computed(() => mineOpen.value.filter((t) => t.dueDate).length);
+    const allOpen = computed(() => todos.value.filter((t) => !t.done).length);
+    const allDone = computed(() => todos.value.length - allOpen.value);
     const everyoneRows = computed(() =>
       sortRows(
         filterRows(todoRows(todos.value, members.value), {
           name: todoNameFilter.value,
           status: todoStatusFilter.value,
-          uids: todoUserFilter.value,
+          uids: personFilter.value,
         }).filter((r) => !(hideDoneTodos.value && r.done)),
         todoSort.value.key,
         todoSort.value.dir
       )
+    );
+
+    // Phones show everyone's todos in the same TO DO and DONE groups; the table filters apply to them too.
+    const everyoneOpen = computed(() => everyoneRows.value.filter((r) => !r.done));
+    const everyoneDone = computed(() => everyoneRows.value.filter((r) => r.done));
+    // The filter chips: one per trip member, with how many todos they have.
+    const userChips = computed(() =>
+      members.value.map((m) => ({
+        id: m.id,
+        name: m.displayName,
+        count: todos.value.filter((t) => t.uid === m.id).length,
+      }))
     );
 
     // Progress ring for my todos: counts every todo of mine, so hiding completed ones doesn't change it.
@@ -54,17 +72,6 @@ export default {
       return { done, total: mine.length, pct: mine.length ? Math.round((done / mine.length) * 100) : 0 };
     });
 
-    // Phones: everyone else's todos as a read-only list, grouped by person. (Desktop uses the table.)
-    const otherPeople = computed(() =>
-      members.value
-        .filter((m) => m.id !== myUid.value)
-        .map((m) => ({
-          id: m.id,
-          name: m.displayName,
-          items: sortTodos(todos.value.filter((t) => t.uid === m.id)).filter((t) => !(hideDoneTodos.value && t.done)),
-        }))
-        .filter((g) => g.items.length)
-    );
     // Clicking the active column flips its direction; clicking another column sorts by it ascending.
     function sortBy(key) {
       const dir = todoSort.value.key === key && todoSort.value.dir === "asc" ? "desc" : "asc";
@@ -75,14 +82,9 @@ export default {
 
     // Clicking a name toggles it in the filter. No names selected means everyone.
     function toggleUser(uid) {
-      const ids = todoUserFilter.value;
+      const ids = personFilter.value;
       todoUserFilter.value = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
     }
-    const userFilterLabel = computed(() => {
-      const picked = members.value.filter((m) => todoUserFilter.value.includes(m.id)).map((m) => m.displayName);
-      if (!picked.length) return "Everyone";
-      return picked.length <= 2 ? picked.join(", ") : picked.length + " people";
-    });
 
     const todoFormTitle = computed(() =>
       !editingTodoId.value ? "Add a todo"
@@ -161,16 +163,23 @@ export default {
       todoForm,
       todoError,
       hideDoneTodos,
-      myTodos,
+      personFilter,
+      canTick,
+      mineOpen,
+      mineDone,
+      myLeft,
+      myDated,
+      allOpen,
+      allDone,
       myProgress,
-      otherPeople,
       everyoneRows,
+      everyoneOpen,
+      everyoneDone,
       todoNameFilter,
       todoStatusFilter,
       todoUserFilter,
-      todoUserOpen,
+      userChips,
       toggleUser,
-      userFilterLabel,
       sortBy,
       sortArrow,
       editTodo,
