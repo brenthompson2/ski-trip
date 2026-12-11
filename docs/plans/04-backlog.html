@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Planner: Plan 4, Backlog</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --text: #1d2330;
+    --muted: #5b6475;
+    --accent: #2f6fdb;
+    --border: #dfe3ea;
+    --code-bg: #f0f2f6;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171f;
+      --surface: #1c2029;
+      --text: #e6e9f0;
+      --muted: #9aa3b5;
+      --accent: #7ba6ff;
+      --border: #2e3442;
+      --code-bg: #262b35;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1rem 4rem;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 2rem; margin: 0 0 0.25rem; }
+  h2 { font-size: 1.3rem; margin: 0 0 0.5rem; }
+  .subtitle { color: var(--muted); margin: 0 0 2rem; }
+  section.step, .notes {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .step-header { display: flex; gap: 0.75rem; align-items: baseline; }
+  .step-num { flex: none; font-weight: 600; color: var(--accent); min-width: 2rem; }
+  p { margin: 0.5rem 0; }
+  ul, ol { padding-left: 1.25rem; margin: 0.5rem 0; }
+  li { margin: 0.25rem 0; }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+  pre {
+    background: var(--code-bg);
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 0.5rem 0;
+  }
+  pre code { background: none; padding: 0; }
+  .label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-top: 0.75rem;
+  }
+  .done-when {
+    border-left: 3px solid var(--accent);
+    padding-left: 0.75rem;
+    color: var(--muted);
+  }
+  .status-list { list-style: none; padding-left: 0; }
+  .status-list ul { list-style: none; padding-left: 1.75rem; }
+  .status-list li { margin: 0.4rem 0; }
+  .status-icon { display: inline-block; width: 1.5rem; }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+    margin: 0.5rem 0 1rem;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+  }
+  .key-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .badge {
+    margin-left: auto;
+    font-size: 0.75rem;
+    padding: 0.15em 0.6em;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .badge.done { color: #1e7a46; border-color: #1e7a46; }
+  .badge.progress { color: var(--accent); border-color: var(--accent); }
+  .group-title {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 2rem 0 0.75rem;
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Trip Planner</h1>
+<p class="subtitle">Plan 4: backlog. Follows <a href="03-further-ux-improvements.html">plan 03</a>, which covered the page-by-page UX pass. These are features that are not part of that pass.</p>
+
+<section class="notes">
+  <h2>Status</h2>
+  <div class="key">
+    <span class="key-label">Key</span>
+    <span>✅ Done</span>
+    <span>🔄 In progress</span>
+    <span>⬜ TODO</span>
+  </div>
+  <p>Each item gets its own section. The sections are planned from the request, so the list below is the set of items to review, not a set of changes yet.</p>
+  <ul class="status-list">
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-1">1. World clock</a></strong>: trip day and time, US Eastern, US Pacific. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-2">2. Excursions</a></strong>: miscellaneous events on the trip. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-3">3. Todo groups</a></strong>: group todos the same way links are grouped. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-4">4. Guest headshots</a></strong>: show each guest's Google profile photo. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-5">5. Weather per location</a></strong>: forecast for where the group is each day, from lodging or excursions. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-6">6. Viewer role</a></strong>: invite people to see a trip's data, read-only. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-7">7. Admin access to lodging</a></strong>: admins add, edit, and delete stays on trips they are not on. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-8">8. Packing list</a></strong>: build and check off a packing list, similar to todos. Planned; decisions needed.</li>
+  </ul>
+</section>
+
+<section class="step" id="page-1">
+  <div class="step-header"><span class="step-num">1</span><h2>World clock</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: show the trip day and time, US Eastern and US Pacific.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Only the trip's own time:</strong> the app shows times in the trip's timezone, and nowhere shows the time back home. A traveler on the US coast has to convert by hand to know if a call or a message will wake anyone.</li>
+    <li><strong>No "where in the trip":</strong> the Overview shows a countdown, but not the current trip day and time.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Trip day and time:</strong> the trip's current local time, and which trip day it is ("Day 3 of 12"). Before the trip, show the days until it starts. After it, show that the trip has ended.</li>
+    <li><strong>US Eastern and US Pacific:</strong> the current time in each zone, next to the trip time.</li>
+    <li><strong>Zone names:</strong> show the zone abbreviation (for example, PST or EST) next to each time, so the zones are easy to tell apart.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Zones:</strong> the two home zones are America/New_York (Eastern) and America/Los_Angeles (Pacific). They are fixed, not chosen per traveler.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Where it shows:</strong> on the Overview as a tile, in the header, or as its own strip above the Plan page. Each has a different cost on phones.</li>
+    <li><strong>Live or static:</strong> should the clocks tick every minute, or update only when the page is opened?</li>
+    <li><strong>Other zones:</strong> keep the list to the two US zones, or let each traveler pick a home zone (which would be a new per-person setting)?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-2">
+  <div class="step-header"><span class="step-num">2</span><h2>Excursions</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: allow adding miscellaneous events.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Only flights and stays are on the timeline:</strong> a tour, a dinner, or a day at a resort has nowhere to go, so it lives in people's heads or in the Links page.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>An excursion item:</strong> a title, a date and start time, an optional end time, an optional location, notes, and who is going.</li>
+    <li><strong>Where it shows:</strong> in the Plan page's day list, under its day, in the same card style as flights and stays. On desktop it also appears on the Timeline grid.</li>
+    <li><strong>Adding and editing:</strong> anyone in the trip can add one. Only its author (or an admin) can change or delete it, the same rule as flights.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Permissions:</strong> same as flights. Anyone can add; only the author can change or delete.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Shared or personal:</strong> is an excursion one event for the group (the group's names are listed on it), or one event per traveler (like a flight, booked by one person)?</li>
+    <li><strong>Time zone:</strong> use the trip's timezone only, or let each excursion have its own zone (like a flight's departure zone)?</li>
+    <li><strong>Headcount:</strong> should an excursion count toward who is in the trip on a given day, or only flights and stays?</li>
+    <li><strong>Where you add it:</strong> from the Plan + menu on phones (a third choice beside flight and stay), or from a new Excursions page on desktop with its own sidebar entry?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-3">
+  <div class="step-header"><span class="step-num">3</span><h2>Todo groups</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: enable grouping todos, with a similar grouping system to links.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Todos are one flat list:</strong> the Todos page shows each person's list with no sections, so a long list cannot be sorted into areas such as "Packing" or "Reservations".</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>A group on each todo:</strong> the add and edit form gets a group field, the same way the link form does, so a todo can belong to one group or none.</li>
+    <li><strong>Grouped display:</strong> todos show under their group as a section, on both layouts, the same way links are grouped on the Links page.</li>
+    <li><strong>Group chooser:</strong> the form offers the groups already in use and a new one, as the link form does.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Visibility:</strong> todos stay personal lists visible to everyone, so grouping does not change who can see or edit a todo.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Group source:</strong> a fixed list in the site config, as links use, or free-form groups typed by whoever adds the todo?</li>
+    <li><strong>Shared groups:</strong> is a group a label on one person's todos only, or does a group name mean the same thing across everyone's lists?</li>
+    <li><strong>Ungrouped todos:</strong> show them first, last, or under a plain "No group" section?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-4">
+  <div class="step-header"><span class="step-num">4</span><h2>Guest headshots</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: use the Google profile image as each guest's headshot.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Initials only:</strong> the Guests page shows a colored circle with initials for every traveler, even when their Google account has a profile photo.</li>
+    <li><strong>The photo is already saved:</strong> each member's Google <code>photoURL</code> is stored when they sign in, so the data is there and only the display is missing.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Show the photo:</strong> where a guest has a <code>photoURL</code>, show it as a round headshot in place of the initials circle. Use it on the Guests page, and on the Timeline where a traveler's avatar appears.</li>
+    <li><strong>Fallback:</strong> a guest with no photo keeps the initials circle and its color, so the page never shows a broken image.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Source:</strong> the Google profile image that is already stored with the member, not an uploaded photo.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Stale photos:</strong> the stored URL is saved at sign-in, so should it refresh on each sign-in, or is the sign-in-time copy enough?</li>
+    <li><strong>Where it shows:</strong> only the Guests page, or also the account button and the Timeline rows?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-5">
+  <div class="step-header"><span class="step-num">5</span><h2>Weather per location</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: update the weather location for each day, based on lodging or excursions.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>One location for the whole trip:</strong> the Weather page fetches one forecast for the trip's location, so a day in a different town (a stay or an excursion) shows the wrong weather.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Location per day:</strong> for each trip day, use the place the group is that day: the lodging stay that covers the night, or an excursion's location when one is on that day.</li>
+    <li><strong>Forecast per day:</strong> fetch the forecast for each day's location, and show the location name next to each day on the Weather page.</li>
+    <li><strong>Fallback:</strong> a day with no lodging, excursion, or location falls back to the trip's location.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Trip location stays:</strong> the trip's own location is still the fallback for any day with nothing else set.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Which place wins:</strong> when an excursion and a stay are on the same day in different places, use the excursion, the stay, or show both?</li>
+    <li><strong>Location source:</strong> the trip location already stores coordinates. Should a stay or an excursion store its own coordinates, or look them up from its address text?</li>
+    <li><strong>Hourly view:</strong> the hourly chart for a day uses that day's location, so should the hourly chart show the place name too?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-6">
+  <div class="step-header"><span class="step-num">6</span><h2>Viewer role</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: allow folks to be invited to a trip just to see the data, completely read-only.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Invites grant full membership:</strong> an invite code always joins someone as a member, who can add and edit their own flights, stays, links, and todos. There is no way to let someone look without writing.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>A viewer role:</strong> a third role beside member and co-host, that reads every page of the trip and changes nothing.</li>
+    <li><strong>Invite as viewer:</strong> the invite card lets the owner or a co-host choose Viewer or Member for the code.</li>
+    <li><strong>Enforced in the rules:</strong> Firestore rules refuse every write from a viewer, so the read-only rule holds even if the app is changed.</li>
+    <li><strong>Role on Guests:</strong> the role dropdown offers Viewer, and the Guests list marks viewers.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Read-only:</strong> a viewer can read everything a member can read, and cannot create, edit, or delete anything in the trip.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Counting:</strong> do viewers appear in the Timeline rows, the traveler stats, and the guest counts for stays, or only on the Guests page?</li>
+    <li><strong>Upgrades:</strong> can a viewer be promoted to member by the owner or a co-host without a new invite?</li>
+    <li><strong>Leaving:</strong> can a viewer leave the trip on their own, as a member can?</li>
+    <li><strong>Invite choice:</strong> one code per role (a viewer code and a member code), or one code whose role is picked by the person who joins?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-7">
+  <div class="step-header"><span class="step-num">7</span><h2>Admin access to lodging</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: as an admin, add, edit, and delete lodging for a trip I am not part of (not a member, co-host, or owner).</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Rules require membership:</strong> the lodging rules in <code>firestore.rules</code> allow create, update, and delete only for members. An admin who is not on the trip is refused, even though the app's <code>canManage</code> lets admins edit any stay.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Create:</strong> allow an admin to create a stay on any trip, as their own entry (the existing author check stays).</li>
+    <li><strong>Update and delete:</strong> allow an admin to edit or delete any stay, the same way the update rule already lets admins change entries they did not write. Members keep their current rules.</li>
+    <li><strong>Test:</strong> run the rules in the Firestore emulator for an admin outside the trip, a member, and a non-member, for each of create, update, and delete.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Scope:</strong> lodging only. Flights, links, and todos have the same membership rule and are a separate item if wanted.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Other collections:</strong> should flights, links, and todos get the same admin access in the same change, or wait for their own item?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-8">
+  <div class="step-header"><span class="step-num">8</span><h2>Packing list</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: allow users to build and complete a packing list, similar to the todos.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>No packing list:</strong> nothing in the app tracks what each traveler is bringing, so packing lives in texts and memory.</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>Items to pack:</strong> add, edit, and delete a packing item, with a checkbox to mark it packed, the same way a todo is checked off.</li>
+    <li><strong>Per person:</strong> each traveler keeps their own list, visible to everyone in the trip, as todos are.</li>
+    <li><strong>Progress:</strong> show a count of packed items per person, like the todo progress ring.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Permissions:</strong> same as todos. Everyone in the trip reads; only the owner of a list writes their own items.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Shared items:</strong> can someone add an item to another person's list, such as "shared tent" or "first aid kit" for the group?</li>
+    <li><strong>Categories:</strong> plain list, or sections such as Clothes, Gear, and Documents, as the links use groups?</li>
+    <li><strong>Visibility to the todo page:</strong> show packing progress on the Todos page, or keep it on its own page?</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>
