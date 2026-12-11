@@ -137,6 +137,16 @@ const app = createApp({
       store.selectTrip(id);
       currentView.value = "Overview";
     };
+    const openSwitchTrip = () => {
+      userMenuOpen.value = false;
+      tripQuery.value = "";
+      switchTripOpen.value = true;
+    };
+    const closeSwitchTrip = () => (switchTripOpen.value = false);
+    const pickSwitchTrip = (id) => {
+      closeSwitchTrip();
+      switchTrip(id);
+    };
     async function joinFromDialog() {
       await store.joinTrip();
       if (!store.joinError.value) closeDialog();
@@ -144,8 +154,13 @@ const app = createApp({
 
     // Phone More page: the account panel (appearance and the account's details) and the trip-in-focus summary.
     const accountOpen = ref(false);
-    const switchOpen = ref(false);
-    const menuSwitchOpen = ref(false);
+    // Switch trip popup: a search box over the full trip list. Opened from the phone trip card and both desktop popovers.
+    const switchTripOpen = ref(false);
+    const tripQuery = ref("");
+    const filteredTrips = computed(() => {
+      const q = tripQuery.value.trim().toLowerCase();
+      return store.tripOptions.value.filter((t) => t.name.toLowerCase().includes(q));
+    });
     const userName = computed(() => (store.user.value && (store.user.value.displayName || store.user.value.email)) || "");
     const tripRole = computed(() => {
       if (store.isOwner.value) return "Owner";
@@ -171,8 +186,12 @@ const app = createApp({
     return {
       ...store,
       accountOpen,
-      switchOpen,
-      menuSwitchOpen,
+      switchTripOpen,
+      tripQuery,
+      filteredTrips,
+      openSwitchTrip,
+      closeSwitchTrip,
+      pickSwitchTrip,
       userName,
       tripRole,
       tripName,
