@@ -37,6 +37,9 @@ export default {
     const invites = ref([]);
     const transferTo = ref("");
     const copied = ref(false);
+    // Leaving needs the trip's name typed in, as deleting a trip does. The button stays disabled until it matches.
+    const leaveName = ref("");
+    const canLeave = () => !!trip.value && leaveName.value === trip.value.name;
 
     // Anyone who could take over ownership: every member except the current owner.
     const otherMembers = computed(() =>
@@ -161,7 +164,7 @@ export default {
     // Leaving: drop my uid from the trip first, so access ends before my records are removed.
     async function leaveTrip() {
       adminError.value = "";
-      if (!confirm("Leave this trip? You will lose access to it.")) return;
+      if (!canLeave()) return;
       try {
         await updateDoc(doc(db, "trips", tripId), { memberUids: arrayRemove(myUid.value) });
         await deleteDoc(doc(db, "trips", tripId, "members", myUid.value));
@@ -184,6 +187,8 @@ export default {
       transferTo,
       transferOwnership,
       leaveTrip,
+      leaveName,
+      canLeave,
       currentInvite,
       inviteCodeText,
       createdText,

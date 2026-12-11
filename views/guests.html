@@ -72,7 +72,10 @@
       <h3>Leave trip</h3>
       <p class="muted">You will lose access to this trip.</p>
       <p v-if="isOwner" class="muted">Hand ownership to another guest before you leave.</p>
-      <div class="actions"><button type="button" class="danger-btn" :disabled="isOwner" @click="leaveTrip">Leave trip</button></div>
+      <label v-else>Type “{{ trip.name }}” to confirm
+        <input v-model="leaveName" :placeholder="trip.name" autocomplete="off" aria-label="Type the trip name to confirm">
+      </label>
+      <div class="actions"><button type="button" class="danger-btn" :disabled="isOwner || !canLeave()" @click="leaveTrip">Leave trip</button></div>
     </section>
   </aside>
 </div>
