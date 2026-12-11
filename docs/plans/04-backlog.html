@@ -136,6 +136,7 @@
   <ul class="status-list">
     <li><span class="status-icon">⬜</span> <strong><a href="#page-1">1. World clock</a></strong>: trip day and time, US Eastern, US Pacific. Planned; decisions needed.</li>
     <li><span class="status-icon">⬜</span> <strong><a href="#page-2">2. Excursions</a></strong>: miscellaneous events on the trip. Planned; decisions needed.</li>
+    <li><span class="status-icon">⬜</span> <strong><a href="#page-3">3. Todo groups</a></strong>: group todos the same way links are grouped. Planned; decisions needed.</li>
   </ul>
 </section>
 
@@ -188,6 +189,31 @@
     <li><strong>Time zone:</strong> use the trip's timezone only, or let each excursion have its own zone (like a flight's departure zone)?</li>
     <li><strong>Headcount:</strong> should an excursion count toward who is in the trip on a given day, or only flights and stays?</li>
     <li><strong>Where you add it:</strong> from the Plan + menu on phones (a third choice beside flight and stay), or from a new Excursions page on desktop with its own sidebar entry?</li>
+  </ul>
+</section>
+
+<section class="step" id="page-3">
+  <div class="step-header"><span class="step-num">3</span><h2>Todo groups</h2><span class="badge">⬜ TODO</span></div>
+  <p>Requested as: enable grouping todos, with a similar grouping system to links.</p>
+  <div class="label">What is missing</div>
+  <ul>
+    <li><strong>Todos are one flat list:</strong> the Todos page shows each person's list with no sections, so a long list cannot be sorted into areas such as "Packing" or "Reservations".</li>
+  </ul>
+  <div class="label">What to change</div>
+  <ul>
+    <li><strong>A group on each todo:</strong> the add and edit form gets a group field, the same way the link form does, so a todo can belong to one group or none.</li>
+    <li><strong>Grouped display:</strong> todos show under their group as a section, on both layouts, the same way links are grouped on the Links page.</li>
+    <li><strong>Group chooser:</strong> the form offers the groups already in use and a new one, as the link form does.</li>
+  </ul>
+  <div class="label">Decided</div>
+  <ul>
+    <li><strong>Visibility:</strong> todos stay personal lists visible to everyone, so grouping does not change who can see or edit a todo.</li>
+  </ul>
+  <div class="label">Decisions needed</div>
+  <ul>
+    <li><strong>Group source:</strong> a fixed list in the site config, as links use, or free-form groups typed by whoever adds the todo?</li>
+    <li><strong>Shared groups:</strong> is a group a label on one person's todos only, or does a group name mean the same thing across everyone's lists?</li>
+    <li><strong>Ungrouped todos:</strong> show them first, last, or under a plain "No group" section?</li>
   </ul>
 </section>
 
