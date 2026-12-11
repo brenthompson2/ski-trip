@@ -241,3 +241,12 @@ for (const page of [...pages, ...components]) {
 }
 
 app.mount("#app");
+
+// Escape closes the topmost dialog (the last one in the page, so a sheet over a dialog goes first).
+// Each dialog closes on a click on its own backdrop, so Escape sends that same click.
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const backdrops = document.querySelectorAll(".dialog-backdrop");
+  const top = backdrops[backdrops.length - 1];
+  if (top) top.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+});
