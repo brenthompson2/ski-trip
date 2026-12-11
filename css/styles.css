@@ -1231,7 +1231,6 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .progress-card { display: flex; align-items: center; gap: 0.75rem; margin: 0.75rem 0; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .progress-title { font-weight: 600; }
 .todo-cols { display: block; }
-@media (max-width: 899px) { .phone-hidden { display: none; } }
 @media (min-width: 900px) {
   .todo-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.5rem; align-items: start; }
 }
@@ -1239,7 +1238,16 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .group-head { margin: 1rem 0 0.35rem; font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .callout { margin: 0.5rem 0; padding: 0.9rem; border: 1px dashed var(--line-strong); border-radius: 10px; text-align: center; color: var(--muted); font-size: 0.9rem; }
 .table-filters { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
-.table-filters select, .table-filters input { flex: 1; min-width: 0; }
+.table-filters select, .table-filters input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+}
 .pill-open { background: var(--support-tint); color: var(--support-text); }
 .pill-done { background: var(--surface-2); color: var(--muted); }
 .pill-btn { border: 0; font-family: inherit; cursor: pointer; }

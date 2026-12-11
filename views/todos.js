@@ -27,8 +27,11 @@ export default {
     const hideDoneTodos = ref(false);
     const todoNameFilter = ref("");
     const todoStatusFilter = ref("all");
-    const todoUserFilter = ref([]);
-    const phoneView = ref("mine");
+    // Null until the user picks a person; until then the filter is the current user. An empty list means everyone.
+    const todoUserFilter = ref(null);
+    const personFilter = computed(() => todoUserFilter.value ?? (myUid.value ? [myUid.value] : []));
+    // Admins can tick anyone's todo; everyone else only their own.
+    const canTick = (r) => r.uid === myUid.value || isAdmin.value;
     const todoSort = ref({ key: "dueDate", dir: "asc" });
 
     const mineAll = computed(() => sortTodos(todos.value.filter((t) => t.uid === myUid.value)));
@@ -43,7 +46,7 @@ export default {
         filterRows(todoRows(todos.value, members.value), {
           name: todoNameFilter.value,
           status: todoStatusFilter.value,
-          uids: todoUserFilter.value,
+          uids: personFilter.value,
         }).filter((r) => !(hideDoneTodos.value && r.done)),
         todoSort.value.key,
         todoSort.value.dir
@@ -79,7 +82,7 @@ export default {
 
     // Clicking a name toggles it in the filter. No names selected means everyone.
     function toggleUser(uid) {
-      const ids = todoUserFilter.value;
+      const ids = personFilter.value;
       todoUserFilter.value = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
     }
 
@@ -160,7 +163,8 @@ export default {
       todoForm,
       todoError,
       hideDoneTodos,
-      phoneView,
+      personFilter,
+      canTick,
       mineOpen,
       mineDone,
       myLeft,
