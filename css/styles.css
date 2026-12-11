@@ -1013,6 +1013,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .overview-body { display: block; }
 .overview-main { display: none; }
 .overview-side { display: flex; flex-direction: column; gap: 0.75rem; }
+.overview-list { margin-top: 1rem; min-width: 0; }
 .next-list { list-style: none; padding: 0; margin: 0.5rem 0 0; }
 .next-item { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.5rem 0; border-top: 1px solid var(--line); }
 .next-item:first-child { border-top: 0; }
@@ -1032,8 +1033,10 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   cursor: pointer;
 }
 @media (min-width: 900px) {
-  .overview-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1rem; align-items: start; }
-  .overview-main { display: block; min-width: 0; }
+  .overview-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "main side" "list side"; gap: 1rem; align-items: start; }
+  .overview-main { grid-area: main; display: block; min-width: 0; }
+  .overview-side { grid-area: side; }
+  .overview-list { grid-area: list; margin-top: 0; }
 }
 /* Wide enough for the trip tile and four tiles in one row. Narrower, the tiles stay in two columns. */
 @media (min-width: 1180px) {

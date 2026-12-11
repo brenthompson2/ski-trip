@@ -22,13 +22,13 @@
 </div>
 
 <div class="overview-body">
-  <!-- Wide screens only. On phones the timeline is the Plan page's Timeline segment. -->
+  <!-- The grid is for wide screens; on phones the day list below is the timeline. -->
   <div class="overview-main">
-    <Timeline />
+    <Timeline show="grid" />
   </div>
 
   <aside class="overview-side">
-    <section class="entry next-up">
+    <section class="entry next-up phone-only">
       <div class="card-head">
         <h3>Next up</h3>
         <button type="button" class="linklike" @click="navigate('Plan')">See all</button>
@@ -51,4 +51,8 @@
       </button>
     </section>
   </aside>
+
+  <div class="overview-list">
+    <Timeline show="list" />
+  </div>
 </div>
