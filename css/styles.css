@@ -1131,7 +1131,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 
 /* Flights header (count line and + Add a flight, wide screens only), filter bar, and chips. */
 .flights-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 0 0 0.5rem; }
-.flights-head .add-btn { width: auto; flex: none; padding: 0.35rem 0.75rem; font-size: 0.9rem; }
+.flights-head .add-btn { width: auto; flex: none; padding: 0.35rem 0.75rem; font-size: 0.9rem; position: absolute; top: 0; right: 0; z-index: 6; }
 .count-line { margin: 0; }
 .flight-filter-bar { display: flex; gap: 0.5rem; align-items: center; margin: 0 0 0.5rem; }
 .flight-filter-bar input {
@@ -1162,7 +1162,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 }
 
 /* Lodging: nights covered bar, one segment per trip night. Covered nights use the support colour. */
-.nights { margin: 0.5rem 0 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.nights { margin: 1rem 0 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .nights-bar {
   display: flex;
   gap: 2px;
@@ -1179,7 +1179,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 
 /* Stays: the add button sits top right on wide screens; the stay cards and the empty state. */
 .stays-head { display: flex; justify-content: flex-end; margin: 0 0 0.5rem; }
-.stays-head .add-btn { width: auto; padding: 0.35rem 0.75rem; font-size: 0.9rem; }
+.stays-head .add-btn { width: auto; padding: 0.35rem 0.75rem; font-size: 0.9rem; position: absolute; top: 0; right: 0; z-index: 6; }
 .stay-card:has(.stay-actions) { padding: 0.9rem; }
 .stay-top { display: flex; align-items: flex-start; gap: 0.7rem; }
 .stay-icon {
