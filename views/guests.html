@@ -3,6 +3,10 @@
 
 <div class="guests-cols">
   <div class="guests-main">
+    <section class="guests-chart">
+      <Timeline show="headcount" :guests-link="false" />
+    </section>
+
     <section class="guests-people">
       <h3>Travelers</h3>
       <div class="traveler-grid">
@@ -36,10 +40,6 @@
         </article>
       </div>
       <p v-if="!members.length" class="muted">No members yet.</p>
-    </section>
-
-    <section class="guests-chart">
-      <Timeline show="headcount" :guests-link="false" />
     </section>
 
     <section v-if="members.length && days.length" class="guest-days-section">
