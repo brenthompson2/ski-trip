@@ -623,7 +623,7 @@ body {
 }
 .gantt-item.flight { background: var(--brand-fill); }
 .gantt-item.lodging { background: var(--support-fill); border-radius: 6px; }
-.gantt-item.excursion { background: var(--accent); border-radius: 6px; }
+.gantt-item.excursion { background: var(--surface); color: var(--brand-text); border: 1.5px solid var(--brand-text); border-radius: 999px; }
 .zoom {
   display: flex;
   justify-content: flex-end;
@@ -736,7 +736,7 @@ body {
 .swatch:first-child { margin-left: 0; }
 .swatch.flight { background: var(--brand-fill); border-radius: 999px; }
 .swatch.lodging { background: var(--support-fill); border-radius: 3px; }
-.swatch.excursion { background: var(--accent); border-radius: 3px; }
+.swatch.excursion { background: var(--surface); border: 1.5px solid var(--brand-text); border-radius: 999px; }
 
 .sheet-backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--overlay) 45%, transparent); z-index: 10; }
 .sheet {
