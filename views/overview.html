@@ -21,8 +21,13 @@
   </button>
 </div>
 
+<!-- Phones: the timeline and its day list. -->
+<div class="phone-only">
+  <Timeline show="all" />
+</div>
+
 <div class="overview-body">
-  <!-- Wide screens only. On phones the timeline is the Plan page's Timeline segment. -->
+  <!-- Wide screens: the timeline grid. -->
   <div class="overview-main">
     <Timeline show="grid" />
   </div>
@@ -31,7 +36,7 @@
     <section class="entry next-up phone-only">
       <div class="card-head">
         <h3>Next up</h3>
-        <button type="button" class="linklike" @click="navigate('Plan')">See all</button>
+        <button type="button" class="linklike" @click="navigate('Trip')">See all</button>
       </div>
       <ul v-if="nextUp.length" class="next-list">
         <li v-for="item in nextUp" :key="item.key" class="next-item">

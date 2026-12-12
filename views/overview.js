@@ -1,6 +1,5 @@
 // Overview: the trip at a glance. Header actions, stat tiles (each opens its page), Next up, and the forecast.
-// The travel timeline is its own component (views/timeline.js). It shows here on wide screens only;
-// on phones it is the Timeline segment of the Plan page.
+// The travel timeline is its own component (views/timeline.js), shown here on every screen size.
 // Editing the trip is in Edit trip details (views/edit-trip.js), not here.
 import { localDate, addDays } from "../js/lib/time.js";
 import { flightRows } from "../js/lib/flights.js";
@@ -125,7 +124,7 @@ export default {
 
     // Stat tiles. Each opens its page.
     const tiles = computed(() => [
-      { key: "trip", label: "Trip", value: hero.value ? hero.value.text : "", sub: "", page: "Plan" },
+      { key: "trip", label: "Trip", value: hero.value ? hero.value.text : "", sub: "", page: "Trip" },
       { key: "travelers", label: "Travelers", value: String(members.value.length), sub: "", page: "Guests" },
       { key: "flights", label: "Flights", value: String(rows.value.length), sub: arrivals.value + " in · " + departures.value + " out", page: "Flights" },
       { key: "stays", label: "Stays", value: String(lodging.value.length), sub: lodging.value.length ? "" : "Add a stay", page: "Lodging" },
