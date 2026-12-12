@@ -16,75 +16,83 @@ import {
 const { ref, computed, watch } = Vue;
 
 const firstName = (name) => (name || "Member").split(" ")[0];
-// Each list's chip reads "Brendan (you)"; the grid and the form name the owner in full.
 
 export default {
   name: "Packing",
   view: "views/packing.html",
   setup({ packing, members, myUid, isAdmin, nameOf }) {
-    // Whose list is on screen: a member's id, or "all" for every list.
-    const who = ref(myUid.value || "all");
+    // The lists on screen: the people picked in the chips. Nobody picked means everyone.
+    const picked = ref([]);
     const categoryFilter = ref([]);
-    watch(who, () => (categoryFilter.value = []));
+    watch(picked, () => (categoryFilter.value = []), { deep: true });
+    const toggleWho = (uid) =>
+      (picked.value = picked.value.includes(uid) ? picked.value.filter((id) => id !== uid) : [...picked.value, uid]);
 
-    // The list an add goes to: the chosen person's, or mine when every list is showing.
-    const listOwner = computed(() => (who.value === "all" ? myUid.value : who.value));
     // Only the list's owner and an admin change it. Owners and co-hosts get no extra rights here.
     const canEditList = (uid) => Boolean(uid) && (isAdmin.value || uid === myUid.value);
-    const canEdit = computed(() => canEditList(listOwner.value));
     const canEditItem = (item) => canEditList(item.uid);
     const isDone = (item) => isTodoDone(item);
+    // The lists I can add to: mine, and every list when I am an admin.
+    const ownerOptions = computed(() => members.value.filter((m) => canEditList(m.id)));
+    const canAdd = computed(() => ownerOptions.value.length > 0);
 
-    // Person chips: everyone, then each member with how many items are on their list.
-    const personChips = computed(() => [
-      { id: "all", label: "Everyone", count: packing.value.length },
-      ...members.value.map((m) => ({
+    // Person chips: each member with how many items are on their list.
+    const personChips = computed(() =>
+      members.value.map((m) => ({
         id: m.id,
         label: firstName(m.displayName) + (m.id === myUid.value ? " (you)" : ""),
         count: listOf(packing.value, m.id).length,
-      })),
-    ]);
-
-    const inList = computed(() => listOf(packing.value, who.value));
-    const progress = computed(() => progressOf(inList.value));
-    const categoryChips = computed(() =>
-      categoryNames(inList.value).map((key) => ({ key, count: inList.value.filter((i) => categoryOf(i) === key).length }))
+      }))
     );
-    const shown = computed(() => filterByCategory(inList.value, categoryFilter.value));
+
+    const shownItems = computed(() =>
+      picked.value.length ? packing.value.filter((i) => picked.value.includes(i.uid)) : packing.value
+    );
+    const progress = computed(() => progressOf(shownItems.value));
+    const categoryChips = computed(() =>
+      categoryNames(shownItems.value).map((key) => ({ key, count: shownItems.value.filter((i) => categoryOf(i) === key).length }))
+    );
+    const shown = computed(() => filterByCategory(shownItems.value, categoryFilter.value));
+    // One person picked: their items in category sections. Otherwise every shown item in one grid, with owners.
+    const onePerson = computed(() => picked.value.length === 1);
     const sections = computed(() => groupByCategory(shown.value));
-    // Every list at once: items sorted by owner, then by text.
-    const everyone = computed(() =>
+    const grid = computed(() =>
       shown.value.slice().sort((a, b) => nameOf(a.uid).localeCompare(nameOf(b.uid)) || a.text.localeCompare(b.text))
     );
-    const categories = computed(() => categoryNames(packing.value));
     const toggleCategory = (key) =>
       (categoryFilter.value = categoryFilter.value.includes(key)
         ? categoryFilter.value.filter((c) => c !== key)
         : [...categoryFilter.value, key]);
-    const listName = computed(() => (who.value === "all" ? "Everyone's lists" : nameOf(who.value)));
+    const listName = computed(() => {
+      if (!picked.value.length) return "Everyone's lists";
+      return picked.value.map((uid) => nameOf(uid)).join(", ");
+    });
+    const categories = computed(() => categoryNames(packing.value));
 
-    // The add and edit dialog.
+    // The add and edit dialog. An add goes to the person picked in the chips (when that's a list I can change),
+    // otherwise to my own list.
     const showForm = ref(false);
     const editingId = ref(null);
-    const form = ref({ text: "", category: "", error: "" });
+    const blankForm = () => ({ text: "", category: "", owner: myUid.value, error: "" });
+    const form = ref(blankForm());
     const formTitle = computed(() => (editingId.value ? "Edit item" : "Add an item"));
-    const formOwner = computed(() => nameOf(listOwner.value));
 
     function openAdd() {
-      if (!canEdit.value) return;
+      if (!canAdd.value) return;
       editingId.value = null;
-      form.value = { text: "", category: "", error: "" };
+      const only = picked.value.length === 1 && canEditList(picked.value[0]) ? picked.value[0] : myUid.value;
+      form.value = { ...blankForm(), owner: only };
       showForm.value = true;
     }
     function editItem(item) {
       editingId.value = item.id;
-      form.value = { text: item.text, category: item.category || "", error: "" };
+      form.value = { text: item.text, category: item.category || "", owner: item.uid, error: "" };
       showForm.value = true;
     }
     function closeForm() {
       showForm.value = false;
       editingId.value = null;
-      form.value = { text: "", category: "", error: "" };
+      form.value = blankForm();
     }
     async function savePacked() {
       const text = form.value.text.trim();
@@ -94,9 +102,10 @@ export default {
         if (editingId.value) {
           await updateDoc(doc(db, "trips", tripId, "packing", editingId.value), { ...data, updatedAt: serverTimestamp() });
         } else {
+          if (!canEditList(form.value.owner)) return (form.value.error = "Pick a list you can add to.");
           await addDoc(collection(db, "trips", tripId, "packing"), {
             ...data,
-            uid: listOwner.value,
+            uid: form.value.owner,
             done: false,
             createdAt: serverTimestamp(),
           });
@@ -124,25 +133,28 @@ export default {
 
     return {
       packing,
-      who,
+      picked,
+      toggleWho,
       personChips,
-      inList,
+      shownItems,
+      shown,
       progress,
       categoryChips,
       categoryFilter,
       toggleCategory,
+      onePerson,
       sections,
-      everyone,
+      grid,
       categories,
       listName,
-      canEdit,
+      canAdd,
       canEditItem,
       isDone,
+      ownerOptions,
       showForm,
       editingId,
       form,
       formTitle,
-      formOwner,
       openAdd,
       editItem,
       closeForm,

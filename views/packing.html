@@ -1,13 +1,13 @@
 <div class="flights-head">
   <p class="muted count-line">{{ listName }}</p>
-  <!-- Wide screens: the text button. Phones: the round +. Only shown where you can add to the list on screen. -->
+  <!-- Wide screens: the text button. Phones: the round +. -->
   <button
-    v-if="canEdit && !showForm && !editingId"
+    v-if="canAdd && !showForm && !editingId"
     type="button"
     class="add-btn desktop-only"
     @click="openAdd"
   >+ Add an item</button>
-  <div v-if="canEdit && !showForm && !editingId" class="plan-add phone-only">
+  <div v-if="canAdd && !showForm && !editingId" class="plan-add phone-only">
     <button type="button" class="plan-add-btn" aria-label="Add an item" @click="openAdd">+</button>
   </div>
 </div>
@@ -17,12 +17,30 @@
   <div class="dialog">
     <form class="form" @submit.prevent="savePacked">
       <h4>{{ formTitle }}</h4>
-      <p v-if="!editingId" class="muted">Packing for {{ formOwner }}</p>
       <input v-model="form.text" placeholder="What to pack" aria-label="Item">
-      <input v-model="form.category" list="packing-categories" placeholder="Category (optional)" aria-label="Category">
-      <datalist id="packing-categories">
-        <option v-for="c in categories" :key="c" :value="c"></option>
-      </datalist>
+      <input v-model="form.category" placeholder="Category (optional)" aria-label="Category">
+      <div v-if="categories.length" class="chips">
+        <button
+          v-for="c in categories"
+          :key="c"
+          type="button"
+          :class="['chip', { on: form.category.trim().toLowerCase() === c.toLowerCase() }]"
+          @click="form.category = c"
+        >{{ c }}</button>
+      </div>
+      <div v-if="!editingId && ownerOptions.length > 1" class="chip-group">
+        <span class="chip-label">For</span>
+        <div class="chip-row" role="group" aria-label="Whose list">
+          <button
+            v-for="m in ownerOptions"
+            :key="m.id"
+            type="button"
+            :class="['chip', { on: form.owner === m.id }]"
+            :aria-pressed="form.owner === m.id ? 'true' : 'false'"
+            @click="form.owner = m.id"
+          >{{ m.displayName }}</button>
+        </div>
+      </div>
       <p v-if="form.error" class="error">{{ form.error }}</p>
       <div class="actions">
         <button class="google" type="submit">{{ editingId ? 'Save changes' : 'Add item' }}</button>
@@ -32,52 +50,80 @@
   </div>
 </div>
 
-<div class="chip-group">
-  <span class="chip-label">Whose list</span>
-  <div class="chip-row" role="group" aria-label="Whose list">
-    <button
-      v-for="c in personChips"
-      :key="c.id"
-      type="button"
-      :class="['chip', { on: who === c.id }]"
-      :aria-pressed="who === c.id ? 'true' : 'false'"
-      @click="who = c.id"
-    >{{ c.label }} <span class="chip-count">{{ c.count }}</span></button>
-  </div>
+<!-- No items yet: the same empty state as the other lists. -->
+<div v-if="!packing.length" class="stay-empty">
+  <svg class="icon empty-icon" aria-hidden="true"><use href="#i-packing"/></svg>
+  <h4>Nothing to pack yet</h4>
+  <p class="muted">Start a list for each person. Group the items by category, such as Clothes or Gear, and tick them off as you pack.</p>
+  <button v-if="canAdd && !showForm && !editingId" type="button" class="add-btn" @click="openAdd">+ Add an item</button>
 </div>
 
-<div v-if="packing.length" class="progress-card">
-  <div class="ring" role="img" :aria-label="progress.done + ' of ' + progress.total + ' packed'">
-    <svg viewBox="0 0 36 36" aria-hidden="true">
-      <circle class="ring-track" cx="18" cy="18" r="15.9155" />
-      <circle class="ring-fill" cx="18" cy="18" r="15.9155" pathLength="100" :stroke-dasharray="progress.pct + ' ' + (100 - progress.pct)" stroke-dashoffset="25" />
-    </svg>
-    <span class="ring-text">{{ progress.done }}/{{ progress.total }}</span>
+<template v-else>
+  <!-- Whose lists: pick one or more people. Nobody picked shows everyone. -->
+  <div class="chip-group">
+    <span class="chip-label">Whose list</span>
+    <div class="chip-row" role="group" aria-label="Whose list">
+      <button
+        v-for="c in personChips"
+        :key="c.id"
+        type="button"
+        :class="['chip', { on: picked.includes(c.id) }]"
+        :aria-pressed="picked.includes(c.id) ? 'true' : 'false'"
+        @click="toggleWho(c.id)"
+      >{{ c.label }} <span class="chip-count">{{ c.count }}</span></button>
+    </div>
   </div>
-  <div>
-    <div class="progress-title">{{ progress.left }} left to pack</div>
-    <div class="muted">{{ progress.done }} packed</div>
-  </div>
-</div>
 
-<div v-if="inList.length" class="chip-group">
-  <span class="chip-label">Category</span>
-  <div class="chip-row" role="group" aria-label="Categories">
-    <button
-      v-for="c in categoryChips"
-      :key="c.key"
-      type="button"
-      :class="['chip', { on: categoryFilter.includes(c.key) }]"
-      :aria-pressed="categoryFilter.includes(c.key) ? 'true' : 'false'"
-      @click="toggleCategory(c.key)"
-    >{{ c.key }} <span class="chip-count">{{ c.count }}</span></button>
+  <div class="progress-card">
+    <div class="ring" role="img" :aria-label="progress.done + ' of ' + progress.total + ' packed'">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <circle class="ring-track" cx="18" cy="18" r="15.9155" />
+        <circle class="ring-fill" cx="18" cy="18" r="15.9155" pathLength="100" :stroke-dasharray="progress.pct + ' ' + (100 - progress.pct)" stroke-dashoffset="25" />
+      </svg>
+      <span class="ring-text">{{ progress.done }}/{{ progress.total }}</span>
+    </div>
+    <div>
+      <div class="progress-title">{{ progress.left }} left to pack</div>
+      <div class="muted">{{ progress.done }} packed</div>
+    </div>
   </div>
-</div>
 
-<!-- Everyone: one grid of every item, with its owner. -->
-<template v-if="who === 'all'">
-  <ul v-if="everyone.length" class="entries packing-grid">
-    <li v-for="it in everyone" :key="it.id" :class="['entry', 'todo', 'pack-item', { done: isDone(it) }]">
+  <div v-if="shownItems.length" class="chip-group">
+    <span class="chip-label">Category</span>
+    <div class="chip-row" role="group" aria-label="Categories">
+      <button
+        v-for="c in categoryChips"
+        :key="c.key"
+        type="button"
+        :class="['chip', { on: categoryFilter.includes(c.key) }]"
+        :aria-pressed="categoryFilter.includes(c.key) ? 'true' : 'false'"
+        @click="toggleCategory(c.key)"
+      >{{ c.key }} <span class="chip-count">{{ c.count }}</span></button>
+    </div>
+  </div>
+
+  <p v-if="!shown.length" class="muted">Nothing on this list yet.</p>
+
+  <!-- One person: category sections. Several people or everyone: one grid, with each item's owner. -->
+  <template v-else-if="onePerson">
+    <template v-for="s in sections" :key="s.category">
+      <h5 class="todo-group">{{ s.category }}</h5>
+      <ul class="entries">
+        <li v-for="it in s.items" :key="it.id" :class="['entry', 'todo', 'pack-item', { done: isDone(it) }]">
+          <label class="pack-check">
+            <input type="checkbox" :checked="isDone(it)" :disabled="!canEditItem(it)" @change="setPacked(it, !isDone(it))" :aria-label="'Packed: ' + it.text">
+            <span class="pack-text">{{ it.text }}</span>
+          </label>
+          <div v-if="canEditItem(it)" class="entry-actions">
+            <button type="button" class="icon-btn" title="Edit" aria-label="Edit item" @click="editItem(it)"><svg class="icon"><use href="#i-edit"/></svg></button>
+            <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete item" @click="removeItem(it)"><svg class="icon"><use href="#i-trash"/></svg></button>
+          </div>
+        </li>
+      </ul>
+    </template>
+  </template>
+  <ul v-else class="entries packing-grid">
+    <li v-for="it in grid" :key="it.id" :class="['entry', 'todo', 'pack-item', { done: isDone(it) }]">
       <label class="pack-check">
         <input type="checkbox" :checked="isDone(it)" :disabled="!canEditItem(it)" @change="setPacked(it, !isDone(it))" :aria-label="'Packed: ' + it.text">
         <span class="pack-text">
@@ -91,26 +137,4 @@
       </div>
     </li>
   </ul>
-  <p v-else-if="packing.length" class="muted">No items in those categories.</p>
-</template>
-
-<!-- One person's list, in category sections. -->
-<template v-else>
-  <p v-if="!inList.length" class="muted">Nothing on this list yet.</p>
-  <p v-else-if="!sections.length" class="muted">No items in those categories.</p>
-  <template v-for="s in sections" :key="s.category">
-    <h5 class="todo-group">{{ s.category }}</h5>
-    <ul class="entries">
-      <li v-for="it in s.items" :key="it.id" :class="['entry', 'todo', 'pack-item', { done: isDone(it) }]">
-        <label class="pack-check">
-          <input type="checkbox" :checked="isDone(it)" :disabled="!canEditItem(it)" @change="setPacked(it, !isDone(it))" :aria-label="'Packed: ' + it.text">
-          <span class="pack-text">{{ it.text }}</span>
-        </label>
-        <div v-if="canEditItem(it)" class="entry-actions">
-          <button type="button" class="icon-btn" title="Edit" aria-label="Edit item" @click="editItem(it)"><svg class="icon"><use href="#i-edit"/></svg></button>
-          <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete item" @click="removeItem(it)"><svg class="icon"><use href="#i-trash"/></svg></button>
-        </div>
-      </li>
-    </ul>
-  </template>
 </template>
