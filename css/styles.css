@@ -911,7 +911,10 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 
 /* Brand mark at the top of the sidebar */
 .sidebar-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.05rem; }
-.brand-dot { width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--action); flex: none; }
+/* The logo mark sits on the brand fill (the sidebar and the phone header band), so its ring is the on-brand colour. */
+.brand-mark { --logo-ink: var(--on-brand); width: 2.25rem; height: 2.25rem; flex: none; display: block; }
+/* Phones: the mark on the left of the header band, where the theme button is on the signed-out screen. */
+.header-logo { grid-column: 1; justify-self: start; width: 2rem; height: 2rem; }
 
 /* Account initials in the account button (header and sidebar) */
 .user-initials { font-size: 0.85rem; font-weight: 600; }
