@@ -45,6 +45,8 @@
   --depart-text: #14604a;
   --support-tint: #dcefe8;
   --support-text: #14604a;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #1f7a5f;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -80,6 +82,8 @@
   --depart-text: #7fd8b6;
   --support-tint: #123027;
   --support-text: #7fd8b6;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #2f9b78;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -716,9 +720,11 @@ body {
   display: flex; gap: 0.7rem; align-items: center; padding: 0.7rem 0.8rem;
   border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
 }
-/* The icon sits in a tinted tile: blue for flights and excursions, green for stays. */
+/* The icon sits in a tinted tile: blue for travel, amber for excursions, green for stays. */
 .day-tile { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 10px; display: grid; place-items: center; background: var(--brand-tint); }
 .day-tile.tile-lodging { background: var(--support-tint); }
+.day-tile.tile-excursion { background: var(--excursion-tint); }
+.day-tile.tile-excursion .day-icon { color: var(--excursion-text); }
 .day-icon { width: 1.25rem; height: 1.25rem; color: var(--brand-text); }
 .day-tile.tile-lodging .day-icon { color: var(--support-text); }
 .day-text { flex: 1; min-width: 0; }
@@ -1423,6 +1429,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #6a4a05;
   --support-tint: #f6e3a8;
   --support-text: #6a4a05;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #a87b10;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1458,6 +1466,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #efd07a;
   --support-tint: #33290f;
   --support-text: #efd07a;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #a87b10;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -1493,6 +1503,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #7a4f00;
   --support-tint: #ffeebd;
   --support-text: #7a4f00;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #b27300;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1528,6 +1540,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #ffd27a;
   --support-tint: #33260a;
   --support-text: #ffd27a;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #b27300;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -1563,6 +1577,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #14664a;
   --support-tint: #d9f2e7;
   --support-text: #14664a;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #1f8a63;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1598,6 +1614,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #7fe0b8;
   --support-tint: #0f2f24;
   --support-text: #7fe0b8;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #1f8a63;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -1633,6 +1651,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #4d3b00;
   --support-tint: #e4e4e4;
   --support-text: #3a3a3a;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #555555;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1668,6 +1688,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #ffe27a;
   --support-tint: #232325;
   --support-text: #cfcfd3;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #6a6a70;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -1703,6 +1725,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #46521f;
   --support-tint: #e6ead6;
   --support-text: #46521f;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #5f6e2a;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1738,6 +1762,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #c9d58a;
   --support-tint: #2a2d15;
   --support-text: #c9d58a;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #6f7f33;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -1773,6 +1799,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #6a4a1f;
   --support-tint: #efe3d0;
   --support-text: #6a4a1f;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #9a7035;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1808,6 +1836,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #e3c58f;
   --support-tint: #2d2616;
   --support-text: #e3c58f;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #9a7035;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -1843,6 +1873,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #1f5a57;
   --support-tint: #dfeceb;
   --support-text: #1f5a57;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #2f7673;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1878,6 +1910,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #8fd6d1;
   --support-tint: #12302f;
   --support-text: #8fd6d1;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #2f7673;
   --accent: #c8462d;
   --accent-text: #f29a86;
