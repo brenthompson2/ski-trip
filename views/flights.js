@@ -109,15 +109,15 @@ export default {
     const fieldSet = computed(() => FIELDS[typeOf(flightForm.value)]);
     const dirChips = computed(() => [
       { key: "arrival", label: "Arrivals", count: arrivalCount.value },
-      { key: "departure", label: "Departures", count: departureCount.value },
       { key: "transfer", label: "Transfers", count: transferCount.value },
+      { key: "departure", label: "Departures", count: departureCount.value },
     ]);
     const guestChips = computed(() =>
       members.value.map((m) => ({ id: m.id, name: m.displayName, count: countOf((r) => r.travelers.includes(m.id)) }))
     );
     const countLine = computed(() => {
       const n = allRows.value.length;
-      return n + (n === 1 ? " booking" : " bookings") + " · " + arrivalCount.value + " arriving, " + departureCount.value + " departing, " + transferCount.value + " transferring";
+      return n + (n === 1 ? " booking" : " bookings") + " · " + arrivalCount.value + " arriving, " + transferCount.value + " transferring, " + departureCount.value + " departing";
     });
 
     // Clicking the active column flips its direction; clicking another column sorts by it ascending.
