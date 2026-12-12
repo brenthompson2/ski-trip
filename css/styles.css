@@ -150,7 +150,9 @@ body {
 /* A group heading in the account menu: Appearance, Trip settings, Your trips. */
 .menu-heading { margin: 0.7rem 0 0.2rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 
-.danger-btn { border-color: var(--accent); color: var(--accent); }
+/* Destructive text uses the accent text token, which keeps 4.5:1 on the surface in every palette and theme. */
+.danger-btn { border-color: var(--accent); color: var(--accent-text); }
+.add-btn.danger-outline { background: transparent; color: var(--accent-text); border: 1px solid var(--accent); box-shadow: none; }
 .linklike {
   min-height: 44px; display: inline-flex; align-items: center;
   background: none;
@@ -1312,7 +1314,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .status-chip { display: inline-flex; align-items: center; gap: 0.35rem; }
 .status-pill {
   justify-self: start; padding: 0.15rem 0.55rem; border-radius: 999px;
-  font-size: 0.75rem; font-weight: 600; background: var(--track); color: var(--muted);
+  font-size: 0.75rem; font-weight: 600; background: var(--track); color: var(--ink);
 }
 .status-pill.status-planned, .status-chip.status-planned { background: var(--brand-tint); color: var(--brand-text); }
 .status-pill.status-booked, .status-chip.status-booked { background: var(--support-tint); color: var(--support-text); }
@@ -1892,9 +1894,9 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .invite-actions .add-btn { width: auto; margin: 0; padding: 0.45rem 0.9rem; }
 .add-btn.secondary { background: transparent; color: var(--brand-text); border: 1px solid var(--line-strong); box-shadow: none; }
 .traveler-stats { margin-top: 0.15rem; }
-.stat-missing { color: var(--accent); }
+.stat-missing { color: var(--accent-text); }
 .role-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
-.text-btn { border: 0; background: none; font: inherit; font-size: 0.9rem; color: var(--accent); cursor: pointer; padding: 0.25rem 0; }
+.text-btn { border: 0; background: none; font: inherit; font-size: 0.9rem; color: var(--accent-text); cursor: pointer; padding: 0.25rem 0; }
 @media (min-width: 900px) {
   /* Row 1: the headcount chart, full width. Row 2: travelers, with the invite card small on the right.
      Row 3: guest by day, full width. Row 4: ownership and leave trip side by side. */
@@ -1919,7 +1921,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .traveler-top .member-info { flex: 1; min-width: 0; }
 .traveler-top .entry-actions { position: static; flex: none; }
 .traveler-card .role-row { margin-top: 0.6rem; }
-.role-pill { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; background: var(--track); color: var(--muted); }
+.role-pill { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; background: var(--track); color: var(--ink); }
 .role-pill.role-owner { background: var(--brand-fill); color: var(--on-brand); }
 .role-pill.role-cohost { background: var(--support-tint); color: var(--support-text); }
 .role-pill.role-member { background: var(--brand-tint); color: var(--brand-text); }

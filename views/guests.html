@@ -49,7 +49,7 @@
       <div class="meta">{{ createdText }}</div>
       <div class="invite-actions">
         <button type="button" class="add-btn" @click="copyCode">{{ copied ? 'Copied' : 'Copy' }}</button>
-        <button type="button" class="add-btn secondary" @click="refreshInvite">Refresh</button>
+        <button type="button" class="add-btn danger-outline" @click="refreshInvite">Refresh</button>
       </div>
     </template>
     <template v-else>
