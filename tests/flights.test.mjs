@@ -35,3 +35,17 @@ test("sorting by type orders by kind name", () => {
 test("search finds a car's driver", () => {
   assert.deepEqual(filterFlightRows(rows, { text: "sean" }).map((r) => r.id), ["c"]);
 });
+
+test("an item with several travelers lists them all and matches each of them", () => {
+  const shared = { ...items[0], id: "s", guestUids: ["u1", "u3"] };
+  const [row] = flightRows([shared], members, "Asia/Tokyo");
+  assert.equal(row.booked, "Brendan, Sean");
+  assert.deepEqual(row.travelers, ["u1", "u3"]);
+  assert.deepEqual(filterFlightRows([row], { uids: ["u3"] }).map((r) => r.id), ["s"]);
+  assert.deepEqual(filterFlightRows([row], { uids: ["u2"] }), []);
+});
+
+test("an older item with only an author still counts for that author", () => {
+  assert.deepEqual(rows[0].travelers, ["u1"]);
+  assert.equal(filterFlightRows(rows, { uids: ["u1"] }).length, 1);
+});

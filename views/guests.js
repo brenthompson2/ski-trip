@@ -5,6 +5,7 @@ import { db, tripId } from "../js/store.js";
 import { avatarStyle, initials } from "../js/lib/people.js";
 import { reportSaveError } from "../js/status.js";
 import { tripDays, guestSpan, arrivalLine, dayCells, dayHead } from "../js/lib/guests.js";
+import { guestsOf } from "../js/lib/lodging.js";
 import {
   arrayRemove,
   collection,
@@ -104,7 +105,7 @@ export default {
     }
 
     // Counts for each traveler's card.
-    const flightCount = (m) => flights.value.filter((f) => f.uid === m.id).length;
+    const flightCount = (m) => flights.value.filter((f) => guestsOf(f).includes(m.id)).length;
     const todoCount = (m) => todos.value.filter((t) => t.uid === m.id).length;
 
     // The count line: travelers, and who has no flights yet, worded as the Plan page's note is.

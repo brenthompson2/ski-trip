@@ -25,7 +25,7 @@ export function tripDays(trip, flights, lodging) {
 
 // One guest's arrival, departure and span. Dates are "YYYY-MM-DD"; "" when unknown.
 export function guestSpan(uid, flights, lodging, trip) {
-  const mine = flights.filter((f) => f.uid === uid);
+  const mine = flights.filter((f) => guestsOf(f).includes(uid));
   const arrivals = mine.filter((f) => f.direction === "arrival").map((f) => f.arriveLocal.slice(0, 10)).sort();
   const departures = mine.filter((f) => f.direction !== "arrival").map((f) => f.departLocal.slice(0, 10)).sort();
   const stays = lodging.filter((l) => guestsOf(l).includes(uid));

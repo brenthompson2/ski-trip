@@ -1,5 +1,6 @@
 // Travel helpers for the travel list and grid: flights, trains and cars. Times are compared as instants, so zones line up.
 import { zonedToUtc } from "./time.js";
+import { guestsOf } from "./lodging.js";
 
 // The kinds of travel. Items saved before `type` existed are flights.
 export const TYPES = {
@@ -49,6 +50,7 @@ export function flightRows(flights, members, tripTz) {
   return flights.map((f) => ({
     id: f.id,
     uid: f.uid,
+    travelers: guestsOf(f),
     flight: f,
     direction: f.direction,
     type: typeOf(f),
@@ -62,7 +64,7 @@ export function flightRows(flights, members, tripTz) {
     arriveMs: zonedToUtc(f.arriveLocal, f.arriveTz),
     departLabel: dayOf(f.departLocal) + " · " + timeOf(f.departLocal, f.departTz, tripTz),
     arriveLabel: dayOf(f.arriveLocal) + " · " + timeOf(f.arriveLocal, f.arriveTz, tripTz),
-    booked: names.get(f.uid) || "Unknown member",
+    booked: guestsOf(f).map((id) => names.get(id) || "Unknown member").join(", "),
   }));
 }
 
@@ -70,7 +72,7 @@ export function flightRows(flights, members, tripTz) {
 //  text: contained in airline, flight number, or airports (case-insensitive)
 //  directions: "arrival" and/or "departure"; an empty list keeps both
 //  types: "flight", "train" and/or "car"; an empty list keeps all
-//  uids: who booked the flight; an empty list keeps everyone
+//  uids: who is travelling (any of them matches); an empty list keeps everyone
 export function filterFlightRows(rows, { text = "", directions = [], types = [], uids = [] } = {}) {
   const q = text.trim().toLowerCase();
   return rows.filter(
@@ -78,7 +80,7 @@ export function filterFlightRows(rows, { text = "", directions = [], types = [],
       (!q || r.search.includes(q)) &&
       (!directions.length || directions.includes(r.direction)) &&
       (!types.length || types.includes(r.type)) &&
-      (!uids.length || uids.includes(r.uid))
+      (!uids.length || r.travelers.some((id) => uids.includes(id)))
   );
 }
 

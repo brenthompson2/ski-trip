@@ -30,6 +30,23 @@
         <option value="departure">Departure</option>
       </select>
     </label>
+    <div class="chip-group">
+      <div class="chip-head">
+        <span class="chip-label">Who is traveling</span>
+        <span class="muted">{{ flightForm.guestUids.length }} of {{ members.length }} guests</span>
+        <button type="button" class="linklike" :disabled="allTravelersSelected" @click="selectAllTravelers">Select all</button>
+      </div>
+      <div class="chip-row" role="group" aria-label="Who is traveling">
+        <button
+          v-for="m in members"
+          :key="m.id"
+          type="button"
+          :class="['chip', { on: flightForm.guestUids.includes(m.id) }]"
+          :aria-pressed="flightForm.guestUids.includes(m.id) ? 'true' : 'false'"
+          @click="toggleTraveler(m.id)"
+        >{{ m.displayName }}</button>
+      </div>
+    </div>
     <input v-model="flightForm.airline" :placeholder="fieldSet.carrier" :aria-label="fieldSet.carrier">
     <input v-if="fieldSet.number" v-model="flightForm.flightNumber" :placeholder="fieldSet.number" :aria-label="fieldSet.number">
     <input v-model="flightForm.fromAirport" :placeholder="fieldSet.from" :aria-label="fieldSet.from">
@@ -150,9 +167,11 @@
       <div class="bp-perf" aria-hidden="true"></div>
       <div class="bp-bottom">
       <div class="bp-foot">
-        <span class="bp-avatar" :style="avatarStyle(f.uid)" aria-hidden="true">{{ initials(nameOf(f.uid)) }}</span>
+        <span class="bp-avatars">
+          <span v-for="g in guestsOf(f)" :key="g" class="bp-avatar" :style="avatarStyle(g)" aria-hidden="true">{{ initials(nameOf(g)) }}</span>
+        </span>
         <div class="bp-who">
-          <strong>{{ nameOf(f.uid) }}<span v-if="f.uid === myUid"> (you)</span></strong>
+          <strong>{{ travelerLine(f) }}</strong>
           <div v-if="f.confirmation" class="bp-conf">Confirmation {{ f.confirmation }}</div>
           <div v-if="f.seat" class="bp-conf">{{ f.seat }}</div>
           <div v-if="f.driver" class="bp-conf">Driver: {{ f.driver }}</div>

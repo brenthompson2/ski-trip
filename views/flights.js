@@ -3,6 +3,7 @@ import { db, tripId, TIME_ZONES, missing } from "../js/store.js";
 import { reportSaveError } from "../js/status.js";
 import { zonedToUtc } from "../js/lib/time.js";
 import { flightRows, filterFlightRows, sortFlightRows, dayOf, timeOf, cityOf, TYPES, typeOf } from "../js/lib/flights.js";
+import { guestsOf } from "../js/lib/lodging.js";
 import { avatarStyle, initials } from "../js/lib/people.js";
 import {
   addDoc,
@@ -31,6 +32,7 @@ const emptyFlight = () => ({
   arriveTz: "Asia/Tokyo",
   seat: "",
   driver: "",
+  guestUids: [],
   confirmation: "",
   notes: "",
 });
@@ -48,7 +50,12 @@ export default {
   // Trip (phones) bumps addRequest when its + menu picks "Add travel"; that opens the form here.
   props: ["addRequest"],
   setup({ flights, members, myUid, nameOf, canManage, tripTz }, props) {
-    const flightForm = ref(emptyFlight());
+    // A new item starts with its author as the traveler, when the author is in the trip.
+    const freshFlight = () => ({
+      ...emptyFlight(),
+      guestUids: members.value.some((m) => m.id === myUid.value) ? [myUid.value] : [],
+    });
+    const flightForm = ref(freshFlight());
     const editingFlightId = ref(null);
     const flightError = ref("");
     const showFlightForm = ref(false);
@@ -100,7 +107,7 @@ export default {
       { key: "departure", label: "Departures", count: departureCount.value },
     ]);
     const guestChips = computed(() =>
-      members.value.map((m) => ({ id: m.id, name: m.displayName, count: countOf((r) => r.uid === m.id) }))
+      members.value.map((m) => ({ id: m.id, name: m.displayName, count: countOf((r) => r.travelers.includes(m.id)) }))
     );
     const countLine = computed(() => {
       const n = allRows.value.length;
@@ -117,6 +124,21 @@ export default {
     // A chip toggles its value in a filter. No chips selected in a group means everything in it.
     const toggleIn = (list, value) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
     const toggleDir = (key) => (flightDirFilter.value = toggleIn(flightDirFilter.value, key));
+
+    // The traveler picker in the form, as the stay form has it.
+    const toggleTraveler = (uid) => (flightForm.value.guestUids = toggleIn(flightForm.value.guestUids, uid));
+    const allTravelersSelected = computed(
+      () => members.value.length > 0 && members.value.every((m) => flightForm.value.guestUids.includes(m.id))
+    );
+    function selectAllTravelers() {
+      flightForm.value.guestUids = members.value.map((m) => m.id);
+    }
+    // Under a card's avatars: "All 3 guests" when everyone is in, otherwise the names.
+    const travelerLine = (f) => {
+      const ids = guestsOf(f);
+      if (members.value.length > 0 && ids.length === members.value.length) return "All " + ids.length + " guests";
+      return ids.map((id) => nameOf(id)).join(", ");
+    };
     const toggleType = (key) => (flightTypeFilter.value = toggleIn(flightTypeFilter.value, key));
     function toggleUser(uid) {
       flightUserFilter.value = toggleIn(flightUserFilter.value, uid);
@@ -125,20 +147,20 @@ export default {
     function editFlight(f) {
       editingFlightId.value = f.id;
       const { id, uid, createdAt, updatedAt, ...stored } = f;
-      flightForm.value = { ...emptyFlight(), ...stored, type: typeOf(f) };
+      flightForm.value = { ...emptyFlight(), ...stored, type: typeOf(f), guestUids: guestsOf(f) };
       flightError.value = "";
     }
     function cancelFlightEdit() {
       editingFlightId.value = null;
       showFlightForm.value = false;
-      flightForm.value = emptyFlight();
+      flightForm.value = freshFlight();
       flightError.value = "";
     }
     function openIfRequested(n) {
       if (!n || n === lastAddRequest) return;
       lastAddRequest = n;
       editingFlightId.value = null;
-      flightForm.value = emptyFlight();
+      flightForm.value = freshFlight();
       flightError.value = "";
       showFlightForm.value = true;
     }
@@ -150,6 +172,7 @@ export default {
       const need = ["airline", "fromAirport", "toAirport", "departLocal", "arriveLocal"];
       if (fieldSet.value.numberRequired) need.push("flightNumber");
       flightError.value = missing(flightForm.value, need);
+      if (!flightError.value && !flightForm.value.guestUids.length) flightError.value = "Pick at least one traveler.";
       if (flightError.value) return;
       const f = flightForm.value;
       if (zonedToUtc(f.arriveLocal, f.arriveTz) <= zonedToUtc(f.departLocal, f.departTz)) {
@@ -183,6 +206,12 @@ export default {
 
     return {
       flights,
+      members,
+      allTravelersSelected,
+      selectAllTravelers,
+      toggleTraveler,
+      travelerLine,
+      guestsOf,
       flightForm,
       editingFlightId,
       flightError,
