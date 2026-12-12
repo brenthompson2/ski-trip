@@ -1208,7 +1208,12 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   .all-flights { display: block; }
 }
 
-/* Flights header (count line and + Add a flight, wide screens only), filter bar, and chips. */
+/* Travel: the kind tabs in the add form, and the kind pill with its icon on each card and row. */
+.type-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.type-pill { display: inline-flex; align-items: center; gap: 0.3rem; }
+.pill-icon { width: 0.95em; height: 0.95em; }
+
+/* Travel header (count line and + Add travel, wide screens only), filter bar, and chips. */
 .flights-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 0 0 0.5rem; }
 .flights-head .add-btn { width: auto; flex: none; padding: 0.35rem 0.75rem; font-size: 0.9rem; position: absolute; top: 0; right: 0; z-index: 6; }
 .count-line { margin: 0; }

@@ -1,8 +1,8 @@
-// Flights: anyone in the trip can add; only the author can change or delete.
+// Travel (flights, trains and cars): anyone in the trip can add; only the author can change or delete.
 import { db, tripId, TIME_ZONES, missing } from "../js/store.js";
 import { reportSaveError } from "../js/status.js";
 import { zonedToUtc } from "../js/lib/time.js";
-import { flightRows, filterFlightRows, sortFlightRows, dayOf, timeOf, cityOf } from "../js/lib/flights.js";
+import { flightRows, filterFlightRows, sortFlightRows, dayOf, timeOf, cityOf, TYPES, typeOf } from "../js/lib/flights.js";
 import { avatarStyle, initials } from "../js/lib/people.js";
 import {
   addDoc,
@@ -19,6 +19,7 @@ const { ref, computed, watch } = Vue;
 let lastAddRequest = 0;
 
 const emptyFlight = () => ({
+  type: "flight",
   direction: "arrival",
   airline: "",
   flightNumber: "",
@@ -28,14 +29,23 @@ const emptyFlight = () => ({
   departTz: "America/Los_Angeles",
   arriveLocal: "",
   arriveTz: "Asia/Tokyo",
+  seat: "",
+  driver: "",
   confirmation: "",
   notes: "",
 });
 
+// The labels and placeholders that change with the kind. Trains and cars have no airports.
+const FIELDS = {
+  flight: { carrier: "Airline", number: "Flight number", from: "From airport (e.g. SFO)", to: "To airport (e.g. CTS)", numberRequired: true },
+  train: { carrier: "Railway or operator", number: "Train number", from: "From station", to: "To station", numberRequired: true },
+  car: { carrier: "Rental company", number: "", from: "Pick-up place", to: "Drop-off place", numberRequired: false },
+};
+
 export default {
-  name: "Flights",
+  name: "Travel",
   view: "views/flights.html",
-  // Trip (phones) bumps addRequest when its + menu picks "Add a flight"; that opens the form here.
+  // Trip (phones) bumps addRequest when its + menu picks "Add travel"; that opens the form here.
   props: ["addRequest"],
   setup({ flights, members, myUid, nameOf, canManage, tripTz }, props) {
     const flightForm = ref(emptyFlight());
@@ -51,6 +61,7 @@ export default {
     const flightTextFilter = ref("");
     const flightDirFilter = ref([]);
     const flightUserFilter = ref([]);
+    const flightTypeFilter = ref([]);
     const flightFiltersOpen = ref(false);
     const flightSort = ref({ key: "departs", dir: "asc" });
 
@@ -58,6 +69,7 @@ export default {
       filterFlightRows(allRows.value, {
         text: flightTextFilter.value,
         directions: flightDirFilter.value,
+        types: flightTypeFilter.value,
         uids: flightUserFilter.value,
       })
     );
@@ -79,6 +91,10 @@ export default {
     // Chip counts and the count line count every flight, so they do not shrink as filters narrow the list.
     const arrivalCount = computed(() => countOf((r) => r.direction === "arrival"));
     const departureCount = computed(() => countOf((r) => r.direction === "departure"));
+    const typeChips = computed(() =>
+      Object.entries(TYPES).map(([key, t]) => ({ key, label: t.label + "s", count: countOf((r) => r.type === key) }))
+    );
+    const fieldSet = computed(() => FIELDS[typeOf(flightForm.value)]);
     const dirChips = computed(() => [
       { key: "arrival", label: "Arrivals", count: arrivalCount.value },
       { key: "departure", label: "Departures", count: departureCount.value },
@@ -88,9 +104,7 @@ export default {
     );
     const countLine = computed(() => {
       const n = allRows.value.length;
-      return (
-        n + (n === 1 ? " flight" : " flights") + " · " + arrivalCount.value + " arriving, " + departureCount.value + " departing"
-      );
+      return n + (n === 1 ? " booking" : " bookings") + " · " + arrivalCount.value + " arriving, " + departureCount.value + " departing";
     });
 
     // Clicking the active column flips its direction; clicking another column sorts by it ascending.
@@ -103,14 +117,15 @@ export default {
     // A chip toggles its value in a filter. No chips selected in a group means everything in it.
     const toggleIn = (list, value) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
     const toggleDir = (key) => (flightDirFilter.value = toggleIn(flightDirFilter.value, key));
+    const toggleType = (key) => (flightTypeFilter.value = toggleIn(flightTypeFilter.value, key));
     function toggleUser(uid) {
       flightUserFilter.value = toggleIn(flightUserFilter.value, uid);
     }
 
     function editFlight(f) {
       editingFlightId.value = f.id;
-      const { id, uid, createdAt, updatedAt, ...fields } = f;
-      flightForm.value = fields;
+      const { id, uid, createdAt, updatedAt, ...stored } = f;
+      flightForm.value = { ...emptyFlight(), ...stored, type: typeOf(f) };
       flightError.value = "";
     }
     function cancelFlightEdit() {
@@ -132,9 +147,9 @@ export default {
     // Inside Plan (phones) the Plan + menu is the add button, so this page hides its own header row.
     const embedded = props.addRequest !== undefined;
     async function saveFlight() {
-      flightError.value = missing(flightForm.value, [
-        "airline", "flightNumber", "fromAirport", "toAirport", "departLocal", "arriveLocal",
-      ]);
+      const need = ["airline", "fromAirport", "toAirport", "departLocal", "arriveLocal"];
+      if (fieldSet.value.numberRequired) need.push("flightNumber");
+      flightError.value = missing(flightForm.value, need);
       if (flightError.value) return;
       const f = flightForm.value;
       if (zonedToUtc(f.arriveLocal, f.arriveTz) <= zonedToUtc(f.departLocal, f.departTz)) {
@@ -177,7 +192,13 @@ export default {
       filteredRows,
       flightTextFilter,
       flightDirFilter,
+      flightTypeFilter,
       flightUserFilter,
+      typeChips,
+      fieldSet,
+      toggleType,
+      types: TYPES,
+      typeOf,
       flightFiltersOpen,
       dirChips,
       embedded,

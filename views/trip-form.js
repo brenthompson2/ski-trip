@@ -1,6 +1,7 @@
 // Trip form: name, timezone, location, and optional coordinates. Used to create a trip (header dialog)
 // and to edit the selected trip (Overview). Not a tab, so it is registered as a component with props.
 import { db, tripId, TIME_ZONES } from "../js/store.js";
+import { TYPES, typeOf } from "../js/lib/flights.js";
 import { PALETTES, DEFAULT_PALETTE, paletteOf, applyPalette } from "../js/palette.js";
 import { collection, doc, serverTimestamp, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -89,7 +90,7 @@ export default {
       const list = [];
       for (const x of flights.value) {
         if (outside(x.departLocal) || outside(x.arriveLocal)) {
-          list.push("Flight " + ([x.airline, x.flightNumber].filter(Boolean).join(" ") || "(no number)"));
+          list.push(TYPES[typeOf(x)].label + " " + ([x.airline, x.flightNumber].filter(Boolean).join(" ") || "(no number)"));
         }
       }
       for (const x of lodging.value) {

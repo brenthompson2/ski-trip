@@ -32,7 +32,7 @@ const components = [tripForm, timeline, editTrip];
 const PHONE_TABS = ["Overview", "Trip", "Plan", "Links", "More"];
 const TAB_OF = {
   Overview: "Overview", Trip: "Trip", Plan: "Plan", Links: "Links",
-  Flights: "Trip", Lodging: "Trip", Excursions: "Trip",
+  Travel: "Trip", Lodging: "Trip", Excursions: "Trip",
   Todos: "Plan", Packing: "Plan",
   Weather: "More", Guests: "More",
 };
@@ -65,7 +65,7 @@ const app = createApp({
     const tripDialog = ref(null);
 
     // Pages use this to open another page (for example, the Overview's tiles and header buttons).
-    // On phones, Flights, Stays, Excursions, Todos and Packing are segments of the Trip and Plan tabs.
+    // On phones, Travel, Stays, Excursions, Todos and Packing are segments of the Trip and Plan tabs.
     store.navigate = (view) => {
       const phone = window.matchMedia("(max-width: 899px)").matches;
       const target = resolveView(view, phone);

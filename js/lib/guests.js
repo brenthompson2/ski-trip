@@ -42,12 +42,12 @@ export function guestSpan(uid, flights, lodging, trip) {
   };
 }
 
-// "Arrives Feb 5 · Departs Feb 12", or what is missing: "Departs Feb 12", or "No flights added".
+// "Arrives Feb 5 · Departs Feb 12", or what is missing: "Departs Feb 12", or "No travel added".
 export function arrivalLine(span) {
   const parts = [];
   if (span.arrive) parts.push("Arrives " + shortDay(span.arrive));
   if (span.depart) parts.push("Departs " + shortDay(span.depart));
-  return parts.length ? parts.join(" · ") : "No flights added";
+  return parts.length ? parts.join(" · ") : "No travel added";
 }
 
 // What a day shows for a guest: "arr" on arrival, "dep" on departure, "in" while in the trip, "out" otherwise.

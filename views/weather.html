@@ -1,6 +1,6 @@
   <p v-if="headerText" class="muted count-line">{{ headerText }}</p>
   <p v-if="trip && !hasCoords" class="muted">Add the trip's latitude and longitude in the trip details on the Overview tab to see the forecast.</p>
-  <p v-else-if="!weatherRange" class="muted">Set the trip dates, or add flights or lodging, to see the forecast.</p>
+  <p v-else-if="!weatherRange" class="muted">Set the trip dates, or add travel or lodging, to see the forecast.</p>
   <template v-else>
     <div v-if="opensOn" class="stay-empty" role="status">
       <svg class="icon empty-icon" aria-hidden="true"><use href="#i-weather"/></svg>

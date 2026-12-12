@@ -37,7 +37,7 @@
   <div v-if="axis" class="gantt">
     <div class="gantt-tools">
       <div class="legend">
-        <span class="swatch flight"></span>Flight
+        <span class="swatch flight"></span>Travel
         <span class="swatch lodging"></span>Lodging
         <span class="swatch excursion"></span>Excursion
         · Swipe sideways for more days · Tap an item for details
@@ -82,7 +82,7 @@
     </div>
     <p v-if="!lodging.length" class="muted lodging-hint">No lodging yet · Add a stay to see it here</p>
   </div>
-  <p v-else class="muted">No flights, lodging or excursions yet.</p>
+  <p v-else class="muted">No travel, lodging or excursions yet.</p>
 </template>
 
 <section v-if="showList" :class="['day-list', { 'phone-only': listPhoneOnly }]" aria-label="Items by day">
@@ -105,7 +105,7 @@
       <p v-if="!b.items.length" class="muted day-empty">Nothing planned</p>
       <ul v-else class="day-items">
         <li v-for="it in b.items" :key="it.key" class="day-card">
-          <span :class="['day-tile', 'tile-' + it.kind]" aria-hidden="true"><svg class="icon day-icon"><use :href="'#i-' + (it.kind === 'flight' ? 'flights' : it.kind === 'excursion' ? 'excursions' : 'lodging')"/></svg></span>
+          <span :class="['day-tile', 'tile-' + it.kind]" aria-hidden="true"><svg class="icon day-icon"><use :href="'#i-' + (it.icon || (it.kind === 'excursion' ? 'excursions' : 'lodging'))"/></svg></span>
           <div class="day-text"><strong>{{ it.title }}</strong><div class="muted">{{ it.sub }}</div></div>
           <span class="person-avatar" :style="avatarStyle(it.uid)" aria-hidden="true">{{ initials(nameOf(it.uid)) }}</span>
         </li>

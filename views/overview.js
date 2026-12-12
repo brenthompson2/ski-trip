@@ -130,7 +130,7 @@ export default {
 
     // Stat tiles. Each opens its page. The Trip countdown is the hero tile above them.
     const tiles = computed(() => [
-      { key: "flights", label: "Flights", value: String(rows.value.length), sub: arrivals.value + " in · " + departures.value + " out", page: "Flights" },
+      { key: "flights", label: "Travel", value: String(rows.value.length), sub: arrivals.value + " in · " + departures.value + " out", page: "Travel" },
       { key: "stays", label: "Stays", value: String(lodging.value.length), sub: lodging.value.length ? "" : "Add a stay", page: "Lodging" },
       { key: "todos", label: "Todos", value: openTodos.value.length + " open", sub: todos.value.length - openTodos.value.length + " done", page: "Todos" },
       { key: "excursions", label: "Excursions", value: String(excursions.value.length), sub: excursionCounts.value.Booked + " booked", page: "Excursions" },
@@ -141,7 +141,7 @@ export default {
     const tripCity = computed(() => ((trip.value && trip.value.location && trip.value.location.name) || "").split(",")[0].trim());
     const clocks = computed(() => worldClocks(tripTz.value, now.value, tripCity.value));
 
-    // Header actions: invites for owners, co-hosts and admins; add flight for anyone who can see the trip.
+    // Header actions: invites for owners, co-hosts and admins; add travel for anyone who can see the trip.
     return {
       trip,
       clocks,

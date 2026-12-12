@@ -22,7 +22,7 @@ export default {
     // What deleting removes, as the sheet lists it.
     const countLines = computed(() => [
       plural(members.value.length, "guest"),
-      `${plural(flights.value.length, "flight")} and ${plural(todos.value.length, "todo")}`,
+      `${plural(flights.value.length, "booking")} and ${plural(todos.value.length, "todo")}`,
       "Lodging, excursions, packing, links and invite codes",
     ]);
 

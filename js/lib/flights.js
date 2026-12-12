@@ -1,5 +1,13 @@
-// Flight helpers for the flights list and grid. Times are compared as instants, so zones line up.
+// Travel helpers for the travel list and grid: flights, trains and cars. Times are compared as instants, so zones line up.
 import { zonedToUtc } from "./time.js";
+
+// The kinds of travel. Items saved before `type` existed are flights.
+export const TYPES = {
+  flight: { label: "Flight", icon: "travel" },
+  train: { label: "Train", icon: "train" },
+  car: { label: "Car", icon: "car" },
+};
+export const typeOf = (f) => (TYPES[f.type] ? f.type : "flight");
 
 // City names for airport codes shown on boarding passes. A code not listed here shows no city.
 // shortcut: a fixed list of the airports this trip has used, add codes as they come up; a city field on the form would cover all airports.
@@ -43,8 +51,12 @@ export function flightRows(flights, members, tripTz) {
     uid: f.uid,
     flight: f,
     direction: f.direction,
-    flightLabel: f.airline + " " + f.flightNumber,
-    search: [f.airline, f.flightNumber, f.fromAirport, f.toAirport].join(" ").toLowerCase(),
+    type: typeOf(f),
+    typeLabel: TYPES[typeOf(f)].label,
+    icon: TYPES[typeOf(f)].icon,
+    flightLabel: [f.airline, f.flightNumber].filter(Boolean).join(" "),
+    details: [f.airline, f.flightNumber, f.seat, f.driver && "Driver: " + f.driver].filter(Boolean).join(" · "),
+    search: [f.airline, f.flightNumber, f.fromAirport, f.toAirport, f.seat, f.driver].join(" ").toLowerCase(),
     route: f.fromAirport + " → " + f.toAirport,
     departMs: zonedToUtc(f.departLocal, f.departTz),
     arriveMs: zonedToUtc(f.arriveLocal, f.arriveTz),
@@ -57,24 +69,27 @@ export function flightRows(flights, members, tripTz) {
 // Keep rows matching all filters:
 //  text: contained in airline, flight number, or airports (case-insensitive)
 //  directions: "arrival" and/or "departure"; an empty list keeps both
+//  types: "flight", "train" and/or "car"; an empty list keeps all
 //  uids: who booked the flight; an empty list keeps everyone
-export function filterFlightRows(rows, { text = "", directions = [], uids = [] } = {}) {
+export function filterFlightRows(rows, { text = "", directions = [], types = [], uids = [] } = {}) {
   const q = text.trim().toLowerCase();
   return rows.filter(
     (r) =>
       (!q || r.search.includes(q)) &&
       (!directions.length || directions.includes(r.direction)) &&
+      (!types.length || types.includes(r.type)) &&
       (!uids.length || uids.includes(r.uid))
   );
 }
 
-// Sort by a column: "direction", "flight", "route", "departs", "arrives", or "booked".
+// Sort by a column: "direction", "type", "details", "route", "departs", "arrives", or "booked".
 // Ties fall back to departure time, so the grid stays in trip order.
 export function sortFlightRows(rows, key, dir) {
   const sign = dir === "desc" ? -1 : 1;
   const compare = {
     direction: (a, b) => a.direction.localeCompare(b.direction),
-    flight: (a, b) => a.flightLabel.localeCompare(b.flightLabel),
+    type: (a, b) => a.type.localeCompare(b.type),
+    details: (a, b) => a.details.localeCompare(b.details),
     route: (a, b) => a.route.localeCompare(b.route),
     departs: (a, b) => a.departMs - b.departMs,
     arrives: (a, b) => a.arriveMs - b.arriveMs,

@@ -124,7 +124,7 @@ export default {
       const base = n + " traveler" + (n === 1 ? "" : "s");
       if (!missingNames.value.length) return base;
       const verb = missingNames.value.length === 1 ? " hasn't" : " haven't";
-      return base + " · " + missingNames.value.join(", ") + verb + " added flights yet";
+      return base + " · " + missingNames.value.join(", ") + verb + " added travel yet";
     });
 
     async function setRole(m, role) {
