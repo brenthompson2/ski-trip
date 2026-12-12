@@ -16,15 +16,15 @@
               <span v-else class="stat-missing">No flights yet · {{ todoCount(m) }} {{ todoCount(m) === 1 ? 'todo' : 'todos' }}</span>
             </div>
             <div class="role-row">
-              <span class="pill">{{ m.role }}</span>
+              <span class="pill">{{ roleLabel(m.role) }}</span>
               <select
                 v-if="canEdit && m.role !== 'owner'"
                 :value="m.role"
                 aria-label="Role"
                 @change="setRole(m, $event.target.value)"
               >
-                <option value="member">member</option>
-                <option value="cohost">cohost</option>
+                <option value="member">Member</option>
+                <option value="cohost">Cohost</option>
               </select>
             </div>
           </div>

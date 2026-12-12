@@ -147,6 +147,8 @@ body {
 }
 .user-name { margin: 0 0 0.5rem; font-weight: 600; color: var(--ink); }
 .user-panel .linklike { color: var(--brand-text); }
+/* A group heading in the account menu: Appearance, Trip settings, Your trips. */
+.menu-heading { margin: 0.7rem 0 0.2rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 
 .danger-btn { border-color: var(--accent); color: var(--accent); }
 .linklike {

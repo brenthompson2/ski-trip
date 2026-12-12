@@ -23,6 +23,9 @@ const { ref, computed, watch, onUnmounted } = Vue;
 const CODE_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 const newCode = () =>
   Array.from({ length: 8 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
+// Role names as the guests page shows them.
+const ROLE_LABEL = { owner: "Owner", cohost: "Cohost", member: "Member" };
+const roleLabel = (role) => ROLE_LABEL[role] || role;
 const shortCode = (id) => (id.length === 8 ? id.slice(0, 4) + "-" + id.slice(4) : id);
 // Newest first. An invite still being written has no time yet, so it counts as newest.
 const newestMs = (i) => (i.createdAt ? i.createdAt.toMillis() : Infinity);
@@ -178,6 +181,7 @@ export default {
       canEdit,
       avatarStyle,
       initials,
+      roleLabel,
       otherMembers,
       transferTo,
       transferOwnership,
