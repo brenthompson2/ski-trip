@@ -46,7 +46,7 @@
     <h3>Invite code</h3>
     <template v-if="currentInvite">
       <code class="invite-code">{{ inviteCodeText }}</code>
-      <div class="meta">{{ createdText }} · Share it to add guests</div>
+      <div class="meta">{{ createdText }}</div>
       <div class="invite-actions">
         <button type="button" class="add-btn" @click="copyCode">{{ copied ? 'Copied' : 'Copy' }}</button>
         <button type="button" class="add-btn secondary" @click="refreshInvite">Refresh</button>
