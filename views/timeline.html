@@ -105,7 +105,7 @@
       <p v-if="!b.items.length" class="muted day-empty">Nothing planned</p>
       <ul v-else class="day-items">
         <li v-for="it in b.items" :key="it.key" class="day-card">
-          <svg class="day-icon" aria-hidden="true"><use :href="'#i-' + (it.kind === 'flight' ? 'flights' : it.kind === 'excursion' ? 'excursions' : 'lodging')"/></svg>
+          <span :class="['day-tile', 'tile-' + it.kind]" aria-hidden="true"><svg class="icon day-icon"><use :href="'#i-' + (it.kind === 'flight' ? 'flights' : it.kind === 'excursion' ? 'excursions' : 'lodging')"/></svg></span>
           <div class="day-text"><strong>{{ it.title }}</strong><div class="muted">{{ it.sub }}</div></div>
           <span class="person-avatar" :style="avatarStyle(it.uid)" aria-hidden="true">{{ initials(nameOf(it.uid)) }}</span>
         </li>
