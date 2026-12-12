@@ -207,10 +207,20 @@ export default {
 
     // An end is shown when it is on another day, or has a time; a single-day excursion without one shows none.
     const showEnd = (e) => !!e.endLocal && (e.endLocal.slice(0, 10) !== e.startLocal.slice(0, 10) || e.endLocal.includes("T"));
+    // A one-day excursion has no end day, so its card shows the day once, with the time range.
+    const oneDay = (e) => !e.endLocal || e.endLocal.slice(0, 10) === e.startLocal.slice(0, 10);
+    const timeRange = (e) => {
+      const tz = e.tz || defaultTz();
+      let s = timeOf(e.startLocal, tz, tripTz.value);
+      if (e.endLocal && e.endLocal.includes("T")) s += " – " + timeOf(e.endLocal, tz, tripTz.value);
+      return s;
+    };
 
     return {
       excursions,
       showEnd,
+      oneDay,
+      timeRange,
       visible,
       counts,
       guestCounts,
