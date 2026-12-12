@@ -6,6 +6,7 @@ const { ref } = Vue;
 const addChoices = [
   { label: "Add a flight", segment: "Flights" },
   { label: "Add a stay", segment: "Lodging" },
+  { label: "Add an excursion", segment: "Excursions" },
 ];
 
 // Segments: the component each one shows, and the label on the button.
@@ -33,7 +34,7 @@ export default {
     const choose = (name) => {
       segment.value = name;
       addOpen.value = false;
-      if (name === "Flights" || name === "Lodging") addReq.value = { segment: name, seq: ++addCounter };
+      if (name === "Flights" || name === "Lodging" || name === "Excursions") addReq.value = { segment: name, seq: ++addCounter };
     };
     return { segments, segment, addChoices, addOpen, addReq, choose };
   },

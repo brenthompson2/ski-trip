@@ -74,6 +74,7 @@ const flights = ref([]);
 const lodging = ref([]);
 const links = ref([]);
 const todos = ref([]);
+const excursions = ref([]);
 const dataError = ref("");
 // True once the selected trip's read has answered (with data or a denial), so non-members don't see a flash of the join form.
 const tripLoaded = ref(false);
@@ -164,6 +165,7 @@ function attachTrip() {
   lodging.value = [];
   links.value = [];
   todos.value = [];
+  excursions.value = [];
   dataError.value = "";
   tripLoaded.value = false;
   if (!user.value) return;
@@ -197,7 +199,8 @@ function attachTrip() {
     listen(collection(db, "trips", id, "flights"), flights),
     listen(collection(db, "trips", id, "lodging"), lodging),
     listen(collection(db, "trips", id, "links"), links),
-    listen(collection(db, "trips", id, "todos"), todos)
+    listen(collection(db, "trips", id, "todos"), todos),
+    listen(collection(db, "trips", id, "excursions"), excursions)
   );
 }
 
@@ -316,6 +319,7 @@ export const store = {
   lodging,
   links,
   todos,
+  excursions,
   dataError,
   tripLoaded,
   membershipsLoaded,
