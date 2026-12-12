@@ -139,7 +139,7 @@
           <span v-if="cityOf(f.fromAirport)" class="bp-city">{{ cityOf(f.fromAirport) }}</span>
           <span class="bp-time">{{ dayOf(f.departLocal) }} · {{ timeOf(f.departLocal, f.departTz, tripTz) }}</span>
         </div>
-        <div class="bp-track" aria-hidden="true"><svg class="bp-plane"><use :href="'#i-' + types[typeOf(f)].icon"/></svg></div>
+        <div class="bp-track" aria-hidden="true"><svg :class="['bp-plane', { 'bp-level': typeOf(f) !== 'flight' }]"><use :href="'#i-' + types[typeOf(f)].icon"/></svg></div>
         <div class="bp-end bp-to">
           <span class="bp-code">{{ f.toAirport }}</span>
           <span v-if="cityOf(f.toAirport)" class="bp-city">{{ cityOf(f.toAirport) }}</span>
