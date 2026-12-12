@@ -1,91 +1,89 @@
 <p class="muted count-line">{{ countLine }}</p>
 <p v-if="adminError" class="error">{{ adminError }}</p>
 
-<div class="guests-cols">
-  <div class="guests-main">
-    <section class="guests-chart">
-      <Timeline show="headcount" :guests-link="false" />
-    </section>
+<div class="guests-layout">
+  <section class="guests-chart">
+    <Timeline show="headcount" :guests-link="false" />
+  </section>
 
-    <section class="guests-people">
-      <h3>Travelers</h3>
-      <div class="traveler-grid">
-        <article v-for="m in members" :key="m.id" class="traveler-card">
-          <div class="traveler-top">
-            <span class="person-avatar" :style="avatarStyle(m.id)" aria-hidden="true">{{ initials(m.displayName) }}</span>
-            <div class="member-info">
-              <strong>{{ m.displayName }}</strong><span v-if="m.id === myUid" class="you">(you)</span>
-              <div class="meta traveler-stats">
-                <span v-if="flightCount(m)">{{ flightCount(m) }} {{ flightCount(m) === 1 ? 'flight' : 'flights' }} · {{ todoCount(m) }} {{ todoCount(m) === 1 ? 'todo' : 'todos' }}</span>
-                <span v-else class="stat-missing">No flights yet · {{ todoCount(m) }} {{ todoCount(m) === 1 ? 'todo' : 'todos' }}</span>
-              </div>
-            </div>
-            <div v-if="canEdit && m.role !== 'owner' && m.id !== myUid" class="entry-actions">
-              <button type="button" class="icon-btn danger desktop-only" title="Remove" aria-label="Remove guest" @click="removeGuest(m)"><svg class="icon"><use href="#i-trash"/></svg></button>
-              <button type="button" class="text-btn danger phone-only" @click="removeGuest(m)">Remove</button>
+  <section class="guests-people">
+    <h3>Travelers</h3>
+    <div class="traveler-grid">
+      <article v-for="m in members" :key="m.id" class="traveler-card">
+        <div class="traveler-top">
+          <span class="person-avatar" :style="avatarStyle(m.id)" aria-hidden="true">{{ initials(m.displayName) }}</span>
+          <div class="member-info">
+            <strong>{{ m.displayName }}</strong><span v-if="m.id === myUid" class="you">(you)</span>
+            <div class="meta traveler-stats">
+              <span v-if="flightCount(m)">{{ flightCount(m) }} {{ flightCount(m) === 1 ? 'flight' : 'flights' }} · {{ todoCount(m) }} {{ todoCount(m) === 1 ? 'todo' : 'todos' }}</span>
+              <span v-else class="stat-missing">No flights yet · {{ todoCount(m) }} {{ todoCount(m) === 1 ? 'todo' : 'todos' }}</span>
             </div>
           </div>
-          <div class="role-row">
-            <span :class="['role-pill', 'role-' + m.role]">{{ roleLabel(m.role) }}</span>
-            <select
-              v-if="canEdit && m.role !== 'owner'"
-              :value="m.role"
-              aria-label="Role"
-              @change="setRole(m, $event.target.value)"
-            >
-              <option value="member">Member</option>
-              <option value="cohost">Cohost</option>
-            </select>
+          <div v-if="canEdit && m.role !== 'owner' && m.id !== myUid" class="entry-actions">
+            <button type="button" class="icon-btn danger desktop-only" title="Remove" aria-label="Remove guest" @click="removeGuest(m)"><svg class="icon"><use href="#i-trash"/></svg></button>
+            <button type="button" class="text-btn danger phone-only" @click="removeGuest(m)">Remove</button>
           </div>
-        </article>
+        </div>
+        <div class="role-row">
+          <span :class="['role-pill', 'role-' + m.role]">{{ roleLabel(m.role) }}</span>
+          <select
+            v-if="canEdit && m.role !== 'owner'"
+            :value="m.role"
+            aria-label="Role"
+            @change="setRole(m, $event.target.value)"
+          >
+            <option value="member">Member</option>
+            <option value="cohost">Cohost</option>
+          </select>
+        </div>
+      </article>
+    </div>
+    <p v-if="!members.length" class="muted">No members yet.</p>
+  </section>
+
+  <section v-if="canEdit" id="invite-card" class="guest-card invite-card">
+    <h3>Invite code</h3>
+    <template v-if="currentInvite">
+      <code class="invite-code">{{ inviteCodeText }}</code>
+      <div class="meta">{{ createdText }} · Share it to add guests</div>
+      <div class="invite-actions">
+        <button type="button" class="add-btn" @click="copyCode">{{ copied ? 'Copied' : 'Copy' }}</button>
+        <button type="button" class="add-btn secondary" @click="refreshInvite">Refresh</button>
       </div>
-      <p v-if="!members.length" class="muted">No members yet.</p>
-    </section>
-
-    <section v-if="members.length && days.length" class="guest-days-section">
-      <h3>Guest by day</h3>
-      <div class="guest-days" :style="{ '--days': dayHeads.length }">
-        <div class="guest-days-row guest-days-head">
-          <span class="guest-days-name muted">Guest</span>
-          <span v-for="d in dayHeads" :key="d.date" class="guest-day-head">{{ d.head }}</span>
-        </div>
-        <div v-for="r in guestRows" :key="r.id" class="guest-days-row">
-          <span class="guest-days-name">
-            <strong>{{ r.name }}</strong>
-            <span class="meta">{{ r.line }}</span>
-          </span>
-          <span v-for="(c, i) in r.cells" :key="c.date" :class="['guest-cell', 'cell-' + c.kind]" :aria-label="dayHeads[i].head + ': ' + c.kind">
-            <template v-if="c.kind === 'arr'">Arr</template>
-            <template v-else-if="c.kind === 'dep'">Dep</template>
-            <svg v-else-if="c.kind === 'in'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-            <template v-else>–</template>
-          </span>
-        </div>
+    </template>
+    <template v-else>
+      <p class="muted">No invite code yet.</p>
+      <div class="invite-actions">
+        <button type="button" class="add-btn" @click="refreshInvite">Make code</button>
       </div>
-    </section>
-  </div>
+    </template>
+    <p class="muted">Refresh makes a new code. The old one stops working.</p>
+    <p v-if="inviteError" class="error">{{ inviteError }}</p>
+  </section>
 
-  <aside class="guests-side">
-    <section v-if="canEdit" id="invite-card" class="guest-card">
-      <h3>Invite code</h3>
-      <template v-if="currentInvite">
-        <code class="invite-code">{{ inviteCodeText }}</code>
-        <div class="meta">{{ createdText }} · Share it to add guests</div>
-        <div class="invite-actions">
-          <button type="button" class="add-btn" @click="copyCode">{{ copied ? 'Copied' : 'Copy' }}</button>
-          <button type="button" class="add-btn secondary" @click="refreshInvite">Refresh</button>
-        </div>
-      </template>
-      <template v-else>
-        <p class="muted">No invite code yet.</p>
-        <div class="invite-actions">
-          <button type="button" class="add-btn" @click="refreshInvite">Make code</button>
-        </div>
-      </template>
-      <p class="muted">Refresh makes a new code. The old one stops working.</p>
-      <p v-if="inviteError" class="error">{{ inviteError }}</p>
-    </section>
+  <section v-if="members.length && days.length" class="guest-days-section">
+    <h3>Guest by day</h3>
+    <div class="guest-days" :style="{ '--days': dayHeads.length }">
+      <div class="guest-days-row guest-days-head">
+        <span class="guest-days-name muted">Guest</span>
+        <span v-for="d in dayHeads" :key="d.date" class="guest-day-head">{{ d.head }}</span>
+      </div>
+      <div v-for="r in guestRows" :key="r.id" class="guest-days-row">
+        <span class="guest-days-name">
+          <strong>{{ r.name }}</strong>
+          <span class="meta">{{ r.line }}</span>
+        </span>
+        <span v-for="(c, i) in r.cells" :key="c.date" :class="['guest-cell', 'cell-' + c.kind]" :aria-label="dayHeads[i].head + ': ' + c.kind">
+          <template v-if="c.kind === 'arr'">Arr</template>
+          <template v-else-if="c.kind === 'dep'">Dep</template>
+          <svg v-else-if="c.kind === 'in'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <template v-else>–</template>
+        </span>
+      </div>
+    </div>
+  </section>
 
+  <div class="guests-actions">
     <section v-if="isOwner || isAdmin" class="guest-card">
       <h3>Ownership</h3>
       <p class="muted">Hand the trip to another guest.<span v-if="isOwner"> You'll become a regular member.</span></p>
@@ -108,5 +106,5 @@
       </label>
       <div class="actions"><button type="button" class="danger-btn" :disabled="isOwner || !canLeave()" @click="leaveTrip">Leave trip</button></div>
     </section>
-  </aside>
+  </div>
 </div>
