@@ -1,7 +1,8 @@
 // Timeline: the travel timeline. Flights and stays are laid out per member on a shared day axis.
 // Not a tab of its own. The Overview page shows it.
 import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
-import { stayLocalForTimeline, stayText, guestsOf, checkInZone, checkOutZone } from "../js/lib/lodging.js";
+import { stayLocalForTimeline, stayText, guestsOf, checkInZone, checkOutZone, nightsOf } from "../js/lib/lodging.js";
+import { dayOf, timeOf } from "../js/lib/flights.js";
 import { dayLabel } from "../js/store.js";
 import { initials, avatarStyle } from "../js/lib/people.js";
 import { excursionSpan, statusOf } from "../js/lib/excursions.js";
@@ -120,6 +121,47 @@ export default {
     });
 
     const selectItem = (it) => (selected.value = it);
+
+    // The details dialog for the selected item: a tag, a title, labelled rows, and everyone it involves.
+    const detail = computed(() => {
+      const s = selected.value;
+      if (!s) return null;
+      const d = s.data;
+      const people = (ids) => ids.map((id) => ({ id, name: nameOf(id) }));
+      const tz = tripTz.value;
+      if (s.kind === "flight") {
+        const rows = [
+          { label: "Departs", value: dayOf(d.departLocal) + " · " + timeOf(d.departLocal, d.departTz, "") },
+          { label: "Arrives", value: dayOf(d.arriveLocal) + " · " + timeOf(d.arriveLocal, d.arriveTz, "") },
+          { label: "Flight", value: [d.airline, d.flightNumber].filter(Boolean).join(" ") + " · " + d.fromAirport + " → " + d.toAirport },
+        ];
+        if (d.confirmation && d.uid === myUid.value) rows.push({ label: "Confirmation", value: d.confirmation });
+        return { tag: "Flight", title: d.flightNumber, rows, people: people([d.uid]), peopleLabel: "Traveler" };
+      }
+      if (s.kind === "excursion") {
+        const { tz: ownTz } = excursionSpan(d, tz);
+        const timed = d.startLocal.includes("T");
+        let when = dayOf(d.startLocal) + (timed ? " · " + timeOf(d.startLocal, ownTz, tz) : "");
+        if (d.endLocal) {
+          const endPart = [d.endLocal.slice(0, 10) === d.startLocal.slice(0, 10) ? "" : dayOf(d.endLocal),
+            d.endLocal.includes("T") ? timeOf(d.endLocal, ownTz, tz) : ""].filter(Boolean).join(" · ");
+          if (endPart) when += " → " + endPart;
+        }
+        const rows = [{ label: "When", value: when }];
+        if (d.place) rows.push({ label: "Where", value: d.place });
+        return { tag: "Excursion", title: d.title, rows, status: statusOf(d), people: people(guestsOf(d)), peopleLabel: "Who's going", note: d.notes };
+      }
+      // A stay.
+      const inTz = checkInZone(d, tz);
+      const outTz = checkOutZone(d, tz);
+      const rows = [];
+      if (d.checkInLocal) rows.push({ label: "Check in", value: dayOf(d.checkInLocal) + (d.checkInLocal.includes("T") ? " · " + timeOf(d.checkInLocal, inTz, tz) : "") });
+      if (d.checkOutLocal) rows.push({ label: "Check out", value: dayOf(d.checkOutLocal) + (d.checkOutLocal.includes("T") ? " · " + timeOf(d.checkOutLocal, outTz, tz) : "") });
+      const nights = nightsOf(d);
+      if (nights) rows.push({ label: "Nights", value: nights + (nights === 1 ? " night" : " nights") });
+      if (d.address) rows.push({ label: "Address", value: d.address });
+      return { tag: "Stay", title: d.propertyName, rows, people: people(guestsOf(d)), peopleLabel: "Who's staying", note: d.notes };
+    });
 
     // Every day the trip covers: the trip dates, widened to any flight or stay outside them.
     // The headcount and the day list both use it.
@@ -337,6 +379,7 @@ export default {
       LABEL_PX,
       dayLabel,
       selected,
+      detail,
       selectItem,
       myUid,
       nameOf,

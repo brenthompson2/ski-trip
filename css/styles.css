@@ -738,22 +738,22 @@ body {
 .swatch.lodging { background: var(--support-fill); border-radius: 3px; }
 .swatch.excursion { background: var(--surface); border: 1.5px solid var(--brand-text); border-radius: 999px; }
 
-.sheet-backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--overlay) 45%, transparent); z-index: 10; }
-.sheet {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-height: 60vh;
-  overflow-y: auto;
-  background: var(--surface);
-  color: var(--ink);
-  border-radius: 14px 14px 0 0;
-  padding: 1rem;
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.15);
-  z-index: 11; /* above the sticky timeline labels (z-index 2) */
+/* Timeline details: a tag, the title, labelled rows, the status, and everyone involved. */
+.detail { max-height: 85vh; overflow-y: auto; }
+.detail-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.detail-tag {
+  padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--brand-tint); color: var(--brand-text);
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
 }
-.sheet p { margin: 0.4rem 0; }
+.detail-title { margin: 0.6rem 0 0.4rem; font-size: 1.3rem; color: var(--brand-text); }
+.detail-status { margin: 0 0 0.6rem; }
+.detail-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 0.9rem; margin: 0.4rem 0 0.8rem; font-size: 0.95rem; }
+.detail-rows dt { color: var(--muted); }
+.detail-rows dd { margin: 0; }
+.detail-label { display: block; margin-bottom: 0.3rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.detail-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+.detail-list li { display: flex; align-items: center; gap: 0.5rem; }
+.detail-note { margin: 0.8rem 0 0; font-size: 0.9rem; color: var(--ink-2); }
 
 .role {
   font-size: 0.8rem;

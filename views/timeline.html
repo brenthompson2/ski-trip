@@ -114,21 +114,32 @@
   </template>
 </section>
 
-<div v-if="selected" class="sheet-backdrop" @click="selected = null"></div>
-<div v-if="selected" class="sheet" role="dialog" aria-label="Details">
-  <div class="actions">
-    <strong>{{ selected.label }}</strong>
-    <button type="button" @click="selected = null">Close</button>
+<!-- Details for the item tapped on the chart: a dialog on wide screens, a bottom sheet on phones. Escape closes it. -->
+<div v-if="detail" class="dialog-backdrop" @click.self="selected = null">
+  <div class="dialog detail" role="dialog" :aria-label="detail.tag + ': ' + detail.title">
+    <div class="detail-head">
+      <span class="detail-tag">{{ detail.tag }}</span>
+      <button type="button" class="icon-btn" aria-label="Close" @click="selected = null">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <h4 class="detail-title">{{ detail.title }}</h4>
+    <p v-if="detail.status" class="detail-status"><span :class="['status-pill', 'status-' + detail.status.toLowerCase()]">{{ detail.status }}</span></p>
+    <dl class="detail-rows">
+      <template v-for="r in detail.rows" :key="r.label">
+        <dt>{{ r.label }}</dt>
+        <dd>{{ r.value }}</dd>
+      </template>
+    </dl>
+    <div class="detail-people">
+      <span class="detail-label">{{ detail.peopleLabel }}</span>
+      <ul class="detail-list">
+        <li v-for="p in detail.people" :key="p.id">
+          <span class="person-avatar" :style="avatarStyle(p.id)" aria-hidden="true">{{ initials(p.name) }}</span>
+          {{ p.name }}
+        </li>
+      </ul>
+    </div>
+    <p v-if="detail.note" class="detail-note">{{ detail.note }}</p>
   </div>
-  <p class="meta">{{ selected.when }}</p>
-  <p>{{ nameOf(selected.uid) }}</p>
-  <template v-if="selected.kind === 'flight'">
-    <p>{{ selected.data.airline }} {{ selected.data.flightNumber }} · {{ selected.data.fromAirport }} → {{ selected.data.toAirport }}</p>
-    <p v-if="selected.data.confirmation && selected.data.uid === myUid">Confirmation {{ selected.data.confirmation }}</p>
-  </template>
-  <template v-else-if="selected.kind === 'excursion'">
-    <p>{{ statusOf(selected.data) }}<template v-if="selected.data.place"> · {{ selected.data.place }}</template></p>
-    <p v-if="selected.data.notes">{{ selected.data.notes }}</p>
-  </template>
-  <p v-else-if="selected.data.address">{{ selected.data.address }}</p>
 </div>
