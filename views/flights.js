@@ -70,7 +70,11 @@ export default {
     // Filters: direction, guests, and a text search. They all apply together.
     const flightTextFilter = ref("");
     const flightDirFilter = ref([]);
-    const flightUserFilter = ref([]);
+    // Unset means "me" (the default); a picked list replaces it, and an empty list shows everyone.
+    const flightUserFilter = ref(null);
+    const personFilter = computed(() =>
+      flightUserFilter.value ?? (members.value.some((m) => m.id === myUid.value) ? [myUid.value] : [])
+    );
     const flightTypeFilter = ref([]);
     const flightFiltersOpen = ref(false);
     const flightSort = ref({ key: "departs", dir: "asc" });
@@ -80,7 +84,7 @@ export default {
         text: flightTextFilter.value,
         directions: flightDirFilter.value,
         types: flightTypeFilter.value,
-        uids: flightUserFilter.value,
+        uids: personFilter.value,
       })
     );
 
@@ -147,7 +151,7 @@ export default {
     };
     const toggleType = (key) => (flightTypeFilter.value = toggleIn(flightTypeFilter.value, key));
     function toggleUser(uid) {
-      flightUserFilter.value = toggleIn(flightUserFilter.value, uid);
+      flightUserFilter.value = toggleIn(personFilter.value, uid);
     }
 
     function editFlight(f) {
@@ -239,7 +243,7 @@ export default {
       flightTextFilter,
       flightDirFilter,
       flightTypeFilter,
-      flightUserFilter,
+      personFilter,
       typeChips,
       fieldSet,
       toggleType,
