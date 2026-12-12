@@ -14,6 +14,16 @@
     ></span>
   </div>
   <p v-for="g in nights.gaps" :key="g.key" class="nights-gap">{{ g.label }}</p>
+  <!-- Wide screens: each traveler's own nights, as in the mockup. -->
+  <div v-if="nights.guests.length" class="guest-nights">
+    <div v-for="g in nights.guests" :key="g.key" class="guest-night-row">
+      <span class="guest-night-name">{{ g.name }}</span>
+      <span class="nights-bar guest-night-bar" role="img" :aria-label="g.name + ': ' + g.count + ' nights'">
+        <span v-for="c in g.cells" :key="c.date" :class="['night', { covered: c.covered }]"></span>
+      </span>
+      <span class="guest-night-count">{{ g.count }} {{ g.count === 1 ? 'night' : 'nights' }}</span>
+    </div>
+  </div>
 </section>
 <p v-else-if="nightsNeedDates" class="muted">Set the trip dates to see which nights are covered.</p>
 
@@ -72,8 +82,12 @@
         </select>
       </label>
       <div class="chip-group">
-        <span class="chip-label">Guests sleeping here</span>
-        <div class="chip-row" role="group" aria-label="Guests sleeping here">
+        <div class="chip-head">
+          <span class="chip-label">Who is staying</span>
+          <span class="muted">{{ lodgingForm.guestUids.length }} of {{ members.length }} guests</span>
+          <button type="button" class="linklike" :disabled="allGuestsSelected" @click="selectAllGuests">Select all</button>
+        </div>
+        <div class="chip-row" role="group" aria-label="Who is staying">
           <button
             v-for="m in members"
             :key="m.id"
@@ -108,20 +122,6 @@
         </p>
       </div>
       <div class="stay-actions">
-        <div class="guest-wrap">
-          <button
-            type="button"
-            class="icon-btn"
-            :aria-label="'Guests: ' + guestsOf(l).map((g) => nameOf(g)).join(', ')"
-            :aria-expanded="shownGuests === l.id ? 'true' : 'false'"
-            @pointerenter="hoverGuests(l.id, $event)"
-            @pointerleave="leaveGuests($event)"
-            @click="tapGuests(l.id)"
-          ><svg class="icon"><use href="#i-guests"/></svg><span class="guest-count" aria-hidden="true">{{ guestsOf(l).length }}</span></button>
-          <div v-if="shownGuests === l.id" class="guest-pop" role="status">
-            <div v-for="g in guestsOf(l)" :key="g">{{ nameOf(g) }}</div>
-          </div>
-        </div>
         <template v-if="canManage(l)">
           <button type="button" class="icon-btn" title="Edit" aria-label="Edit stay" @click="editLodging(l)"><svg class="icon"><use href="#i-edit"/></svg></button>
           <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete stay" @click="removeLodging(l)"><svg class="icon"><use href="#i-trash"/></svg></button>
@@ -139,6 +139,12 @@
         <strong>{{ dayOf(l.checkOutLocal) }}<template v-if="l.checkOutLocal.includes('T')"> · {{ timeOf(l.checkOutLocal, checkOutZone(l, defaultTz()), checkOutZone(l, defaultTz())) }}</template></strong>
         <span class="stay-zone">{{ checkOutZone(l, defaultTz()) }}</span>
       </div>
+    </div>
+    <div class="stay-guests">
+      <span class="stay-avatars" aria-hidden="true">
+        <span v-for="g in guestsOf(l)" :key="g" class="stay-avatar" :style="avatarStyle(g)">{{ initials(nameOf(g)) }}</span>
+      </span>
+      <span class="stay-guest-line">{{ guestLine(l) }}</span>
     </div>
     <p v-if="l.notes" class="stay-notes">{{ l.notes }}</p>
   </li>

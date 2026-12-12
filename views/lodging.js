@@ -5,6 +5,7 @@ import { reportSaveError } from "../js/status.js";
 import { zonedToUtc, addDays } from "../js/lib/time.js";
 import { stayTz, stayText, guestsOf, checkInZone, checkOutZone, nightsOf, zoneAbbr, shortRange } from "../js/lib/lodging.js";
 import { dayOf, timeOf } from "../js/lib/flights.js";
+import { avatarStyle, initials } from "../js/lib/people.js";
 import {
   addDoc,
   collection,
@@ -14,7 +15,7 @@ import {
   updateDoc,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const { ref, computed, watch, onMounted, onUnmounted } = Vue;
+const { ref, computed, watch } = Vue;
 
 // The last add request this page answered. Kept outside setup so switching Trip segments does not reopen the form.
 let lastAddRequest = 0;
@@ -115,8 +116,25 @@ export default {
         }
         run.to = d.date;
       }
+      // One row per traveler: the nights they sleep at a stay, and how many.
+      const guests = members.value.map((m) => {
+        const cells = days.map((d) => ({
+          date: d.date,
+          covered: lodging.value.some(
+            (l) => l.checkInLocal && l.checkOutLocal && guestsOf(l).includes(m.id) &&
+              l.checkInLocal.slice(0, 10) <= d.date && d.date < l.checkOutLocal.slice(0, 10)
+          ),
+        }));
+        return {
+          key: m.id,
+          name: (m.displayName || "Member").split(" ")[0],
+          cells,
+          count: cells.filter((c) => c.covered).length,
+        };
+      });
       return {
         days,
+        guests,
         count: days.filter((d) => d.covered).length,
         total: days.length,
         rangeLabel: shortRange(days[0].date, days.at(-1).date),
@@ -150,32 +168,23 @@ export default {
       lodgingError.value = "";
       lodgingFieldErrors.value = {};
     }
-    // The guest names on a stay: shown on hover (mouse), kept open by a tap, closed by a second tap or a tap elsewhere.
-    const pinnedGuests = ref("");
-    const hoverGuestsId = ref("");
-    const shownGuests = computed(() => pinnedGuests.value || hoverGuestsId.value);
-    const hoverGuests = (id, e) => {
-      if (e.pointerType === "mouse") hoverGuestsId.value = id;
-    };
-    const leaveGuests = (e) => {
-      if (e.pointerType === "mouse") hoverGuestsId.value = "";
-    };
-    const tapGuests = (id) => {
-      pinnedGuests.value = pinnedGuests.value === id ? "" : id;
-      hoverGuestsId.value = "";
-    };
-    const closeGuestsOutside = (e) => {
-      if (e.target.closest && e.target.closest(".guest-wrap")) return;
-      pinnedGuests.value = "";
-      hoverGuestsId.value = "";
-    };
-    onMounted(() => document.addEventListener("click", closeGuestsOutside));
-    onUnmounted(() => document.removeEventListener("click", closeGuestsOutside));
-
     function toggleGuest(uid) {
       const ids = lodgingForm.value.guestUids;
       lodgingForm.value.guestUids = ids.includes(uid) ? ids.filter((id) => id !== uid) : [...ids, uid];
     }
+    // "Select all" in the stay form: every member of the trip sleeps here.
+    const allGuestsSelected = computed(
+      () => members.value.length > 0 && members.value.every((m) => lodgingForm.value.guestUids.includes(m.id))
+    );
+    function selectAllGuests() {
+      lodgingForm.value.guestUids = members.value.map((m) => m.id);
+    }
+    // The line under a stay's avatars: "All 3 guests" when everyone is in, otherwise the names.
+    const guestLine = (stay) => {
+      const ids = guestsOf(stay);
+      if (members.value.length > 0 && ids.length === members.value.length) return "All " + ids.length + " guests";
+      return ids.map((id) => nameOf(id)).join(", ");
+    };
     async function saveLodging() {
       const f = lodgingForm.value;
       const errors = {};
@@ -240,10 +249,11 @@ export default {
       timeZones: TIME_ZONES,
       checkInZone,
       checkOutZone,
-      shownGuests,
-      hoverGuests,
-      leaveGuests,
-      tapGuests,
+      allGuestsSelected,
+      selectAllGuests,
+      guestLine,
+      avatarStyle,
+      initials,
       nightsOf,
       zoneAbbr,
       dayOf,
