@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="Trips by BT" width="280">
+</p>
+
 # Trips by BT
 
 Website for planning trips
