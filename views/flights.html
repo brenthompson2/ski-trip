@@ -57,8 +57,16 @@
         <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
       </select>
     </label>
-    <label>Arrives (local time)
-      <input type="datetime-local" v-model="flightForm.arriveLocal">
+    <label class="inline"><input type="checkbox" v-model="flightForm.multiDay"> Multi-day (arrives on another day)</label>
+    <div class="dates">
+      <label v-if="flightForm.multiDay">Arrival date
+        <input type="date" v-model="flightForm.arriveDate" aria-label="Arrival date">
+      </label>
+      <label>Arrival time (local)
+        <input type="time" v-model="flightForm.arriveTime" aria-label="Arrival time">
+      </label>
+    </div>
+    <label>Arrival time zone
       <select v-model="flightForm.arriveTz" aria-label="Arrival time zone">
         <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
       </select>

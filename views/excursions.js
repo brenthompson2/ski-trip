@@ -26,6 +26,8 @@ const emptyExcursion = (tz) => ({
   place: "",
   startDate: "",
   startTime: "",
+  // A single-day excursion ends on its start date; multiDay turns on a separate end date.
+  multiDay: false,
   endDate: "",
   endTime: "",
   tz,
@@ -96,7 +98,8 @@ export default {
         place: e.place || "",
         startDate,
         startTime,
-        endDate,
+        multiDay: !!endDate && endDate !== startDate,
+        endDate: endDate || "",
         endTime,
         tz: e.tz || defaultTz(),
         status: statusOf(e),
@@ -134,7 +137,9 @@ export default {
       const errors = {};
       if (!f.title.trim()) errors.title = "Enter a name for this excursion.";
       if (!f.startDate) errors.startDate = "Pick a date.";
-      if (f.endDate && f.startDate && f.endDate < f.startDate) errors.endDate = "The end can't be before the start.";
+      if (f.multiDay && !f.endDate) errors.endDate = "Pick an end date, or untick multi-day.";
+      if (f.multiDay && f.endDate && f.startDate && f.endDate < f.startDate) errors.endDate = "The end can't be before the start.";
+      if (!f.multiDay && f.startTime && f.endTime && f.endTime <= f.startTime) errors.endTime = "The end time must be after the start.";
       if (!f.guestUids.length) errors.guests = "Pick at least one person.";
       fieldErrors.value = errors;
       if (Object.keys(errors).length) return;
@@ -142,7 +147,8 @@ export default {
         title: f.title.trim(),
         place: f.place.trim(),
         startLocal: joinLocal(f.startDate, f.startTime),
-        endLocal: joinLocal(f.endDate, f.endTime),
+        // A single-day excursion keeps the start date as its end, so the timeline gives it the default 09:00 to 17:00.
+        endLocal: joinLocal(f.multiDay ? f.endDate : f.startDate, f.endTime),
         tz: f.tz,
         status: f.status,
         guestUids: f.guestUids,
@@ -174,8 +180,12 @@ export default {
       }
     }
 
+    // An end is shown when it is on another day, or has a time; a single-day excursion without one shows none.
+    const showEnd = (e) => !!e.endLocal && (e.endLocal.slice(0, 10) !== e.startLocal.slice(0, 10) || e.endLocal.includes("T"));
+
     return {
       excursions,
+      showEnd,
       visible,
       counts,
       filtering,

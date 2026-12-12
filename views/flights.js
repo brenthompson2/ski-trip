@@ -28,7 +28,10 @@ const emptyFlight = () => ({
   toAirport: "",
   departLocal: "",
   departTz: "America/Los_Angeles",
-  arriveLocal: "",
+  // The arrival is a time on the departure day, unless multiDay is set; then arriveDate says which day.
+  multiDay: false,
+  arriveDate: "",
+  arriveTime: "",
   arriveTz: "Asia/Tokyo",
   seat: "",
   driver: "",
@@ -146,8 +149,17 @@ export default {
 
     function editFlight(f) {
       editingFlightId.value = f.id;
-      const { id, uid, createdAt, updatedAt, ...stored } = f;
-      flightForm.value = { ...emptyFlight(), ...stored, type: typeOf(f), guestUids: guestsOf(f) };
+      const { id, uid, createdAt, updatedAt, arriveLocal, ...stored } = f;
+      const arriveDate = (arriveLocal || "").slice(0, 10);
+      flightForm.value = {
+        ...emptyFlight(),
+        ...stored,
+        type: typeOf(f),
+        guestUids: guestsOf(f),
+        multiDay: arriveDate !== (f.departLocal || "").slice(0, 10),
+        arriveDate,
+        arriveTime: (arriveLocal || "").slice(11, 16),
+      };
       flightError.value = "";
     }
     function cancelFlightEdit() {
@@ -169,12 +181,14 @@ export default {
     // Inside Plan (phones) the Plan + menu is the add button, so this page hides its own header row.
     const embedded = props.addRequest !== undefined;
     async function saveFlight() {
-      const need = ["airline", "fromAirport", "toAirport", "departLocal", "arriveLocal"];
+      const need = ["airline", "fromAirport", "toAirport", "departLocal", "arriveTime"];
+      if (flightForm.value.multiDay) need.push("arriveDate");
       if (fieldSet.value.numberRequired) need.push("flightNumber");
       flightError.value = missing(flightForm.value, need);
       if (!flightError.value && !flightForm.value.guestUids.length) flightError.value = "Pick at least one traveler.";
       if (flightError.value) return;
-      const f = flightForm.value;
+      const { multiDay, arriveDate, arriveTime, ...f } = flightForm.value;
+      f.arriveLocal = (multiDay ? arriveDate : f.departLocal.slice(0, 10)) + "T" + arriveTime;
       if (zonedToUtc(f.arriveLocal, f.arriveTz) <= zonedToUtc(f.departLocal, f.departTz)) {
         return (flightError.value = "Arrival must be after departure (check each time zone).");
       }

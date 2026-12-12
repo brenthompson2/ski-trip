@@ -32,14 +32,17 @@
           <input type="time" v-model="form.startTime" aria-label="Start time, optional">
         </label>
       </div>
+      <label class="inline"><input type="checkbox" v-model="form.multiDay"> Multi-day</label>
       <div class="dates">
-        <label>End date (optional)
-          <input type="date" v-model="form.endDate" aria-label="End date, optional"
+        <label v-if="form.multiDay">End date
+          <input type="date" v-model="form.endDate" aria-label="End date"
             :aria-invalid="fieldErrors.endDate ? 'true' : 'false'">
           <span v-if="fieldErrors.endDate" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.endDate }}</span>
         </label>
         <label>End time (optional)
-          <input type="time" v-model="form.endTime" aria-label="End time, optional">
+          <input type="time" v-model="form.endTime" aria-label="End time, optional"
+            :aria-invalid="fieldErrors.endTime ? 'true' : 'false'">
+          <span v-if="fieldErrors.endTime" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.endTime }}</span>
         </label>
       </div>
       <label>Time zone
@@ -130,7 +133,7 @@
           <strong>{{ dayOf(e.startLocal) }}<template v-if="e.startLocal.includes('T')"> · {{ timeOf(e.startLocal, e.tz || defaultTz(), tripTz) }}</template></strong>
           <span class="stay-zone">{{ e.tz || defaultTz() }}</span>
         </div>
-        <div v-if="e.endLocal" class="stay-cell">
+        <div v-if="showEnd(e)" class="stay-cell">
           <span class="stay-label">Ends</span>
           <strong>{{ dayOf(e.endLocal) }}<template v-if="e.endLocal.includes('T')"> · {{ timeOf(e.endLocal, e.tz || defaultTz(), tripTz) }}</template></strong>
           <span class="stay-zone">{{ e.tz || defaultTz() }}</span>
