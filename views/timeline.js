@@ -24,7 +24,8 @@ export default {
   view: "views/timeline.html",
   // show: "headcount" (the who's-in-the-trip chart), "grid" (the gantt), "list" (the day list),
   // or "all" (the gantt and the day list, for phones).
-  props: ["show"],
+  // guestsLink: whether the headcount shows its "View guests" link (the Guests page itself turns it off).
+  props: ["show", "guestsLink"],
   setup({ trip, flights, lodging, excursions, members, tripTz, myUid, nameOf, navigate }, props) {
     const mode = computed(() => props.show || "all");
     // Excursions that are still on: a canceled one is left off the chart and the day list.
@@ -378,6 +379,7 @@ export default {
       LANE_H,
       LABEL_PX,
       dayLabel,
+      showGuestsLink: computed(() => props.guestsLink !== false),
       selected,
       detail,
       selectItem,

@@ -4,6 +4,7 @@
 import { db, tripId } from "../js/store.js";
 import { avatarStyle, initials } from "../js/lib/people.js";
 import { reportSaveError } from "../js/status.js";
+import { tripDays, guestSpan, arrivalLine, dayCells, dayHead } from "../js/lib/guests.js";
 import {
   arrayRemove,
   collection,
@@ -34,7 +35,7 @@ const byNewest = (a, b) => (newestMs(a) === newestMs(b) ? 0 : newestMs(a) > newe
 export default {
   name: "Guests",
   view: "views/guests.html",
-  setup({ members, flights, todos, isAdmin, canEdit, isOwner, isMember, trip, myUid, nameOf }) {
+  setup({ members, flights, lodging, todos, isAdmin, canEdit, isOwner, isMember, trip, myUid, nameOf }) {
     const inviteError = ref("");
     const adminError = ref("");
     const invites = ref([]);
@@ -108,6 +109,16 @@ export default {
 
     // The count line: travelers, and who has no flights yet, worded as the Plan page's note is.
     const missingNames = computed(() => members.value.filter((m) => flightCount(m) === 0).map((m) => m.displayName));
+    // Guest by day: one row per traveler, one column per day of the trip.
+    const days = computed(() => tripDays(trip.value, flights.value, lodging.value));
+    const dayHeads = computed(() => days.value.map((d) => ({ date: d, head: dayHead(d) })));
+    const guestRows = computed(() =>
+      members.value.map((m) => {
+        const span = guestSpan(m.id, flights.value, lodging.value, trip.value);
+        return { id: m.id, name: m.displayName, line: arrivalLine(span), cells: dayCells(span, days.value) };
+      })
+    );
+
     const countLine = computed(() => {
       const n = members.value.length;
       const base = n + " traveler" + (n === 1 ? "" : "s");
@@ -201,6 +212,9 @@ export default {
       countLine,
       setRole,
       removeGuest,
+      dayHeads,
+      guestRows,
+      days,
     };
   },
 };

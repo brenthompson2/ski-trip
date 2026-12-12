@@ -1896,6 +1896,34 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .guest-card input { font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); }
 .guest-card .actions { margin-top: 0.75rem; }
 
+/* Guests page, as in the mockup: traveler cards with role pills, the day table, and the leave card. */
+.guests-main { min-width: 0; }
+.traveler-grid { display: grid; gap: 0.6rem; }
+@media (min-width: 900px) { .traveler-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.traveler-card { padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.traveler-top { display: flex; align-items: flex-start; gap: 0.7rem; }
+.traveler-top .member-info { flex: 1; min-width: 0; }
+.traveler-top .entry-actions { position: static; flex: none; }
+.traveler-card .role-row { margin-top: 0.6rem; }
+.role-pill { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; background: var(--track); color: var(--muted); }
+.role-pill.role-owner { background: var(--brand-fill); color: var(--on-brand); }
+.role-pill.role-cohost { background: var(--support-tint); color: var(--support-text); }
+.role-pill.role-member { background: var(--brand-tint); color: var(--brand-text); }
+.guests-chart { margin-top: 1rem; }
+.guest-days-section { margin-top: 1rem; }
+.guest-days { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.guest-days-row { display: grid; grid-template-columns: 11rem repeat(var(--days), 3.25rem); align-items: center; min-width: max-content; }
+.guest-days-row + .guest-days-row { border-top: 1px solid var(--line); }
+.guest-days-name { display: grid; gap: 0.1rem; padding: 0.6rem 0.8rem; position: sticky; left: 0; background: var(--surface); }
+.guest-day-head { text-align: center; font-size: 0.75rem; color: var(--muted); padding: 0.5rem 0; }
+.guest-days-head .guest-days-name { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.guest-cell { display: grid; place-items: center; height: 2.6rem; font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+.guest-cell .icon { width: 1rem; height: 1rem; color: var(--support-text); }
+.guest-cell.cell-arr, .guest-cell.cell-dep { background: var(--brand-tint); color: var(--brand-text); }
+.guest-cell.cell-in { background: var(--support-tint); }
+.leave-card { background: var(--danger-bg); border-color: var(--danger-line); }
+.leave-card h3 { color: var(--accent-text); }
+
 /* More (phone): account row, trip card, and rows with a label and a value or chevron. */
 .more-list .more-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; text-align: left; }
 .trip-card.trip-switch { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
