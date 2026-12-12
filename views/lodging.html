@@ -14,6 +14,16 @@
     ></span>
   </div>
   <p v-for="g in nights.gaps" :key="g.key" class="nights-gap">{{ g.label }}</p>
+  <!-- Wide screens: each traveler's own nights, as in the mockup. -->
+  <div v-if="nights.guests.length" class="guest-nights">
+    <div v-for="g in nights.guests" :key="g.key" class="guest-night-row">
+      <span class="guest-night-name">{{ g.name }}</span>
+      <span class="nights-bar guest-night-bar" role="img" :aria-label="g.name + ': ' + g.count + ' nights'">
+        <span v-for="c in g.cells" :key="c.date" :class="['night', { covered: c.covered }]"></span>
+      </span>
+      <span class="guest-night-count">{{ g.count }} {{ g.count === 1 ? 'night' : 'nights' }}</span>
+    </div>
+  </div>
 </section>
 <p v-else-if="nightsNeedDates" class="muted">Set the trip dates to see which nights are covered.</p>
 

@@ -116,8 +116,25 @@ export default {
         }
         run.to = d.date;
       }
+      // One row per traveler: the nights they sleep at a stay, and how many.
+      const guests = members.value.map((m) => {
+        const cells = days.map((d) => ({
+          date: d.date,
+          covered: lodging.value.some(
+            (l) => l.checkInLocal && l.checkOutLocal && guestsOf(l).includes(m.id) &&
+              l.checkInLocal.slice(0, 10) <= d.date && d.date < l.checkOutLocal.slice(0, 10)
+          ),
+        }));
+        return {
+          key: m.id,
+          name: (m.displayName || "Member").split(" ")[0],
+          cells,
+          count: cells.filter((c) => c.covered).length,
+        };
+      });
       return {
         days,
+        guests,
         count: days.filter((d) => d.covered).length,
         total: days.length,
         rangeLabel: shortRange(days[0].date, days.at(-1).date),
