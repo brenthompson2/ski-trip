@@ -94,8 +94,8 @@ export default {
       const rows = sortFlightRows(filteredRows.value, "departs", "asc");
       return [
         { title: "Arrivals", empty: "No arrivals.", items: rows.filter((r) => r.direction === "arrival").map((r) => r.flight) },
-        { title: "Departures", empty: "No departures.", items: rows.filter((r) => r.direction === "departure").map((r) => r.flight) },
         { title: "Transfers", empty: "No transfers.", items: rows.filter((r) => r.direction === "transfer").map((r) => r.flight) },
+        { title: "Departures", empty: "No departures.", items: rows.filter((r) => r.direction === "departure").map((r) => r.flight) },
       ];
     });
 
