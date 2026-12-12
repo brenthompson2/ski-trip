@@ -82,12 +82,25 @@ export default {
     const toggleGuestFilter = (uid) => (guestFilter.value = toggle(guestFilter.value, uid));
     const toggleStatusFilter = (s) => (statusFilter.value = toggle(statusFilter.value, s));
     const counts = computed(() => statusCounts(excursions.value));
-    const visible = computed(() =>
-      filterExcursions(excursions.value, { guests: guestFilter.value, statuses: statusFilter.value })
-        .slice()
-        .sort((a, b) => (a.startLocal || "").localeCompare(b.startLocal || ""))
+    // Chip counts cover every excursion, so they do not shrink as filters narrow the list.
+    const guestCounts = computed(() =>
+      members.value.map((m) => ({ id: m.id, name: m.displayName, count: excursions.value.filter((e) => guestsOf(e).includes(m.id)).length }))
     );
-    const filtering = computed(() => guestFilter.value.length > 0 || statusFilter.value.length > 0);
+    const countLine = computed(() => {
+      const n = excursions.value.length;
+      return n + (n === 1 ? " excursion" : " excursions") + " · " + counts.value.Booked + " booked · " + (counts.value.Idea + counts.value.Planned) + " still ideas";
+    });
+    // The search matches the name, the place, and the names of the people going. Empty matches everything.
+    const textFilter = ref("");
+    const filtersOpen = ref(false);
+    const visible = computed(() => {
+      const q = textFilter.value.trim().toLowerCase();
+      return filterExcursions(excursions.value, { guests: guestFilter.value, statuses: statusFilter.value })
+        .filter((e) => !q || [e.title, e.place, ...guestsOf(e).map((id) => nameOf(id))].join(" ").toLowerCase().includes(q))
+        .slice()
+        .sort((a, b) => (a.startLocal || "").localeCompare(b.startLocal || ""));
+    });
+    const filtering = computed(() => guestFilter.value.length > 0 || statusFilter.value.length > 0 || textFilter.value.trim() !== "");
 
     // The form's fields, filled from a stored excursion. Edit and Copy both start from this.
     function formFrom(e) {
@@ -200,6 +213,10 @@ export default {
       showEnd,
       visible,
       counts,
+      guestCounts,
+      countLine,
+      textFilter,
+      filtersOpen,
       filtering,
       guestFilter,
       statusFilter,

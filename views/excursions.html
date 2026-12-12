@@ -1,4 +1,5 @@
-<div v-if="!embedded" class="stays-head">
+<div v-if="!embedded" class="flights-head">
+  <p class="muted count-line">{{ countLine }}</p>
   <button
     v-if="!showForm && !editingId"
     type="button"
@@ -84,27 +85,42 @@
 </div>
 
 <template v-if="excursions.length">
-  <!-- Filters: guests (who is going) and statuses, each with a count. -->
-  <div class="chip-group excursion-filters">
-    <div class="chip-row" role="group" aria-label="Filter by guest">
-      <button
-        v-for="m in members"
-        :key="m.id"
-        type="button"
-        :class="['chip', { on: guestFilter.includes(m.id) }]"
-        :aria-pressed="guestFilter.includes(m.id) ? 'true' : 'false'"
-        @click="toggleGuestFilter(m.id)"
-      >{{ m.displayName }}</button>
+  <!-- Search, then the filters: guests (who is going) and statuses, each with a count. Phones tuck them behind Filters. -->
+  <div class="flight-filter-bar">
+    <input v-model="textFilter" type="search" placeholder="Search excursions" aria-label="Search excursions by name, place, or who is going">
+    <button
+      type="button"
+      class="filters-toggle phone-only"
+      :aria-expanded="filtersOpen ? 'true' : 'false'"
+      @click="filtersOpen = !filtersOpen"
+    >Filters <span aria-hidden="true">{{ filtersOpen ? '▴' : '▾' }}</span></button>
+  </div>
+  <div :class="['flight-filters', { open: filtersOpen }]">
+    <div class="chip-group">
+      <span class="chip-label">Status</span>
+      <div class="chip-row" role="group" aria-label="Filter by status">
+        <button
+          v-for="s in statuses"
+          :key="s"
+          type="button"
+          :class="['chip', 'status-chip', 'status-' + s.toLowerCase(), { on: statusFilter.includes(s) }]"
+          :aria-pressed="statusFilter.includes(s) ? 'true' : 'false'"
+          @click="toggleStatusFilter(s)"
+        >{{ s }} <span class="chip-count">{{ counts[s] }}</span></button>
+      </div>
     </div>
-    <div class="chip-row" role="group" aria-label="Filter by status">
-      <button
-        v-for="s in statuses"
-        :key="s"
-        type="button"
-        :class="['chip', 'status-chip', 'status-' + s.toLowerCase(), { on: statusFilter.includes(s) }]"
-        :aria-pressed="statusFilter.includes(s) ? 'true' : 'false'"
-        @click="toggleStatusFilter(s)"
-      >{{ s }} {{ counts[s] }}</button>
+    <div class="chip-group">
+      <span class="chip-label">Guest</span>
+      <div class="chip-row" role="group" aria-label="Filter by guest">
+        <button
+          v-for="g in guestCounts"
+          :key="g.id"
+          type="button"
+          :class="['chip', { on: guestFilter.includes(g.id) }]"
+          :aria-pressed="guestFilter.includes(g.id) ? 'true' : 'false'"
+          @click="toggleGuestFilter(g.id)"
+        >{{ g.name }} <span class="chip-count">{{ g.count }}</span></button>
+      </div>
     </div>
   </div>
 
@@ -149,7 +165,7 @@
       <p v-if="e.notes" class="stay-notes">{{ e.notes }}</p>
     </li>
   </ul>
-  <p v-else class="callout">No excursions match those filters. Clear a chip to see more.</p>
+  <p v-else class="muted">No excursions match.</p>
 </template>
 
 <div v-else class="stay-empty">
