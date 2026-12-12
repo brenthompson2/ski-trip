@@ -147,7 +147,8 @@
       <div v-if="oneDay(e)" class="stay-cells">
         <div class="stay-cell">
           <span class="stay-label">1 day</span>
-          <strong>{{ dayOf(e.startLocal) }}<template v-if="e.startLocal.includes('T')"> · {{ timeRange(e) }}</template></strong>
+          <strong>{{ dayOf(e.startLocal) }}</strong>
+          <strong v-if="e.startLocal.includes('T')" class="stay-time">{{ timeRange(e) }}</strong>
           <span class="stay-zone">{{ e.tz || defaultTz() }}</span>
         </div>
       </div>

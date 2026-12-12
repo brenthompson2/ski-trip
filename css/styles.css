@@ -1320,6 +1320,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .stay-cell { display: grid; gap: 0.15rem; padding: 0.6rem 0.75rem; font-size: 0.9rem; }
 .stay-cell + .stay-cell { border-left: 1px solid var(--line); }
 .stay-cell strong { font-weight: 600; }
+/* A time range stays on one line, so it never breaks between its two times. */
+.stay-time { white-space: nowrap; }
 .stay-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .stay-zone { font-size: 0.75rem; color: var(--muted); }
 .stay-guests { margin: 0; font-size: 0.85rem; color: var(--muted); }
