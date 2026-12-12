@@ -342,8 +342,9 @@ export default {
         const ends = [];
         for (const f of flights.value) {
           if (!guestsOf(f).includes(m.id)) continue;
+          // Transfers happen inside the trip, so they do not widen the span.
           if (f.direction === "arrival") starts.push(f.arriveLocal.slice(0, 10));
-          else ends.push(f.departLocal.slice(0, 10));
+          else if (f.direction === "departure") ends.push(f.departLocal.slice(0, 10));
         }
         for (const l of lodging.value) {
           if (!guestsOf(l).includes(m.id)) continue;

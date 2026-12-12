@@ -95,12 +95,14 @@ export default {
       return [
         { title: "Arrivals", empty: "No arrivals.", items: rows.filter((r) => r.direction === "arrival").map((r) => r.flight) },
         { title: "Departures", empty: "No departures.", items: rows.filter((r) => r.direction === "departure").map((r) => r.flight) },
+        { title: "Transfers", empty: "No transfers.", items: rows.filter((r) => r.direction === "transfer").map((r) => r.flight) },
       ];
     });
 
     // Chip counts and the count line count every flight, so they do not shrink as filters narrow the list.
     const arrivalCount = computed(() => countOf((r) => r.direction === "arrival"));
     const departureCount = computed(() => countOf((r) => r.direction === "departure"));
+    const transferCount = computed(() => countOf((r) => r.direction === "transfer"));
     const typeChips = computed(() =>
       Object.entries(TYPES).map(([key, t]) => ({ key, label: t.label + "s", count: countOf((r) => r.type === key) }))
     );
@@ -108,13 +110,14 @@ export default {
     const dirChips = computed(() => [
       { key: "arrival", label: "Arrivals", count: arrivalCount.value },
       { key: "departure", label: "Departures", count: departureCount.value },
+      { key: "transfer", label: "Transfers", count: transferCount.value },
     ]);
     const guestChips = computed(() =>
       members.value.map((m) => ({ id: m.id, name: m.displayName, count: countOf((r) => r.travelers.includes(m.id)) }))
     );
     const countLine = computed(() => {
       const n = allRows.value.length;
-      return n + (n === 1 ? " booking" : " bookings") + " · " + arrivalCount.value + " arriving, " + departureCount.value + " departing";
+      return n + (n === 1 ? " booking" : " bookings") + " · " + arrivalCount.value + " arriving, " + departureCount.value + " departing, " + transferCount.value + " transferring";
     });
 
     // Clicking the active column flips its direction; clicking another column sorts by it ascending.

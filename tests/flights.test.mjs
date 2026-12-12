@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { flightRows, filterFlightRows, sortFlightRows, typeOf } from "../js/lib/flights.js";
+import { guestSpan } from "../js/lib/guests.js";
 
 const items = [
   { id: "a", uid: "u1", direction: "arrival", airline: "Delta", flightNumber: "DL0167", fromAirport: "SEA", toAirport: "HND", departLocal: "2027-02-04T11:35", departTz: "America/Los_Angeles", arriveLocal: "2027-02-05T15:05", arriveTz: "Asia/Tokyo" },
@@ -48,4 +49,17 @@ test("an item with several travelers lists them all and matches each of them", (
 test("an older item with only an author still counts for that author", () => {
   assert.deepEqual(rows[0].travelers, ["u1"]);
   assert.equal(filterFlightRows(rows, { uids: ["u1"] }).length, 1);
+});
+
+test("a transfer is its own direction, and does not move a traveler's arrival or departure days", () => {
+  const transfer = { ...items[1], id: "t", direction: "transfer", departLocal: "2027-02-08T09:00", arriveLocal: "2027-02-08T12:00" };
+  const trip = { startDate: "2027-02-04", endDate: "2027-02-12" };
+  const [row] = flightRows([transfer], members, "Asia/Tokyo");
+  assert.deepEqual(filterFlightRows([row], { directions: ["transfer"] }).map((r) => r.id), ["t"]);
+  assert.deepEqual(filterFlightRows([row], { directions: ["arrival"] }), []);
+  const span = guestSpan("u2", [transfer], [], trip);
+  assert.equal(span.arrive, "");
+  assert.equal(span.depart, "");
+  assert.equal(span.start, "2027-02-04");
+  assert.equal(span.end, "2027-02-12");
 });

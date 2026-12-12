@@ -27,7 +27,8 @@ export function tripDays(trip, flights, lodging) {
 export function guestSpan(uid, flights, lodging, trip) {
   const mine = flights.filter((f) => guestsOf(f).includes(uid));
   const arrivals = mine.filter((f) => f.direction === "arrival").map((f) => f.arriveLocal.slice(0, 10)).sort();
-  const departures = mine.filter((f) => f.direction !== "arrival").map((f) => f.departLocal.slice(0, 10)).sort();
+  // Transfers happen inside the trip, so they do not move the arrival or departure days.
+  const departures = mine.filter((f) => f.direction === "departure").map((f) => f.departLocal.slice(0, 10)).sort();
   const stays = lodging.filter((l) => guestsOf(l).includes(uid));
   const starts = [...arrivals, ...stays.map((l) => l.checkInLocal?.slice(0, 10)).filter(Boolean)].sort();
   const ends = [...departures, ...stays.map((l) => l.checkOutLocal?.slice(0, 10)).filter(Boolean)].sort();

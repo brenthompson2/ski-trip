@@ -70,7 +70,7 @@ export function flightRows(flights, members, tripTz) {
 
 // Keep rows matching all filters:
 //  text: contained in airline, flight number, or airports (case-insensitive)
-//  directions: "arrival" and/or "departure"; an empty list keeps both
+//  directions: "arrival", "departure" and/or "transfer"; an empty list keeps all
 //  types: "flight", "train" and/or "car"; an empty list keeps all
 //  uids: who is travelling (any of them matches); an empty list keeps everyone
 export function filterFlightRows(rows, { text = "", directions = [], types = [], uids = [] } = {}) {
