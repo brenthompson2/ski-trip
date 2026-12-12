@@ -121,6 +121,7 @@
           </p>
         </div>
         <div class="stay-actions">
+          <button type="button" class="icon-btn" title="Copy" :aria-label="'Copy ' + e.title" @click="copyExcursion(e)"><svg class="icon"><use href="#i-copy"/></svg></button>
           <template v-if="canManage(e)">
             <button type="button" class="icon-btn" title="Edit" :aria-label="'Edit ' + e.title" @click="editExcursion(e)"><svg class="icon"><use href="#i-edit"/></svg></button>
             <button type="button" class="icon-btn danger" title="Delete" :aria-label="'Delete ' + e.title" @click="removeExcursion(e)"><svg class="icon"><use href="#i-trash"/></svg></button>

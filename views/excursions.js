@@ -89,11 +89,11 @@ export default {
     );
     const filtering = computed(() => guestFilter.value.length > 0 || statusFilter.value.length > 0);
 
-    function editExcursion(e) {
-      editingId.value = e.id;
+    // The form's fields, filled from a stored excursion. Edit and Copy both start from this.
+    function formFrom(e) {
       const [startDate, startTime = ""] = (e.startLocal || "").split("T");
       const [endDate, endTime = ""] = (e.endLocal || "").split("T");
-      form.value = {
+      return {
         title: e.title || "",
         place: e.place || "",
         startDate,
@@ -106,7 +106,19 @@ export default {
         guestUids: guestsOf(e),
         notes: e.notes || "",
       };
+    }
+    function editExcursion(e) {
+      editingId.value = e.id;
+      form.value = formFrom(e);
       error.value = "";
+    }
+    // Copy opens the add form, filled from this excursion. Saving adds a new excursion with its author as you.
+    function copyExcursion(e) {
+      editingId.value = null;
+      form.value = formFrom(e);
+      error.value = "";
+      fieldErrors.value = {};
+      showForm.value = true;
     }
     function cancelEdit() {
       editingId.value = null;
@@ -220,6 +232,7 @@ export default {
       canManage,
       defaultTz,
       editExcursion,
+      copyExcursion,
       cancelEdit,
       saveExcursion,
       removeExcursion,
