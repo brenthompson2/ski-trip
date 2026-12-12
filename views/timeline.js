@@ -22,7 +22,7 @@ export default {
   view: "views/timeline.html",
   // show: "all" (the Overview on phones: grid and the day list), "grid" (grid only), or "list" (day list only).
   props: ["show"],
-  setup({ trip, flights, lodging, members, tripTz, myUid, nameOf }, props) {
+  setup({ trip, flights, lodging, members, tripTz, myUid, nameOf, navigate }, props) {
     const mode = computed(() => props.show || "all");
     const showGrid = computed(() => mode.value !== "list");
     const showList = computed(() => mode.value !== "grid");
@@ -304,6 +304,7 @@ export default {
       nameOf,
       lodging,
       headcount,
+      navigate,
       initials,
       avatarStyle,
       dayBlocks,

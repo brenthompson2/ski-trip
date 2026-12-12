@@ -28,6 +28,22 @@
   </div>
 
   <aside class="overview-side">
+    <section class="entry world-clocks" aria-label="World clocks">
+      <h3 class="stat-label">World clocks</h3>
+      <ul class="clock-list">
+        <li v-for="c in clocks" :key="c.key" class="clock-row">
+          <div class="clock-place">
+            <span class="clock-name">{{ c.label }}</span>
+            <span class="muted clock-sub">{{ c.sub }}</span>
+          </div>
+          <div class="clock-time">
+            <span class="clock-value">{{ c.time }}</span>
+            <span class="muted clock-sub">{{ c.date }}</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
     <section v-if="forecast" class="entry forecast-card">
       <button type="button" class="forecast-link" @click="navigate('Weather')">
         <span class="stat-label">Forecast</span>

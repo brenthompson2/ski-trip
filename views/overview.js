@@ -6,6 +6,7 @@ import { flightRows } from "../js/lib/flights.js";
 import { isTodoDone } from "../js/lib/todos.js";
 import { dayLabel } from "../js/store.js";
 import { forecastUrl, weatherLabel } from "../js/lib/weather.js";
+import { worldClocks } from "../js/lib/clocks.js";
 
 const { ref, computed, watch, onUnmounted } = Vue;
 
@@ -121,18 +122,22 @@ export default {
     const departures = computed(() => rows.value.length - arrivals.value);
     const openTodos = computed(() => todos.value.filter((t) => !isTodoDone(t)));
 
-    // Stat tiles. Each opens its page.
+    // Stat tiles. Each opens its page. The guests-per-day chart (in the timeline) replaces the traveler count.
     const tiles = computed(() => [
       { key: "trip", label: "Trip", value: hero.value ? hero.value.text : "", sub: "", page: "Trip" },
-      { key: "travelers", label: "Travelers", value: String(members.value.length), sub: "", page: "Guests" },
       { key: "flights", label: "Flights", value: String(rows.value.length), sub: arrivals.value + " in · " + departures.value + " out", page: "Flights" },
       { key: "stays", label: "Stays", value: String(lodging.value.length), sub: lodging.value.length ? "" : "Add a stay", page: "Lodging" },
       { key: "todos", label: "Todos", value: openTodos.value.length + " open", sub: todos.value.length - openTodos.value.length + " done", page: "Todos" },
     ]);
 
+    // World clocks: the trip's time and the two US home zones. "Now" ticks once a minute (see above).
+    const tripCity = computed(() => ((trip.value && trip.value.location && trip.value.location.name) || "").split(",")[0].trim());
+    const clocks = computed(() => worldClocks(tripTz.value, now.value, tripCity.value));
+
     // Header actions: invites for owners, co-hosts and admins; add flight for anyone who can see the trip.
     return {
       trip,
+      clocks,
       hero,
       forecast,
       outlook,

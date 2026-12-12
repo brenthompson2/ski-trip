@@ -4,7 +4,8 @@
 <section v-if="headcount" ref="hcCard" class="headcount" aria-label="Who's in the trip">
   <div class="headcount-head">
     <span>Who's in the trip</span>
-    <span class="muted">Peak: {{ headcount.peak }} of {{ headcount.total }} travelers</span>
+    <span class="muted">Peak {{ headcount.peak }} of {{ headcount.total }}</span>
+    <button type="button" class="linklike" @click="navigate('Guests')">View guests ›</button>
   </div>
   <div class="headcount-bars">
     <button
