@@ -1879,9 +1879,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .guests-layout > * { min-width: 0; }
 .guests-layout .guest-card { margin: 0; }
 .guests-layout .headcount { margin: 0; }
-/* Headings line up across the row: the travelers' heading sits where the invite card's heading does. */
-.guests-people { padding-top: 0.75rem; }
-.guests-layout > .guests-people > h3,
+/* Section headings. "Travelers" has its own full-width row, so the traveler cards and the invite card start together. */
+.guests-title,
 .guests-layout > .guest-days-section > h3,
 .guests-controls > h3 { margin: 0.25rem 0 0.5rem; }
 .guests-controls { display: grid; gap: 0.5rem; }
@@ -1901,6 +1900,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
      Row 3: guest by day, full width. Row 4: ownership and leave trip side by side. */
   .guests-layout { grid-template-columns: minmax(0, 1fr) 18rem; align-items: start; }
   .guests-layout > .guests-chart,
+  .guests-layout > .guests-title,
   .guests-layout > .guest-days-section,
   .guests-layout > .guests-controls { grid-column: 1 / -1; }
   .guests-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
