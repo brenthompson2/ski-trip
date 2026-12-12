@@ -1247,18 +1247,16 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .stay-title { flex: 1; min-width: 0; display: grid; gap: 0.2rem; justify-items: start; }
 .stay-title strong { font-size: 1rem; }
 .stay-actions { display: flex; align-items: center; gap: 0.25rem; flex: none; }
-.guest-wrap { position: relative; }
-.guest-wrap > .icon-btn { position: relative; }
-.guest-count {
-  position: absolute; top: -0.3rem; right: -0.3rem; min-width: 1.1rem; height: 1.1rem; padding: 0 0.25rem;
-  border-radius: 999px; display: grid; place-items: center; font-size: 0.7rem; font-weight: 700; line-height: 1;
-  background: var(--action); color: var(--on-action);
+/* A stay's guests: overlapping avatars, then "All 3 guests" or the names. */
+.stay-guests { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; font-size: 0.9rem; color: var(--ink-2); }
+.stay-avatars { display: inline-flex; padding-left: 0.4rem; }
+.stay-avatar {
+  width: 1.9rem; height: 1.9rem; margin-left: -0.4rem; border-radius: 50%; border: 2px solid var(--surface);
+  display: inline-grid; place-items: center; font-size: 0.7rem; font-weight: 700;
 }
-.guest-pop {
-  position: absolute; right: 0; top: 100%; z-index: 5; min-width: 9rem; margin-top: 0.25rem; padding: 0.45rem 0.6rem;
-  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px;
-  font-size: 0.85rem; white-space: nowrap; pointer-events: none;
-}
+/* The stay form's guest header: the label, the count, and Select all. */
+.chip-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+.chip-head .linklike:disabled { opacity: 0.5; cursor: default; }
 .stay-notes { margin: 0.6rem 0 0; font-size: 0.9rem; color: var(--ink-2); }
 .stay-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
 .nights-badge {
