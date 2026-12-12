@@ -1,4 +1,161 @@
-<div class="flights-head">
-  <h2>Excursions</h2>
+<div v-if="!embedded" class="stays-head">
+  <button
+    v-if="!showForm && !editingId"
+    type="button"
+    class="add-btn"
+    @click="showForm = true"
+  >+ Add an excursion</button>
 </div>
-<p class="muted">Coming soon.</p>
+
+<!-- Add and edit: a dialog on wide screens, a bottom sheet on phones. -->
+<div v-if="showForm || editingId" class="dialog-backdrop" @click.self="cancelEdit">
+  <div class="dialog" role="dialog" :aria-label="editingId ? 'Edit excursion' : 'Add an excursion'">
+    <form class="form" @submit.prevent="saveExcursion">
+      <h4>{{ editingId ? 'Edit excursion' : 'Add an excursion' }}</h4>
+      <div v-if="errorList.length" class="form-summary" role="alert">
+        <strong>{{ summary }}</strong>
+        <ul>
+          <li v-for="(msg, i) in errorList" :key="i">{{ msg }}</li>
+        </ul>
+      </div>
+      <input v-model="form.title" placeholder="What is it?" aria-label="Excursion name"
+        :aria-invalid="fieldErrors.title ? 'true' : 'false'">
+      <span v-if="fieldErrors.title" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.title }}</span>
+      <input v-model="form.place" placeholder="Where" aria-label="Where">
+      <div class="dates">
+        <label>Date
+          <input type="date" v-model="form.startDate" aria-label="Date"
+            :aria-invalid="fieldErrors.startDate ? 'true' : 'false'">
+          <span v-if="fieldErrors.startDate" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.startDate }}</span>
+        </label>
+        <label>Start time (optional)
+          <input type="time" v-model="form.startTime" aria-label="Start time, optional">
+        </label>
+      </div>
+      <div class="dates">
+        <label>End date (optional)
+          <input type="date" v-model="form.endDate" aria-label="End date, optional"
+            :aria-invalid="fieldErrors.endDate ? 'true' : 'false'">
+          <span v-if="fieldErrors.endDate" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.endDate }}</span>
+        </label>
+        <label>End time (optional)
+          <input type="time" v-model="form.endTime" aria-label="End time, optional">
+        </label>
+      </div>
+      <label>Time zone
+        <select v-model="form.tz" aria-label="Time zone">
+          <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
+        </select>
+      </label>
+      <label>Status
+        <select v-model="form.status" aria-label="Status">
+          <option v-for="s in statuses" :key="s" :value="s">{{ s }}</option>
+        </select>
+      </label>
+      <div class="chip-group">
+        <div class="chip-head">
+          <span class="chip-label">Who is going</span>
+          <span class="muted">{{ form.guestUids.length }} of {{ members.length }} guests</span>
+          <button type="button" class="linklike" :disabled="allGuestsSelected" @click="selectAllGuests">Select all</button>
+        </div>
+        <div class="chip-row" role="group" aria-label="Who is going">
+          <button
+            v-for="m in members"
+            :key="m.id"
+            type="button"
+            :class="['chip', { on: form.guestUids.includes(m.id) }]"
+            :aria-pressed="form.guestUids.includes(m.id) ? 'true' : 'false'"
+            @click="toggleGuest(m.id)"
+          >{{ m.displayName }}</button>
+        </div>
+      </div>
+      <p v-if="fieldErrors.guests" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.guests }}</p>
+      <textarea v-model="form.notes" placeholder="Notes" aria-label="Notes"></textarea>
+      <p v-if="error" class="error">{{ error }}</p>
+      <div class="actions">
+        <button class="google" type="submit">{{ editingId ? 'Save changes' : 'Add excursion' }}</button>
+        <button type="button" @click="cancelEdit">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<template v-if="excursions.length">
+  <!-- Filters: guests (who is going) and statuses, each with a count. -->
+  <div class="chip-group excursion-filters">
+    <div class="chip-row" role="group" aria-label="Filter by guest">
+      <button
+        v-for="m in members"
+        :key="m.id"
+        type="button"
+        :class="['chip', { on: guestFilter.includes(m.id) }]"
+        :aria-pressed="guestFilter.includes(m.id) ? 'true' : 'false'"
+        @click="toggleGuestFilter(m.id)"
+      >{{ m.displayName }}</button>
+    </div>
+    <div class="chip-row" role="group" aria-label="Filter by status">
+      <button
+        v-for="s in statuses"
+        :key="s"
+        type="button"
+        :class="['chip', 'status-chip', 'status-' + s.toLowerCase(), { on: statusFilter.includes(s) }]"
+        :aria-pressed="statusFilter.includes(s) ? 'true' : 'false'"
+        @click="toggleStatusFilter(s)"
+      >{{ s }} {{ counts[s] }}</button>
+    </div>
+  </div>
+
+  <ul v-if="visible.length" class="entries excursion-grid">
+    <li v-for="e in visible" :key="e.id" class="entry stay-card excursion-card">
+      <div class="stay-top">
+        <span class="stay-icon" aria-hidden="true"><svg class="icon"><use href="#i-excursions"/></svg></span>
+        <div class="stay-title">
+          <strong>{{ e.title }}</strong>
+          <span :class="['status-pill', 'status-' + statusOf(e).toLowerCase()]">{{ statusOf(e) }}</span>
+          <p v-if="e.place" class="stay-place">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            {{ e.place }}
+          </p>
+        </div>
+        <div class="stay-actions">
+          <template v-if="canManage(e)">
+            <button type="button" class="icon-btn" title="Edit" :aria-label="'Edit ' + e.title" @click="editExcursion(e)"><svg class="icon"><use href="#i-edit"/></svg></button>
+            <button type="button" class="icon-btn danger" title="Delete" :aria-label="'Delete ' + e.title" @click="removeExcursion(e)"><svg class="icon"><use href="#i-trash"/></svg></button>
+          </template>
+        </div>
+      </div>
+      <div class="stay-cells">
+        <div class="stay-cell">
+          <span class="stay-label">Starts</span>
+          <strong>{{ dayOf(e.startLocal) }}<template v-if="e.startLocal.includes('T')"> · {{ timeOf(e.startLocal, e.tz || defaultTz(), tripTz) }}</template></strong>
+          <span class="stay-zone">{{ e.tz || defaultTz() }}</span>
+        </div>
+        <div v-if="e.endLocal" class="stay-cell">
+          <span class="stay-label">Ends</span>
+          <strong>{{ dayOf(e.endLocal) }}<template v-if="e.endLocal.includes('T')"> · {{ timeOf(e.endLocal, e.tz || defaultTz(), tripTz) }}</template></strong>
+          <span class="stay-zone">{{ e.tz || defaultTz() }}</span>
+        </div>
+      </div>
+      <div class="stay-guests">
+        <span class="stay-avatars" aria-hidden="true">
+          <span v-for="g in guestsOf(e)" :key="g" class="stay-avatar" :style="avatarStyle(g)">{{ initials(nameOf(g)) }}</span>
+        </span>
+        <span class="stay-guest-line">{{ guestLine(e) }}</span>
+      </div>
+      <p v-if="e.notes" class="stay-notes">{{ e.notes }}</p>
+    </li>
+  </ul>
+  <p v-else class="callout">No excursions match those filters. Clear a chip to see more.</p>
+</template>
+
+<div v-else class="stay-empty">
+  <svg class="icon empty-icon" aria-hidden="true"><use href="#i-excursions"/></svg>
+  <h4>No excursions yet</h4>
+  <p class="muted">Add the things the group wants to do. Each one shows who is going and its status.</p>
+  <button
+    v-if="!showForm && !editingId"
+    type="button"
+    class="add-btn"
+    @click="showForm = true"
+  >+ Add an excursion</button>
+</div>

@@ -150,6 +150,19 @@ service cloud.firestore {
         || isAdmin();
     }
 
+    // Excursions: all members read and add (anyone in the trip, as with flights). The author, owners,
+    // co-hosts and admins edit or delete; the author edits only while still a member.
+    match /trips/{tripId}/excursions/{docId} {
+      allow read: if isAdmin() || isMember(tripId);
+      allow create: if (isMember(tripId) || isAdmin()) && isOwnDoc();
+      allow update: if (isMember(tripId) && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
+        || (roleIn(tripId, ['owner', 'cohost']) && request.resource.data.uid == resource.data.uid)
+        || (isAdmin() && request.resource.data.uid == resource.data.uid);
+      // Delete has no incoming document, so only the stored uid is checked here.
+      allow delete: if (isMember(tripId) && (resource.data.uid == request.auth.uid || roleIn(tripId, ['owner', 'cohost'])))
+        || isAdmin();
+    }
+
     // Itinerary: deferred. Members read and write for now.
     match /trips/{tripId}/itinerary/{docId} {
       allow read, write: if isAdmin() || isMember(tripId);

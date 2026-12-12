@@ -39,6 +39,7 @@
       <div class="legend">
         <span class="swatch flight"></span>Flight
         <span class="swatch lodging"></span>Lodging
+        <span class="swatch excursion"></span>Excursion
         · Swipe sideways for more days · Tap an item for details
       </div>
       <div class="zoom">
@@ -81,7 +82,7 @@
     </div>
     <p v-if="!lodging.length" class="muted lodging-hint">No lodging yet · Add a stay to see it here</p>
   </div>
-  <p v-else class="muted">No flights or lodging yet.</p>
+  <p v-else class="muted">No flights, lodging or excursions yet.</p>
 </template>
 
 <section v-if="showList" :class="['day-list', { 'phone-only': listPhoneOnly }]" aria-label="Items by day">
@@ -104,7 +105,7 @@
       <p v-if="!b.items.length" class="muted day-empty">Nothing planned</p>
       <ul v-else class="day-items">
         <li v-for="it in b.items" :key="it.key" class="day-card">
-          <svg class="day-icon" aria-hidden="true"><use :href="'#i-' + (it.kind === 'flight' ? 'flights' : 'lodging')"/></svg>
+          <span :class="['day-tile', 'tile-' + it.kind]" aria-hidden="true"><svg class="icon day-icon"><use :href="'#i-' + (it.kind === 'flight' ? 'flights' : it.kind === 'excursion' ? 'excursions' : 'lodging')"/></svg></span>
           <div class="day-text"><strong>{{ it.title }}</strong><div class="muted">{{ it.sub }}</div></div>
           <span class="person-avatar" :style="avatarStyle(it.uid)" aria-hidden="true">{{ initials(nameOf(it.uid)) }}</span>
         </li>
@@ -113,17 +114,32 @@
   </template>
 </section>
 
-<div v-if="selected" class="sheet-backdrop" @click="selected = null"></div>
-<div v-if="selected" class="sheet" role="dialog" aria-label="Details">
-  <div class="actions">
-    <strong>{{ selected.label }}</strong>
-    <button type="button" @click="selected = null">Close</button>
+<!-- Details for the item tapped on the chart: a dialog on wide screens, a bottom sheet on phones. Escape closes it. -->
+<div v-if="detail" class="dialog-backdrop" @click.self="selected = null">
+  <div class="dialog detail" role="dialog" :aria-label="detail.tag + ': ' + detail.title">
+    <div class="detail-head">
+      <span class="detail-tag">{{ detail.tag }}</span>
+      <button type="button" class="icon-btn" aria-label="Close" @click="selected = null">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <h4 class="detail-title">{{ detail.title }}</h4>
+    <p v-if="detail.status" class="detail-status"><span :class="['status-pill', 'status-' + detail.status.toLowerCase()]">{{ detail.status }}</span></p>
+    <dl class="detail-rows">
+      <template v-for="r in detail.rows" :key="r.label">
+        <dt>{{ r.label }}</dt>
+        <dd>{{ r.value }}</dd>
+      </template>
+    </dl>
+    <div class="detail-people">
+      <span class="detail-label">{{ detail.peopleLabel }}</span>
+      <ul class="detail-list">
+        <li v-for="p in detail.people" :key="p.id">
+          <span class="person-avatar" :style="avatarStyle(p.id)" aria-hidden="true">{{ initials(p.name) }}</span>
+          {{ p.name }}
+        </li>
+      </ul>
+    </div>
+    <p v-if="detail.note" class="detail-note">{{ detail.note }}</p>
   </div>
-  <p class="meta">{{ selected.when }}</p>
-  <p>{{ nameOf(selected.uid) }}</p>
-  <template v-if="selected.kind === 'flight'">
-    <p>{{ selected.data.airline }} {{ selected.data.flightNumber }} · {{ selected.data.fromAirport }} → {{ selected.data.toAirport }}</p>
-    <p v-if="selected.data.confirmation && selected.data.uid === myUid">Confirmation {{ selected.data.confirmation }}</p>
-  </template>
-  <p v-else-if="selected.data.address">{{ selected.data.address }}</p>
 </div>

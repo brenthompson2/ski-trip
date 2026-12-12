@@ -1,9 +1,11 @@
 // Timeline: the travel timeline. Flights and stays are laid out per member on a shared day axis.
 // Not a tab of its own. The Overview page shows it.
 import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
-import { stayLocalForTimeline, stayText, guestsOf, checkInZone, checkOutZone } from "../js/lib/lodging.js";
+import { stayLocalForTimeline, stayText, guestsOf, checkInZone, checkOutZone, nightsOf } from "../js/lib/lodging.js";
+import { dayOf, timeOf } from "../js/lib/flights.js";
 import { dayLabel } from "../js/store.js";
 import { initials, avatarStyle } from "../js/lib/people.js";
+import { excursionSpan, statusOf } from "../js/lib/excursions.js";
 
 const { ref, computed, onMounted, onUnmounted } = Vue;
 
@@ -23,8 +25,10 @@ export default {
   // show: "headcount" (the who's-in-the-trip chart), "grid" (the gantt), "list" (the day list),
   // or "all" (the gantt and the day list, for phones).
   props: ["show"],
-  setup({ trip, flights, lodging, members, tripTz, myUid, nameOf, navigate }, props) {
+  setup({ trip, flights, lodging, excursions, members, tripTz, myUid, nameOf, navigate }, props) {
     const mode = computed(() => props.show || "all");
+    // Excursions that are still on: a canceled one is left off the chart and the day list.
+    const planned = computed(() => excursions.value.filter((e) => statusOf(e) !== "Canceled"));
     const showHeadcount = computed(() => mode.value === "headcount");
     const showGrid = computed(() => mode.value === "grid" || mode.value === "all");
     const showList = computed(() => mode.value === "list" || mode.value === "all");
@@ -53,6 +57,17 @@ export default {
             start: zonedToUtc(stayLocalForTimeline(l.checkInLocal, "in"), inTz),
             end: zonedToUtc(stayLocalForTimeline(l.checkOutLocal, "out"), outTz),
             when: stayText(l.checkInLocal) + " " + inTz + " → " + stayText(l.checkOutLocal) + " " + outTz,
+          });
+        }
+      }
+      for (const e of planned.value) {
+        const { tz, start, end } = excursionSpan(e, tripTz.value);
+        // An excursion appears on each attendee's row.
+        for (const uid of guestsOf(e)) {
+          out.push({
+            key: e.id + uid, kind: "excursion", uid, data: e, label: e.title, start, end,
+            when: statusOf(e) + " · " + e.startLocal.replace("T", " ") +
+                  (e.endLocal ? " → " + e.endLocal.replace("T", " ") : "") + " " + tz,
           });
         }
       }
@@ -106,6 +121,47 @@ export default {
     });
 
     const selectItem = (it) => (selected.value = it);
+
+    // The details dialog for the selected item: a tag, a title, labelled rows, and everyone it involves.
+    const detail = computed(() => {
+      const s = selected.value;
+      if (!s) return null;
+      const d = s.data;
+      const people = (ids) => ids.map((id) => ({ id, name: nameOf(id) }));
+      const tz = tripTz.value;
+      if (s.kind === "flight") {
+        const rows = [
+          { label: "Departs", value: dayOf(d.departLocal) + " · " + timeOf(d.departLocal, d.departTz, "") },
+          { label: "Arrives", value: dayOf(d.arriveLocal) + " · " + timeOf(d.arriveLocal, d.arriveTz, "") },
+          { label: "Flight", value: [d.airline, d.flightNumber].filter(Boolean).join(" ") + " · " + d.fromAirport + " → " + d.toAirport },
+        ];
+        if (d.confirmation && d.uid === myUid.value) rows.push({ label: "Confirmation", value: d.confirmation });
+        return { tag: "Flight", title: d.flightNumber, rows, people: people([d.uid]), peopleLabel: "Traveler" };
+      }
+      if (s.kind === "excursion") {
+        const { tz: ownTz } = excursionSpan(d, tz);
+        const timed = d.startLocal.includes("T");
+        let when = dayOf(d.startLocal) + (timed ? " · " + timeOf(d.startLocal, ownTz, tz) : "");
+        if (d.endLocal) {
+          const endPart = [d.endLocal.slice(0, 10) === d.startLocal.slice(0, 10) ? "" : dayOf(d.endLocal),
+            d.endLocal.includes("T") ? timeOf(d.endLocal, ownTz, tz) : ""].filter(Boolean).join(" · ");
+          if (endPart) when += " → " + endPart;
+        }
+        const rows = [{ label: "When", value: when }];
+        if (d.place) rows.push({ label: "Where", value: d.place });
+        return { tag: "Excursion", title: d.title, rows, status: statusOf(d), people: people(guestsOf(d)), peopleLabel: "Who's going", note: d.notes };
+      }
+      // A stay.
+      const inTz = checkInZone(d, tz);
+      const outTz = checkOutZone(d, tz);
+      const rows = [];
+      if (d.checkInLocal) rows.push({ label: "Check in", value: dayOf(d.checkInLocal) + (d.checkInLocal.includes("T") ? " · " + timeOf(d.checkInLocal, inTz, tz) : "") });
+      if (d.checkOutLocal) rows.push({ label: "Check out", value: dayOf(d.checkOutLocal) + (d.checkOutLocal.includes("T") ? " · " + timeOf(d.checkOutLocal, outTz, tz) : "") });
+      const nights = nightsOf(d);
+      if (nights) rows.push({ label: "Nights", value: nights + (nights === 1 ? " night" : " nights") });
+      if (d.address) rows.push({ label: "Address", value: d.address });
+      return { tag: "Stay", title: d.propertyName, rows, people: people(guestsOf(d)), peopleLabel: "Who's staying", note: d.notes };
+    });
 
     // Every day the trip covers: the trip dates, widened to any flight or stay outside them.
     // The headcount and the day list both use it.
@@ -168,7 +224,29 @@ export default {
           });
         }
       }
+      for (const e of planned.value) {
+        const { tz, start } = excursionSpan(e, tripTz.value);
+        // The first attendee's avatar stands for the excursion; the names of everyone going are in the text.
+        const guestNames = guestsOf(e).map((g) => nameOf(g)).join(", ");
+        const timed = e.startLocal.includes("T");
+        out.push({
+          key: e.id + "x", kind: "excursion", uid: guestsOf(e)[0], ms: start, date: e.startLocal.slice(0, 10), title: e.title,
+          sub: (timed ? "Starts " + clock(e.startLocal) + zoneName(tz, start) : "Time not set") +
+               " · " + statusOf(e) + (e.place ? " · " + e.place : "") + " · " + guestNames,
+        });
+      }
       return out.sort((a, b) => a.ms - b.ms);
+    });
+
+    // The day list: the headcount's days, plus any day an excursion falls on outside them.
+    const listDays = computed(() => {
+      const dates = [...dayRange.value];
+      for (const e of planned.value) dates.push(e.startLocal.slice(0, 10), (e.endLocal || e.startLocal).slice(0, 10));
+      const valid = dates.filter(Boolean).sort();
+      if (!valid.length) return [];
+      const days = [];
+      for (let d = valid[0]; d <= valid.at(-1); d = addDays(d, 1)) days.push(d);
+      return days;
     });
 
     // One block per day, with runs of two or more empty days folded into one quiet row.
@@ -185,7 +263,7 @@ export default {
       const dayNo = (d) => (start ? Math.round((Date.parse(d) - Date.parse(start)) / 86400000) + 1 : 0);
       const blocks = [];
       let run = null;
-      for (const d of dayRange.value) {
+      for (const d of listDays.value) {
         const items = byDate.get(d) || [];
         if (items.length) {
           run = null;
@@ -301,6 +379,7 @@ export default {
       LABEL_PX,
       dayLabel,
       selected,
+      detail,
       selectItem,
       myUid,
       nameOf,
@@ -322,6 +401,7 @@ export default {
       showHcTip,
       hideHcTip,
       pinHcDay,
+      statusOf,
       dayLabel,
     };
   },

@@ -74,6 +74,7 @@ const flights = ref([]);
 const lodging = ref([]);
 const links = ref([]);
 const todos = ref([]);
+const excursions = ref([]);
 const dataError = ref("");
 // True once the selected trip's read has answered (with data or a denial), so non-members don't see a flash of the join form.
 const tripLoaded = ref(false);
@@ -153,35 +154,76 @@ function attachUser(u) {
   );
 }
 
+// A failed Firestore listener stops for good, so a failed trip listener is attached again after a pause.
+// Once a read of it succeeds, its error clears.
+const RETRY_MIN_MS = 3000;
+const RETRY_MAX_MS = 60000;
+const listenErrors = new Map(); // listener name -> error message, for the trip listeners that failed
+let lastListenError = "";
+let retryTimer = null;
+let retryDelay = RETRY_MIN_MS;
+
+function setListenError(key, message) {
+  if (message) listenErrors.set(key, message);
+  else listenErrors.delete(key);
+  const next = listenErrors.size ? listenErrors.values().next().value : "";
+  if (next) dataError.value = next;
+  else if (dataError.value === lastListenError) dataError.value = "";
+  lastListenError = next;
+  if (!next) retryDelay = RETRY_MIN_MS;
+}
+
+// Only people who can see the trip get a retry; anyone else is shown the join form instead.
+function scheduleRetry() {
+  if (retryTimer || !canView.value) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    retryDelay = Math.min(retryDelay * 2, RETRY_MAX_MS);
+    attachTrip(true);
+  }, retryDelay);
+}
+
 // Listeners for the selected trip: its document and everything under it.
-// Called whenever the user or the selected trip changes.
-function attachTrip() {
+// Called whenever the user or the selected trip changes. A retry keeps the data already on screen.
+function attachTrip(retrying = false) {
   stopTrip.forEach((stop) => stop());
   stopTrip = [];
-  trip.value = null;
-  members.value = [];
-  flights.value = [];
-  lodging.value = [];
-  links.value = [];
-  todos.value = [];
-  dataError.value = "";
-  tripLoaded.value = false;
+  clearTimeout(retryTimer);
+  retryTimer = null;
+  if (!retrying) {
+    trip.value = null;
+    members.value = [];
+    flights.value = [];
+    lodging.value = [];
+    links.value = [];
+    todos.value = [];
+    excursions.value = [];
+    dataError.value = "";
+    listenErrors.clear();
+    lastListenError = "";
+    retryDelay = RETRY_MIN_MS;
+    tripLoaded.value = false;
+  }
   if (!user.value) return;
 
   const id = currentTripId.value;
   // Only people who can see the trip see errors; anyone else is shown the join form instead.
-  const onError = (err) => {
+  const onError = (key) => (err) => {
     tripLoaded.value = true;
-    if (canView.value) dataError.value = err.message;
+    if (canView.value) {
+      setListenError(key, err.message);
+      scheduleRetry();
+    }
   };
-  const listen = (target, list) =>
+  const listen = (key, target, list) =>
     onSnapshot(
       target,
       (snap) => {
         list.value = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setListenError(key, "");
         if (!snap.metadata.fromCache) lastUpdated.value = new Date();
       },
-      onError
+      onError(key)
     );
 
   stopTrip.push(
@@ -190,14 +232,16 @@ function attachTrip() {
       (snap) => {
         trip.value = snap.exists() ? snap.data() : null;
         tripLoaded.value = true;
+        setListenError("trip", "");
       },
-      onError
+      onError("trip")
     ),
-    listen(collection(db, "trips", id, "members"), members),
-    listen(collection(db, "trips", id, "flights"), flights),
-    listen(collection(db, "trips", id, "lodging"), lodging),
-    listen(collection(db, "trips", id, "links"), links),
-    listen(collection(db, "trips", id, "todos"), todos)
+    listen("members", collection(db, "trips", id, "members"), members),
+    listen("flights", collection(db, "trips", id, "flights"), flights),
+    listen("lodging", collection(db, "trips", id, "lodging"), lodging),
+    listen("links", collection(db, "trips", id, "links"), links),
+    listen("todos", collection(db, "trips", id, "todos"), todos),
+    listen("excursions", collection(db, "trips", id, "excursions"), excursions)
   );
 }
 
@@ -316,6 +360,7 @@ export const store = {
   lodging,
   links,
   todos,
+  excursions,
   dataError,
   tripLoaded,
   membershipsLoaded,
