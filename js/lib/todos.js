@@ -30,7 +30,8 @@ export function sortTodos(todos) {
 }
 
 // One row per todo for the cards and the table. `guests` lists each guest who is in the trip, with their name and
-// whether they have ticked it. Todos whose guests are all gone from the trip are dropped.
+// whether they have ticked it. Todos whose guests are all gone from the trip are dropped. A guest who has left the
+// trip does not hold the todo open: it is done when everyone still in the trip has ticked it.
 export function todoRows(todos, members) {
   const names = new Map(members.map((m) => [m.id, m.displayName]));
   return todos
@@ -44,7 +45,7 @@ export function todoRows(todos, members) {
         group: t.group || "",
         guestUids: guests,
         guests: guests.map((uid) => ({ uid, name: names.get(uid), done: doneFor(t, uid) })),
-        done: isTodoDone(t),
+        done: guests.length > 0 && guests.every((uid) => doneFor(t, uid)),
         user: guests.map((uid) => names.get(uid)).join(", "),
       };
     })

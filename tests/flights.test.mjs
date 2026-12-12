@@ -63,3 +63,9 @@ test("a transfer is its own direction, and does not move a traveler's arrival or
   assert.equal(span.start, "2027-02-04");
   assert.equal(span.end, "2027-02-12");
 });
+
+test("a known airport has its city, and an unknown code has none", async () => {
+  const { cityOf } = await import("../js/lib/flights.js");
+  assert.equal(cityOf("SEA"), "Seattle");
+  assert.equal(cityOf("XXX"), "");
+});
