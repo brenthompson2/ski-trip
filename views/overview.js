@@ -122,9 +122,8 @@ export default {
     const departures = computed(() => rows.value.length - arrivals.value);
     const openTodos = computed(() => todos.value.filter((t) => !isTodoDone(t)));
 
-    // Stat tiles. Each opens its page. The guests-per-day chart (in the timeline) replaces the traveler count.
+    // Stat tiles. Each opens its page. The Trip countdown is the hero tile above them.
     const tiles = computed(() => [
-      { key: "trip", label: "Trip", value: hero.value ? hero.value.text : "", sub: "", page: "Trip" },
       { key: "flights", label: "Flights", value: String(rows.value.length), sub: arrivals.value + " in · " + departures.value + " out", page: "Flights" },
       { key: "stays", label: "Stays", value: String(lodging.value.length), sub: lodging.value.length ? "" : "Add a stay", page: "Lodging" },
       { key: "todos", label: "Todos", value: openTodos.value.length + " open", sub: todos.value.length - openTodos.value.length + " done", page: "Todos" },

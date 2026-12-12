@@ -1064,8 +1064,11 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 
 .overview-body { display: block; }
 .overview-main { display: none; }
-.overview-side { display: flex; flex-direction: column; gap: 0.75rem; }
 .overview-list { margin-top: 1rem; min-width: 0; }
+/* The hero, the who's-in-the-trip chart and the world clocks: stacked on phones, one row on wide screens. */
+.overview-top { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+.overview-top .stat-tile.hero { grid-column: auto; }
+.forecast-card { margin-bottom: 1rem; }
 /* World clocks: one row per zone, the place and its name on the left, the time and the day on the right. */
 .world-clocks .stat-label { display: block; margin: 0 0 0.25rem; }
 .clock-list { list-style: none; padding: 0; margin: 0; }
@@ -1077,12 +1080,6 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .clock-value { font-size: 1.1rem; font-weight: 700; color: var(--ink); }
 .clock-sub { font-size: 0.8rem; }
 
-/* Phones: the forecast card comes straight after the stat tiles, ahead of the timeline. */
-@media (max-width: 899px) {
-  .overview-body { display: flex; flex-direction: column; gap: 0.75rem; }
-  .overview-side { display: contents; }
-  .forecast-card { order: -1; }
-}
 .outlook { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; width: 100%; margin-top: 0.4rem; }
 .outlook-day { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.4rem 0.2rem; border-radius: 8px; background: var(--surface-2); font-size: 0.8rem; }
 .outlook-name { color: var(--muted); }
@@ -1103,17 +1100,12 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   cursor: pointer;
 }
 @media (min-width: 900px) {
-  .overview-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "main side" "list side"; column-gap: 1rem; row-gap: 0; align-items: start; }
-  .overview-main { grid-area: main; display: block; min-width: 0; }
+  .overview-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1.1fr); align-items: stretch; }
+  .overview-main { display: block; min-width: 0; }
   .overview-main .gantt { margin-bottom: 0; }
-  .overview-side { grid-area: side; }
-  .overview-list { grid-area: list; margin-top: 0; }
+  .overview-list { margin-top: 0; }
   .overview-list .day-list { margin-top: 0; }
-}
-/* Wide enough for the trip tile and four tiles in one row. Narrower, the tiles stay in two columns. */
-@media (min-width: 1180px) {
-  .stat-tiles { grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); }
-  .stat-tile.hero { grid-column: auto; }
+  .stat-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 

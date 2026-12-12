@@ -5,64 +5,71 @@
   </div>
 </header>
 
+<!-- The trip countdown, who is in the trip, and the world clocks. One row on wide screens, stacked on phones. -->
+<div class="overview-top">
+  <button type="button" class="stat-tile hero" :class="hero ? 'hero-' + hero.state : ''" @click="navigate('Trip')">
+    <span class="hero-orb" aria-hidden="true"></span>
+    <span class="stat-label">Trip</span>
+    <span class="stat-value">{{ hero ? hero.text : '' }}</span>
+  </button>
+
+  <Timeline show="headcount" />
+
+  <section class="entry world-clocks" aria-label="World clocks">
+    <h3 class="stat-label">World clocks</h3>
+    <ul class="clock-list">
+      <li v-for="c in clocks" :key="c.key" class="clock-row">
+        <div class="clock-place">
+          <span class="clock-name">{{ c.label }}</span>
+          <span class="muted clock-sub">{{ c.sub }}</span>
+        </div>
+        <div class="clock-time">
+          <span class="clock-value">{{ c.time }}</span>
+          <span class="muted clock-sub">{{ c.date }}</span>
+        </div>
+      </li>
+    </ul>
+  </section>
+</div>
+
 <div class="stat-tiles">
   <button
     v-for="tile in tiles"
     :key="tile.key"
     type="button"
     class="stat-tile"
-    :class="tile.key === 'trip' && hero ? ['hero', 'hero-' + hero.state] : ''"
     @click="navigate(tile.page)"
   >
-    <span v-if="tile.key === 'trip'" class="hero-orb" aria-hidden="true"></span>
     <span class="stat-label">{{ tile.label }}</span>
     <span class="stat-value">{{ tile.value }}</span>
     <span v-if="tile.sub" class="stat-sub">{{ tile.sub }}</span>
   </button>
 </div>
 
+<section v-if="forecast" class="entry forecast-card">
+  <button type="button" class="forecast-link" @click="navigate('Weather')">
+    <span class="stat-label">Forecast</span>
+    <span v-if="!forecast.open" class="stat-value">{{ forecast.countdown }}</span>
+    <span v-if="!forecast.open" class="stat-sub">Opens {{ forecast.date }}</span>
+    <span v-if="forecast.noCoords" class="stat-sub">No coordinates yet, so the forecast is off.</span>
+    <span v-if="outlook.length" class="outlook">
+      <span v-for="d in outlook" :key="d.date" class="outlook-day" :title="d.text">
+        <span class="outlook-name">{{ d.label }}</span>
+        <span class="outlook-icon" aria-hidden="true">{{ d.icon }}</span>
+        <span class="outlook-temps">{{ d.hi }} / {{ d.lo }}</span>
+      </span>
+    </span>
+    <span v-if="outlookError" class="stat-sub">Forecast did not load.</span>
+  </button>
+</section>
+
 <div class="overview-body">
-  <!-- Wide screens: the timeline grid. -->
+  <!-- Wide screens: the timeline grid, with the day list below it. -->
   <div class="overview-main">
     <Timeline show="grid" />
   </div>
 
-  <aside class="overview-side">
-    <section class="entry world-clocks" aria-label="World clocks">
-      <h3 class="stat-label">World clocks</h3>
-      <ul class="clock-list">
-        <li v-for="c in clocks" :key="c.key" class="clock-row">
-          <div class="clock-place">
-            <span class="clock-name">{{ c.label }}</span>
-            <span class="muted clock-sub">{{ c.sub }}</span>
-          </div>
-          <div class="clock-time">
-            <span class="clock-value">{{ c.time }}</span>
-            <span class="muted clock-sub">{{ c.date }}</span>
-          </div>
-        </li>
-      </ul>
-    </section>
-
-    <section v-if="forecast" class="entry forecast-card">
-      <button type="button" class="forecast-link" @click="navigate('Weather')">
-        <span class="stat-label">Forecast</span>
-        <span v-if="!forecast.open" class="stat-value">{{ forecast.countdown }}</span>
-        <span v-if="!forecast.open" class="stat-sub">Opens {{ forecast.date }}</span>
-        <span v-if="forecast.noCoords" class="stat-sub">No coordinates yet, so the forecast is off.</span>
-        <span v-if="outlook.length" class="outlook">
-          <span v-for="d in outlook" :key="d.date" class="outlook-day" :title="d.text">
-            <span class="outlook-name">{{ d.label }}</span>
-            <span class="outlook-icon" aria-hidden="true">{{ d.icon }}</span>
-            <span class="outlook-temps">{{ d.hi }} / {{ d.lo }}</span>
-          </span>
-        </span>
-        <span v-if="outlookError" class="stat-sub">Forecast did not load.</span>
-      </button>
-    </section>
-  </aside>
-
-  <!-- Phones: the timeline and its day list, below the forecast. -->
+  <!-- Phones: the timeline and its day list. -->
   <div class="phone-only">
     <Timeline show="all" />
   </div>

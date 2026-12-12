@@ -1,5 +1,4 @@
-<template v-if="showGrid">
-<h3>Timeline</h3>
+<template v-if="showHeadcount">
 
 <section v-if="headcount" ref="hcCard" class="headcount" aria-label="Who's in the trip">
   <div class="headcount-head">
@@ -30,6 +29,10 @@
   </div>
   <p class="muted hc-note">{{ headcount.range }}<template v-if="headcount.missing.length"> · {{ headcount.missing.join(', ') }} {{ headcount.missing.length === 1 ? "hasn't" : "haven't" }} added flights yet</template></p>
 </section>
+</template>
+
+<template v-if="showGrid">
+<h3>Timeline</h3>
 
   <div v-if="axis" class="gantt">
     <div class="gantt-tools">

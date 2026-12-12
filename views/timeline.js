@@ -20,12 +20,14 @@ const LABEL_PX = 110;
 export default {
   name: "Timeline",
   view: "views/timeline.html",
-  // show: "all" (the Overview on phones: grid and the day list), "grid" (grid only), or "list" (day list only).
+  // show: "headcount" (the who's-in-the-trip chart), "grid" (the gantt), "list" (the day list),
+  // or "all" (the gantt and the day list, for phones).
   props: ["show"],
   setup({ trip, flights, lodging, members, tripTz, myUid, nameOf, navigate }, props) {
     const mode = computed(() => props.show || "all");
-    const showGrid = computed(() => mode.value !== "list");
-    const showList = computed(() => mode.value !== "grid");
+    const showHeadcount = computed(() => mode.value === "headcount");
+    const showGrid = computed(() => mode.value === "grid" || mode.value === "all");
+    const showList = computed(() => mode.value === "list" || mode.value === "all");
     const listPhoneOnly = computed(() => mode.value === "all");
     const selected = ref(null);
 
@@ -304,6 +306,7 @@ export default {
       nameOf,
       lodging,
       headcount,
+      showHeadcount,
       navigate,
       initials,
       avatarStyle,
