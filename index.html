@@ -139,7 +139,6 @@
       <aside class="sidebar" aria-label="Trip navigation">
         <div class="sidebar-brand"><span class="brand-dot" aria-hidden="true"></span>Trips by BT</div>
         <p class="sidebar-trip-name">{{ tripName }}</p>
-        <button v-if="canEdit && currentView !== 'Overview'" type="button" class="sidebar-edit" @click="openEditTrip">Edit trip details</button>
         <nav class="sidebar-nav">
           <button
             v-for="view in views"
