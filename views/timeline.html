@@ -39,6 +39,7 @@
       <div class="legend">
         <span class="swatch flight"></span>Flight
         <span class="swatch lodging"></span>Lodging
+        <span class="swatch excursion"></span>Excursion
         · Swipe sideways for more days · Tap an item for details
       </div>
       <div class="zoom">
@@ -81,7 +82,7 @@
     </div>
     <p v-if="!lodging.length" class="muted lodging-hint">No lodging yet · Add a stay to see it here</p>
   </div>
-  <p v-else class="muted">No flights or lodging yet.</p>
+  <p v-else class="muted">No flights, lodging or excursions yet.</p>
 </template>
 
 <section v-if="showList" :class="['day-list', { 'phone-only': listPhoneOnly }]" aria-label="Items by day">
@@ -104,7 +105,7 @@
       <p v-if="!b.items.length" class="muted day-empty">Nothing planned</p>
       <ul v-else class="day-items">
         <li v-for="it in b.items" :key="it.key" class="day-card">
-          <svg class="day-icon" aria-hidden="true"><use :href="'#i-' + (it.kind === 'flight' ? 'flights' : 'lodging')"/></svg>
+          <svg class="day-icon" aria-hidden="true"><use :href="'#i-' + (it.kind === 'flight' ? 'flights' : it.kind === 'excursion' ? 'excursions' : 'lodging')"/></svg>
           <div class="day-text"><strong>{{ it.title }}</strong><div class="muted">{{ it.sub }}</div></div>
           <span class="person-avatar" :style="avatarStyle(it.uid)" aria-hidden="true">{{ initials(nameOf(it.uid)) }}</span>
         </li>
@@ -124,6 +125,10 @@
   <template v-if="selected.kind === 'flight'">
     <p>{{ selected.data.airline }} {{ selected.data.flightNumber }} · {{ selected.data.fromAirport }} → {{ selected.data.toAirport }}</p>
     <p v-if="selected.data.confirmation && selected.data.uid === myUid">Confirmation {{ selected.data.confirmation }}</p>
+  </template>
+  <template v-else-if="selected.kind === 'excursion'">
+    <p>{{ statusOf(selected.data) }}<template v-if="selected.data.place"> · {{ selected.data.place }}</template></p>
+    <p v-if="selected.data.notes">{{ selected.data.notes }}</p>
   </template>
   <p v-else-if="selected.data.address">{{ selected.data.address }}</p>
 </div>

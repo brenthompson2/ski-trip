@@ -4,6 +4,7 @@ import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
 import { stayLocalForTimeline, stayText, guestsOf, checkInZone, checkOutZone } from "../js/lib/lodging.js";
 import { dayLabel } from "../js/store.js";
 import { initials, avatarStyle } from "../js/lib/people.js";
+import { excursionSpan, statusOf } from "../js/lib/excursions.js";
 
 const { ref, computed, onMounted, onUnmounted } = Vue;
 
@@ -23,8 +24,10 @@ export default {
   // show: "headcount" (the who's-in-the-trip chart), "grid" (the gantt), "list" (the day list),
   // or "all" (the gantt and the day list, for phones).
   props: ["show"],
-  setup({ trip, flights, lodging, members, tripTz, myUid, nameOf, navigate }, props) {
+  setup({ trip, flights, lodging, excursions, members, tripTz, myUid, nameOf, navigate }, props) {
     const mode = computed(() => props.show || "all");
+    // Excursions that are still on: a canceled one is left off the chart and the day list.
+    const planned = computed(() => excursions.value.filter((e) => statusOf(e) !== "Canceled"));
     const showHeadcount = computed(() => mode.value === "headcount");
     const showGrid = computed(() => mode.value === "grid" || mode.value === "all");
     const showList = computed(() => mode.value === "list" || mode.value === "all");
@@ -53,6 +56,17 @@ export default {
             start: zonedToUtc(stayLocalForTimeline(l.checkInLocal, "in"), inTz),
             end: zonedToUtc(stayLocalForTimeline(l.checkOutLocal, "out"), outTz),
             when: stayText(l.checkInLocal) + " " + inTz + " → " + stayText(l.checkOutLocal) + " " + outTz,
+          });
+        }
+      }
+      for (const e of planned.value) {
+        const { tz, start, end } = excursionSpan(e, tripTz.value);
+        // An excursion appears on each attendee's row.
+        for (const uid of guestsOf(e)) {
+          out.push({
+            key: e.id + uid, kind: "excursion", uid, data: e, label: e.title, start, end,
+            when: statusOf(e) + " · " + e.startLocal.replace("T", " ") +
+                  (e.endLocal ? " → " + e.endLocal.replace("T", " ") : "") + " " + tz,
           });
         }
       }
@@ -168,7 +182,29 @@ export default {
           });
         }
       }
+      for (const e of planned.value) {
+        const { tz, start } = excursionSpan(e, tripTz.value);
+        // The first attendee's avatar stands for the excursion; the names of everyone going are in the text.
+        const guestNames = guestsOf(e).map((g) => nameOf(g)).join(", ");
+        const timed = e.startLocal.includes("T");
+        out.push({
+          key: e.id + "x", kind: "excursion", uid: guestsOf(e)[0], ms: start, date: e.startLocal.slice(0, 10), title: e.title,
+          sub: (timed ? "Starts " + clock(e.startLocal) + zoneName(tz, start) : "Time not set") +
+               " · " + statusOf(e) + (e.place ? " · " + e.place : "") + " · " + guestNames,
+        });
+      }
       return out.sort((a, b) => a.ms - b.ms);
+    });
+
+    // The day list: the headcount's days, plus any day an excursion falls on outside them.
+    const listDays = computed(() => {
+      const dates = [...dayRange.value];
+      for (const e of planned.value) dates.push(e.startLocal.slice(0, 10), (e.endLocal || e.startLocal).slice(0, 10));
+      const valid = dates.filter(Boolean).sort();
+      if (!valid.length) return [];
+      const days = [];
+      for (let d = valid[0]; d <= valid.at(-1); d = addDays(d, 1)) days.push(d);
+      return days;
     });
 
     // One block per day, with runs of two or more empty days folded into one quiet row.
@@ -185,7 +221,7 @@ export default {
       const dayNo = (d) => (start ? Math.round((Date.parse(d) - Date.parse(start)) / 86400000) + 1 : 0);
       const blocks = [];
       let run = null;
-      for (const d of dayRange.value) {
+      for (const d of listDays.value) {
         const items = byDate.get(d) || [];
         if (items.length) {
           run = null;
@@ -322,6 +358,7 @@ export default {
       showHcTip,
       hideHcTip,
       pinHcDay,
+      statusOf,
       dayLabel,
     };
   },
