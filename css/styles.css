@@ -45,6 +45,8 @@
   --depart-text: #14604a;
   --support-tint: #dcefe8;
   --support-text: #14604a;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #1f7a5f;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -80,6 +82,8 @@
   --depart-text: #7fd8b6;
   --support-tint: #123027;
   --support-text: #7fd8b6;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #2f9b78;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -258,6 +262,9 @@ body {
   width: 100%;
 }
 .form textarea { min-height: 4rem; }
+/* A checkbox row: the general label and input rules would stretch it, so it is set back to a small inline box. */
+.form label.inline { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0; }
+.form input[type="checkbox"] { width: auto; margin: 0; padding: 0; }
 .form h4 { margin: 0.5rem 0 0; color: var(--brand-text); }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .actions button, .form .actions button {
@@ -713,9 +720,11 @@ body {
   display: flex; gap: 0.7rem; align-items: center; padding: 0.7rem 0.8rem;
   border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
 }
-/* The icon sits in a tinted tile: blue for flights and excursions, green for stays. */
+/* The icon sits in a tinted tile: blue for travel, amber for excursions, green for stays. */
 .day-tile { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 10px; display: grid; place-items: center; background: var(--brand-tint); }
 .day-tile.tile-lodging { background: var(--support-tint); }
+.day-tile.tile-excursion { background: var(--excursion-tint); }
+.day-tile.tile-excursion .day-icon { color: var(--excursion-text); }
 .day-icon { width: 1.25rem; height: 1.25rem; color: var(--brand-text); }
 .day-tile.tile-lodging .day-icon { color: var(--support-text); }
 .day-text { flex: 1; min-width: 0; }
@@ -1138,6 +1147,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
    and always carry their text label, so colour is not the only cue. */
 .pill.dir-arrival { background: var(--brand-tint); color: var(--brand-text); }
 .pill.dir-departure { background: var(--depart-tint); color: var(--depart-text); }
+.pill.dir-transfer { background: var(--support-tint); color: var(--support-text); }
 
 /* The pass is two stubs, top and bottom, with a perforation gap between them. Each stub has its own border and corners. */
 .entry.boarding { padding: 0; border: 0; background: none; border-radius: 0; overflow: visible; }
@@ -1154,6 +1164,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .entry.boarding.dir-arrival .bp-bottom { border-left-color: var(--brand-text); }
 .entry.boarding.dir-departure .bp-top,
 .entry.boarding.dir-departure .bp-bottom { border-left-color: var(--depart-text); }
+.entry.boarding.dir-transfer .bp-top,
+.entry.boarding.dir-transfer .bp-bottom { border-left-color: var(--support-text); }
 /* Header: the pill on the left, the flight on the right. */
 .bp-head {
   display: flex;
@@ -1178,7 +1190,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .bp-time { font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
 .bp-track { position: relative; display: flex; align-items: center; justify-content: center; }
 .bp-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--dash); }
-.bp-plane { position: relative; width: 1.1rem; height: 1.1rem; transform: rotate(90deg); color: var(--muted); background: var(--surface); padding: 0 0.2rem; box-sizing: content-box; }
+.bp-plane.bp-level { transform: none; }
+.bp-plane { position: relative; width: 1.3rem; height: 1.3rem; transform: rotate(90deg); color: var(--brand-text); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; background: var(--surface); padding: 0 0.2rem; box-sizing: content-box; }
 /* The perforation: a gap between the stubs with a dashed line through it. */
 .bp-perf { position: relative; height: 0.2rem; }
 .bp-perf::before {
@@ -1193,6 +1206,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   font-size: 0.85rem;
   color: var(--muted);
 }
+.bp-avatars { display: flex; flex: none; }
+.bp-avatars .bp-avatar + .bp-avatar { margin-left: -0.45rem; box-shadow: 0 0 0 2px var(--surface); }
 .bp-avatar {
   flex: none; width: 2rem; height: 2rem; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700;
@@ -1208,7 +1223,12 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   .all-flights { display: block; }
 }
 
-/* Flights header (count line and + Add a flight, wide screens only), filter bar, and chips. */
+/* Travel: the kind tabs in the add form, and the kind pill with its icon on each card and row. */
+.type-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.type-pill { display: inline-flex; align-items: center; gap: 0.3rem; }
+.pill-icon { width: 0.95em; height: 0.95em; }
+
+/* Travel header (count line and + Add travel, wide screens only), filter bar, and chips. */
 .flights-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 0 0 0.5rem; }
 .flights-head .add-btn { width: auto; flex: none; padding: 0.35rem 0.75rem; font-size: 0.9rem; position: absolute; top: 0; right: 0; z-index: 6; }
 .count-line { margin: 0; }
@@ -1300,9 +1320,11 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .stay-cell { display: grid; gap: 0.15rem; padding: 0.6rem 0.75rem; font-size: 0.9rem; }
 .stay-cell + .stay-cell { border-left: 1px solid var(--line); }
 .stay-cell strong { font-weight: 600; }
+/* A time range stays on one line, so it never breaks between its two times. */
+.stay-time { white-space: nowrap; }
 .stay-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .stay-zone { font-size: 0.75rem; color: var(--muted); }
-.stay-guests { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.stay-guests { margin: 0.85rem 0 0; font-size: 0.85rem; color: var(--muted); }
 .stay-note { font-size: 0.85rem; margin: 0.5rem 0 0; }
 .stay-empty { text-align: center; padding: 1.5rem 1rem; border: 1px dashed var(--line-strong); border-radius: 12px; }
 .stay-empty h4 { margin: 0.5rem 0 0.25rem; }
@@ -1409,6 +1431,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #6a4a05;
   --support-tint: #f6e3a8;
   --support-text: #6a4a05;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #a87b10;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1444,6 +1468,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #efd07a;
   --support-tint: #33290f;
   --support-text: #efd07a;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #a87b10;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -1479,6 +1505,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #7a4f00;
   --support-tint: #ffeebd;
   --support-text: #7a4f00;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #b27300;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1514,6 +1542,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #ffd27a;
   --support-tint: #33260a;
   --support-text: #ffd27a;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #b27300;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -1549,6 +1579,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #14664a;
   --support-tint: #d9f2e7;
   --support-text: #14664a;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #1f8a63;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1584,6 +1616,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #7fe0b8;
   --support-tint: #0f2f24;
   --support-text: #7fe0b8;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #1f8a63;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -1619,6 +1653,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #4d3b00;
   --support-tint: #e4e4e4;
   --support-text: #3a3a3a;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #555555;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1654,6 +1690,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #ffe27a;
   --support-tint: #232325;
   --support-text: #cfcfd3;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #6a6a70;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -1689,6 +1727,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #46521f;
   --support-tint: #e6ead6;
   --support-text: #46521f;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #5f6e2a;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1724,6 +1764,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #c9d58a;
   --support-tint: #2a2d15;
   --support-text: #c9d58a;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #6f7f33;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -1759,6 +1801,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #6a4a1f;
   --support-tint: #efe3d0;
   --support-text: #6a4a1f;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #9a7035;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1794,6 +1838,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #e3c58f;
   --support-tint: #2d2616;
   --support-text: #e3c58f;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #9a7035;
   --accent: #c8462d;
   --accent-text: #f29a86;
@@ -1829,6 +1875,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #1f5a57;
   --support-tint: #dfeceb;
   --support-text: #1f5a57;
+  --excursion-tint: #f6ecd2;
+  --excursion-text: #6b4a00;
   --support-fill: #2f7673;
   --accent: #c8462d;
   --accent-text: #a63a24;
@@ -1864,6 +1912,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   --depart-text: #8fd6d1;
   --support-tint: #12302f;
   --support-text: #8fd6d1;
+  --excursion-tint: #2e2510;
+  --excursion-text: #f0c76a;
   --support-fill: #2f7673;
   --accent: #c8462d;
   --accent-text: #f29a86;

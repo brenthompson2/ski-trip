@@ -31,7 +31,7 @@ test("a guest's span comes from their flights, then their stays, then the trip",
 
 test("the arrival line says what is known", () => {
   assert.equal(arrivalLine(guestSpan("u1", flights, [], trip)), "Arrives Feb 5 · Departs Feb 6");
-  assert.equal(arrivalLine(guestSpan("u3", [], [], trip)), "No flights added");
+  assert.equal(arrivalLine(guestSpan("u3", [], [], trip)), "No travel added");
   assert.equal(arrivalLine({ arrive: "", depart: "2027-02-06" }), "Departs Feb 6");
 });
 

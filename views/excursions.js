@@ -26,6 +26,8 @@ const emptyExcursion = (tz) => ({
   place: "",
   startDate: "",
   startTime: "",
+  // A single-day excursion ends on its start date; multiDay turns on a separate end date.
+  multiDay: false,
   endDate: "",
   endTime: "",
   tz,
@@ -80,30 +82,56 @@ export default {
     const toggleGuestFilter = (uid) => (guestFilter.value = toggle(guestFilter.value, uid));
     const toggleStatusFilter = (s) => (statusFilter.value = toggle(statusFilter.value, s));
     const counts = computed(() => statusCounts(excursions.value));
-    const visible = computed(() =>
-      filterExcursions(excursions.value, { guests: guestFilter.value, statuses: statusFilter.value })
-        .slice()
-        .sort((a, b) => (a.startLocal || "").localeCompare(b.startLocal || ""))
+    // Chip counts cover every excursion, so they do not shrink as filters narrow the list.
+    const guestCounts = computed(() =>
+      members.value.map((m) => ({ id: m.id, name: m.displayName, count: excursions.value.filter((e) => guestsOf(e).includes(m.id)).length }))
     );
-    const filtering = computed(() => guestFilter.value.length > 0 || statusFilter.value.length > 0);
+    const countLine = computed(() => {
+      const n = excursions.value.length;
+      return n + (n === 1 ? " excursion" : " excursions") + " · " + counts.value.Booked + " booked · " + (counts.value.Idea + counts.value.Planned) + " still ideas";
+    });
+    // The search matches the name, the place, and the names of the people going. Empty matches everything.
+    const textFilter = ref("");
+    const filtersOpen = ref(false);
+    const visible = computed(() => {
+      const q = textFilter.value.trim().toLowerCase();
+      return filterExcursions(excursions.value, { guests: guestFilter.value, statuses: statusFilter.value })
+        .filter((e) => !q || [e.title, e.place, ...guestsOf(e).map((id) => nameOf(id))].join(" ").toLowerCase().includes(q))
+        .slice()
+        .sort((a, b) => (a.startLocal || "").localeCompare(b.startLocal || ""));
+    });
+    const filtering = computed(() => guestFilter.value.length > 0 || statusFilter.value.length > 0 || textFilter.value.trim() !== "");
 
-    function editExcursion(e) {
-      editingId.value = e.id;
+    // The form's fields, filled from a stored excursion. Edit and Copy both start from this.
+    function formFrom(e) {
       const [startDate, startTime = ""] = (e.startLocal || "").split("T");
       const [endDate, endTime = ""] = (e.endLocal || "").split("T");
-      form.value = {
+      return {
         title: e.title || "",
         place: e.place || "",
         startDate,
         startTime,
-        endDate,
+        multiDay: !!endDate && endDate !== startDate,
+        endDate: endDate || "",
         endTime,
         tz: e.tz || defaultTz(),
         status: statusOf(e),
         guestUids: guestsOf(e),
         notes: e.notes || "",
       };
+    }
+    function editExcursion(e) {
+      editingId.value = e.id;
+      form.value = formFrom(e);
       error.value = "";
+    }
+    // Copy opens the add form, filled from this excursion. Saving adds a new excursion with its author as you.
+    function copyExcursion(e) {
+      editingId.value = null;
+      form.value = formFrom(e);
+      error.value = "";
+      fieldErrors.value = {};
+      showForm.value = true;
     }
     function cancelEdit() {
       editingId.value = null;
@@ -134,7 +162,9 @@ export default {
       const errors = {};
       if (!f.title.trim()) errors.title = "Enter a name for this excursion.";
       if (!f.startDate) errors.startDate = "Pick a date.";
-      if (f.endDate && f.startDate && f.endDate < f.startDate) errors.endDate = "The end can't be before the start.";
+      if (f.multiDay && !f.endDate) errors.endDate = "Pick an end date, or untick multi-day.";
+      if (f.multiDay && f.endDate && f.startDate && f.endDate < f.startDate) errors.endDate = "The end can't be before the start.";
+      if (!f.multiDay && f.startTime && f.endTime && f.endTime <= f.startTime) errors.endTime = "The end time must be after the start.";
       if (!f.guestUids.length) errors.guests = "Pick at least one person.";
       fieldErrors.value = errors;
       if (Object.keys(errors).length) return;
@@ -142,7 +172,8 @@ export default {
         title: f.title.trim(),
         place: f.place.trim(),
         startLocal: joinLocal(f.startDate, f.startTime),
-        endLocal: joinLocal(f.endDate, f.endTime),
+        // A single-day excursion keeps the start date as its end, so the timeline gives it the default 09:00 to 17:00.
+        endLocal: joinLocal(f.multiDay ? f.endDate : f.startDate, f.endTime),
         tz: f.tz,
         status: f.status,
         guestUids: f.guestUids,
@@ -174,10 +205,28 @@ export default {
       }
     }
 
+    // An end is shown when it is on another day, or has a time; a single-day excursion without one shows none.
+    const showEnd = (e) => !!e.endLocal && (e.endLocal.slice(0, 10) !== e.startLocal.slice(0, 10) || e.endLocal.includes("T"));
+    // A one-day excursion has no end day, so its card shows the day once, with the time range.
+    const oneDay = (e) => !e.endLocal || e.endLocal.slice(0, 10) === e.startLocal.slice(0, 10);
+    const timeRange = (e) => {
+      const tz = e.tz || defaultTz();
+      let s = timeOf(e.startLocal, tz, tripTz.value);
+      if (e.endLocal && e.endLocal.includes("T")) s += " – " + timeOf(e.endLocal, tz, tripTz.value);
+      return s;
+    };
+
     return {
       excursions,
+      showEnd,
+      oneDay,
+      timeRange,
       visible,
       counts,
+      guestCounts,
+      countLine,
+      textFilter,
+      filtersOpen,
       filtering,
       guestFilter,
       statusFilter,
@@ -210,6 +259,7 @@ export default {
       canManage,
       defaultTz,
       editExcursion,
+      copyExcursion,
       cancelEdit,
       saveExcursion,
       removeExcursion,

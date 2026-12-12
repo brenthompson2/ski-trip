@@ -1,8 +1,8 @@
-// Timeline: the travel timeline. Flights and stays are laid out per member on a shared day axis.
+// Timeline: the travel timeline. Flights, trains, cars and stays are laid out per member on a shared day axis.
 // Not a tab of its own. The Overview page shows it.
 import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
 import { stayLocalForTimeline, stayText, guestsOf, checkInZone, checkOutZone, nightsOf } from "../js/lib/lodging.js";
-import { dayOf, timeOf } from "../js/lib/flights.js";
+import { dayOf, timeOf, TYPES, typeOf } from "../js/lib/flights.js";
 import { dayLabel } from "../js/store.js";
 import { initials, avatarStyle } from "../js/lib/people.js";
 import { excursionSpan, statusOf } from "../js/lib/excursions.js";
@@ -40,13 +40,16 @@ export default {
     const ganttItems = computed(() => {
       const out = [];
       for (const f of flights.value) {
-        out.push({
-          key: f.id, kind: "flight", uid: f.uid, data: f, label: f.flightNumber,
-          start: zonedToUtc(f.departLocal, f.departTz),
-          end: zonedToUtc(f.arriveLocal, f.arriveTz),
-          when: "Departs " + f.departLocal.replace("T", " ") + " (" + f.departTz + ") → " +
-                "Arrives " + f.arriveLocal.replace("T", " ") + " (" + f.arriveTz + ")",
-        });
+        // One lane entry per traveler, as stays and excursions have.
+        for (const uid of guestsOf(f)) {
+          out.push({
+            key: f.id + uid, kind: "flight", uid, data: f, label: f.flightNumber || f.airline,
+            start: zonedToUtc(f.departLocal, f.departTz),
+            end: zonedToUtc(f.arriveLocal, f.arriveTz),
+            when: "Departs " + f.departLocal.replace("T", " ") + " (" + f.departTz + ") → " +
+                  "Arrives " + f.arriveLocal.replace("T", " ") + " (" + f.arriveTz + ")",
+          });
+        }
       }
       for (const l of lodging.value) {
         const inTz = checkInZone(l, tripTz.value);
@@ -134,10 +137,12 @@ export default {
         const rows = [
           { label: "Departs", value: dayOf(d.departLocal) + " · " + timeOf(d.departLocal, d.departTz, "") },
           { label: "Arrives", value: dayOf(d.arriveLocal) + " · " + timeOf(d.arriveLocal, d.arriveTz, "") },
-          { label: "Flight", value: [d.airline, d.flightNumber].filter(Boolean).join(" ") + " · " + d.fromAirport + " → " + d.toAirport },
+          { label: TYPES[typeOf(d)].label, value: [d.airline, d.flightNumber].filter(Boolean).join(" ") + " · " + d.fromAirport + " → " + d.toAirport },
+          ...(d.seat ? [{ label: "Seat", value: d.seat }] : []),
+          ...(d.driver ? [{ label: "Driver", value: d.driver }] : []),
         ];
-        if (d.confirmation && d.uid === myUid.value) rows.push({ label: "Confirmation", value: d.confirmation });
-        return { tag: "Flight", title: d.flightNumber, rows, people: people([d.uid]), peopleLabel: "Traveler" };
+        if (d.confirmation && guestsOf(d).includes(myUid.value)) rows.push({ label: "Confirmation", value: d.confirmation });
+        return { tag: TYPES[typeOf(d)].label, title: d.flightNumber || d.airline, rows, people: people(guestsOf(d)), peopleLabel: "Travelers" };
       }
       if (s.kind === "excursion") {
         const { tz: ownTz } = excursionSpan(d, tz);
@@ -193,15 +198,18 @@ export default {
       for (const f of flights.value) {
         const dep = zonedToUtc(f.departLocal, f.departTz);
         const arr = zonedToUtc(f.arriveLocal, f.arriveTz);
+        // The first traveler's avatar stands for the trip; the names of everyone travelling are in the text.
+        const guest = guestsOf(f)[0];
+        const guestNames = guestsOf(f).map((g) => nameOf(g)).join(", ");
         out.push({
-          key: f.id + "d", kind: "flight", uid: f.uid, ms: dep, date: f.departLocal.slice(0, 10),
-          title: f.flightNumber + " · " + f.fromAirport + " → " + f.toAirport,
-          sub: "Departs " + clock(f.departLocal) + zoneName(f.departTz, dep),
+          key: f.id + "d", kind: "flight", icon: TYPES[typeOf(f)].icon, uid: guest, ms: dep, date: f.departLocal.slice(0, 10),
+          title: (f.flightNumber || f.airline) + " · " + f.fromAirport + " → " + f.toAirport,
+          sub: "Departs " + clock(f.departLocal) + zoneName(f.departTz, dep) + " · " + guestNames,
         });
         out.push({
-          key: f.id + "a", kind: "flight", uid: f.uid, ms: arr, date: f.arriveLocal.slice(0, 10),
-          title: f.flightNumber + " arrives · " + f.toAirport,
-          sub: "Arrives " + clock(f.arriveLocal) + zoneName(f.arriveTz, arr),
+          key: f.id + "a", kind: "flight", icon: TYPES[typeOf(f)].icon, uid: guest, ms: arr, date: f.arriveLocal.slice(0, 10),
+          title: (f.flightNumber || f.airline) + " arrives · " + f.toAirport,
+          sub: "Arrives " + clock(f.arriveLocal) + zoneName(f.arriveTz, arr) + " · " + guestNames,
         });
       }
       for (const l of lodging.value) {
@@ -333,9 +341,10 @@ export default {
         const starts = [];
         const ends = [];
         for (const f of flights.value) {
-          if (f.uid !== m.id) continue;
+          if (!guestsOf(f).includes(m.id)) continue;
+          // Transfers happen inside the trip, so they do not widen the span.
           if (f.direction === "arrival") starts.push(f.arriveLocal.slice(0, 10));
-          else ends.push(f.departLocal.slice(0, 10));
+          else if (f.direction === "departure") ends.push(f.departLocal.slice(0, 10));
         }
         for (const l of lodging.value) {
           if (!guestsOf(l).includes(m.id)) continue;

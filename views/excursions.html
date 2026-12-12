@@ -1,4 +1,5 @@
-<div v-if="!embedded" class="stays-head">
+<div v-if="!embedded" class="flights-head">
+  <p class="muted count-line">{{ countLine }}</p>
   <button
     v-if="!showForm && !editingId"
     type="button"
@@ -32,14 +33,17 @@
           <input type="time" v-model="form.startTime" aria-label="Start time, optional">
         </label>
       </div>
-      <div class="dates">
-        <label>End date (optional)
-          <input type="date" v-model="form.endDate" aria-label="End date, optional"
+      <label class="inline"><input type="checkbox" v-model="form.multiDay"> Multi-day</label>
+      <div :class="{ dates: form.multiDay }">
+        <label v-if="form.multiDay">End date
+          <input type="date" v-model="form.endDate" aria-label="End date"
             :aria-invalid="fieldErrors.endDate ? 'true' : 'false'">
           <span v-if="fieldErrors.endDate" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.endDate }}</span>
         </label>
         <label>End time (optional)
-          <input type="time" v-model="form.endTime" aria-label="End time, optional">
+          <input type="time" v-model="form.endTime" aria-label="End time, optional"
+            :aria-invalid="fieldErrors.endTime ? 'true' : 'false'">
+          <span v-if="fieldErrors.endTime" class="field-error"><span aria-hidden="true">⚠</span> {{ fieldErrors.endTime }}</span>
         </label>
       </div>
       <label>Time zone
@@ -81,27 +85,42 @@
 </div>
 
 <template v-if="excursions.length">
-  <!-- Filters: guests (who is going) and statuses, each with a count. -->
-  <div class="chip-group excursion-filters">
-    <div class="chip-row" role="group" aria-label="Filter by guest">
-      <button
-        v-for="m in members"
-        :key="m.id"
-        type="button"
-        :class="['chip', { on: guestFilter.includes(m.id) }]"
-        :aria-pressed="guestFilter.includes(m.id) ? 'true' : 'false'"
-        @click="toggleGuestFilter(m.id)"
-      >{{ m.displayName }}</button>
+  <!-- Search, then the filters: guests (who is going) and statuses, each with a count. Phones tuck them behind Filters. -->
+  <div class="flight-filter-bar">
+    <input v-model="textFilter" type="search" placeholder="Search excursions" aria-label="Search excursions by name, place, or who is going">
+    <button
+      type="button"
+      class="filters-toggle phone-only"
+      :aria-expanded="filtersOpen ? 'true' : 'false'"
+      @click="filtersOpen = !filtersOpen"
+    >Filters <span aria-hidden="true">{{ filtersOpen ? '▴' : '▾' }}</span></button>
+  </div>
+  <div :class="['flight-filters', { open: filtersOpen }]">
+    <div class="chip-group">
+      <span class="chip-label">Status</span>
+      <div class="chip-row" role="group" aria-label="Filter by status">
+        <button
+          v-for="s in statuses"
+          :key="s"
+          type="button"
+          :class="['chip', 'status-chip', 'status-' + s.toLowerCase(), { on: statusFilter.includes(s) }]"
+          :aria-pressed="statusFilter.includes(s) ? 'true' : 'false'"
+          @click="toggleStatusFilter(s)"
+        >{{ s }} <span class="chip-count">{{ counts[s] }}</span></button>
+      </div>
     </div>
-    <div class="chip-row" role="group" aria-label="Filter by status">
-      <button
-        v-for="s in statuses"
-        :key="s"
-        type="button"
-        :class="['chip', 'status-chip', 'status-' + s.toLowerCase(), { on: statusFilter.includes(s) }]"
-        :aria-pressed="statusFilter.includes(s) ? 'true' : 'false'"
-        @click="toggleStatusFilter(s)"
-      >{{ s }} {{ counts[s] }}</button>
+    <div class="chip-group">
+      <span class="chip-label">Guest</span>
+      <div class="chip-row" role="group" aria-label="Filter by guest">
+        <button
+          v-for="g in guestCounts"
+          :key="g.id"
+          type="button"
+          :class="['chip', { on: guestFilter.includes(g.id) }]"
+          :aria-pressed="guestFilter.includes(g.id) ? 'true' : 'false'"
+          @click="toggleGuestFilter(g.id)"
+        >{{ g.name }} <span class="chip-count">{{ g.count }}</span></button>
+      </div>
     </div>
   </div>
 
@@ -118,19 +137,28 @@
           </p>
         </div>
         <div class="stay-actions">
+          <button type="button" class="icon-btn" title="Copy" :aria-label="'Copy ' + e.title" @click="copyExcursion(e)"><svg class="icon"><use href="#i-copy"/></svg></button>
           <template v-if="canManage(e)">
             <button type="button" class="icon-btn" title="Edit" :aria-label="'Edit ' + e.title" @click="editExcursion(e)"><svg class="icon"><use href="#i-edit"/></svg></button>
             <button type="button" class="icon-btn danger" title="Delete" :aria-label="'Delete ' + e.title" @click="removeExcursion(e)"><svg class="icon"><use href="#i-trash"/></svg></button>
           </template>
         </div>
       </div>
-      <div class="stay-cells">
+      <div v-if="oneDay(e)" class="stay-cells">
+        <div class="stay-cell">
+          <span class="stay-label">1 day</span>
+          <strong>{{ dayOf(e.startLocal) }}</strong>
+          <strong v-if="e.startLocal.includes('T')" class="stay-time">{{ timeRange(e) }}</strong>
+          <span class="stay-zone">{{ e.tz || defaultTz() }}</span>
+        </div>
+      </div>
+      <div v-else class="stay-cells">
         <div class="stay-cell">
           <span class="stay-label">Starts</span>
           <strong>{{ dayOf(e.startLocal) }}<template v-if="e.startLocal.includes('T')"> · {{ timeOf(e.startLocal, e.tz || defaultTz(), tripTz) }}</template></strong>
           <span class="stay-zone">{{ e.tz || defaultTz() }}</span>
         </div>
-        <div v-if="e.endLocal" class="stay-cell">
+        <div v-if="showEnd(e)" class="stay-cell">
           <span class="stay-label">Ends</span>
           <strong>{{ dayOf(e.endLocal) }}<template v-if="e.endLocal.includes('T')"> · {{ timeOf(e.endLocal, e.tz || defaultTz(), tripTz) }}</template></strong>
           <span class="stay-zone">{{ e.tz || defaultTz() }}</span>
@@ -145,7 +173,7 @@
       <p v-if="e.notes" class="stay-notes">{{ e.notes }}</p>
     </li>
   </ul>
-  <p v-else class="callout">No excursions match those filters. Clear a chip to see more.</p>
+  <p v-else class="muted">No excursions match.</p>
 </template>
 
 <div v-else class="stay-empty">

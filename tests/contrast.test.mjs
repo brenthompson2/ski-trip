@@ -56,6 +56,7 @@ const PAIRS = [
   ["on-action", "action"],
   ["support-text", "support-tint"], ["support-text", "surface"],
   ["accent-text", "accent-tint"], ["accent-text", "surface"], ["accent-text", "danger-bg"],
+  ["excursion-text", "excursion-tint"],
 ];
 
 // Icons and borders need 3:1 (WCAG 1.4.11), not the text ratio. The red icon buttons use the accent itself.

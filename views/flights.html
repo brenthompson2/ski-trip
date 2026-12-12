@@ -5,42 +5,80 @@
       type="button"
       class="add-btn"
       @click="showFlightForm = true"
-    >+ Add a flight</button>
+    >+ Add travel</button>
   </div>
   <p v-if="flightError && !showFlightForm && !editingFlightId" class="error">{{ flightError }}</p>
 
   <!-- Add and edit: a dialog on wide screens, a bottom sheet on phones. -->
   <div v-if="showFlightForm || editingFlightId" class="dialog-backdrop" @click.self="cancelFlightEdit">
-  <div class="dialog" role="dialog" :aria-label="editingFlightId ? 'Edit flight' : 'Add a flight'">
+  <div class="dialog" role="dialog" :aria-label="editingFlightId ? 'Edit travel' : 'Add travel'">
   <form class="form" @submit.prevent="saveFlight">
-    <h4>{{ editingFlightId ? 'Edit flight' : 'Add a flight' }}</h4>
+    <h4>{{ editingFlightId ? 'Edit travel' : 'Add travel' }}</h4>
+    <div class="type-tabs" role="group" aria-label="Kind of travel">
+      <button
+        v-for="(t, key) in types"
+        :key="key"
+        type="button"
+        :class="['chip', { on: flightForm.type === key }]"
+        :aria-pressed="flightForm.type === key ? 'true' : 'false'"
+        @click="flightForm.type = key"
+      >{{ t.label }}</button>
+    </div>
     <label>Direction
       <select v-model="flightForm.direction">
         <option value="arrival">Arrival</option>
+        <option value="transfer">Transfer (between places in the trip)</option>
         <option value="departure">Departure</option>
       </select>
     </label>
-    <input v-model="flightForm.airline" placeholder="Airline">
-    <input v-model="flightForm.flightNumber" placeholder="Flight number">
-    <input v-model="flightForm.fromAirport" placeholder="From airport (e.g. SFO)">
-    <input v-model="flightForm.toAirport" placeholder="To airport (e.g. CTS)">
+    <div class="chip-group">
+      <div class="chip-head">
+        <span class="chip-label">Who is traveling</span>
+        <span class="muted">{{ flightForm.guestUids.length }} of {{ members.length }} guests</span>
+        <button type="button" class="linklike" :disabled="allTravelersSelected" @click="selectAllTravelers">Select all</button>
+      </div>
+      <div class="chip-row" role="group" aria-label="Who is traveling">
+        <button
+          v-for="m in members"
+          :key="m.id"
+          type="button"
+          :class="['chip', { on: flightForm.guestUids.includes(m.id) }]"
+          :aria-pressed="flightForm.guestUids.includes(m.id) ? 'true' : 'false'"
+          @click="toggleTraveler(m.id)"
+        >{{ m.displayName }}</button>
+      </div>
+    </div>
+    <input v-model="flightForm.airline" :placeholder="fieldSet.carrier" :aria-label="fieldSet.carrier">
+    <input v-if="fieldSet.number" v-model="flightForm.flightNumber" :placeholder="fieldSet.number" :aria-label="fieldSet.number">
+    <input v-model="flightForm.fromAirport" :placeholder="fieldSet.from" :aria-label="fieldSet.from">
+    <input v-model="flightForm.toAirport" :placeholder="fieldSet.to" :aria-label="fieldSet.to">
     <label>Departs (local time)
       <input type="datetime-local" v-model="flightForm.departLocal">
       <select v-model="flightForm.departTz" aria-label="Departure time zone">
         <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
       </select>
     </label>
-    <label>Arrives (local time)
-      <input type="datetime-local" v-model="flightForm.arriveLocal">
+    <label class="inline"><input type="checkbox" v-model="flightForm.multiDay"> Multi-day (arrives on another day)</label>
+    <div :class="{ dates: flightForm.multiDay }">
+      <label v-if="flightForm.multiDay">Arrival date
+        <input type="date" v-model="flightForm.arriveDate" aria-label="Arrival date">
+      </label>
+      <label>Arrival time (local)
+        <input type="time" v-model="flightForm.arriveTime" aria-label="Arrival time">
+      </label>
+    </div>
+    <label>Arrival time zone
       <select v-model="flightForm.arriveTz" aria-label="Arrival time zone">
         <option v-for="tz in timeZones" :key="tz" :value="tz">{{ tz }}</option>
       </select>
     </label>
+    <input v-if="flightForm.type !== 'flight'" v-model="flightForm.seat" placeholder="Seat or car (e.g. Car 8 · Seat 12A)" aria-label="Seat or car, optional">
+    <input v-if="flightForm.type === 'car'" v-model="flightForm.driver" placeholder="Driver" aria-label="Driver, optional">
     <input v-model="flightForm.confirmation" placeholder="Confirmation code (optional)" aria-label="Confirmation code, optional">
     <textarea v-model="flightForm.notes" placeholder="Notes"></textarea>
     <p v-if="flightError" class="error">{{ flightError }}</p>
     <div class="actions">
-      <button class="google" type="submit">{{ editingFlightId ? 'Save changes' : 'Add flight' }}</button>
+      <button class="google" type="submit">{{ editingFlightId ? 'Save changes' : 'Add travel' }}</button>
       <button type="button" @click="cancelFlightEdit">Cancel</button>
     </div>
   </form>
@@ -48,19 +86,19 @@
   </div>
 
   <div v-if="!flights.length" class="stay-empty">
-    <svg class="icon empty-icon" aria-hidden="true"><use href="#i-flights"/></svg>
-    <h4>No flights yet</h4>
-    <p class="muted">Add each flight so everyone can see when they arrive and leave. Flights show up on the timeline.</p>
+    <svg class="icon empty-icon" aria-hidden="true"><use href="#i-travel"/></svg>
+    <h4>No travel yet</h4>
+    <p class="muted">Add each flight, train or car so everyone can see when they arrive and leave. Travel shows up on the timeline.</p>
     <button
       v-if="!showFlightForm && !editingFlightId"
       type="button"
       class="add-btn"
       @click="showFlightForm = true"
-    >+ Add a flight</button>
+    >+ Add travel</button>
   </div>
 
   <div v-if="flights.length" class="flight-filter-bar">
-    <input v-model="flightTextFilter" type="search" placeholder="Search flights" aria-label="Search flights by airline, flight number, or airport">
+    <input v-model="flightTextFilter" type="search" placeholder="Search travel" aria-label="Search travel by carrier, number, place, or seat">
     <button
       type="button"
       class="filters-toggle phone-only"
@@ -69,6 +107,19 @@
     >Filters <span aria-hidden="true">{{ flightFiltersOpen ? '▴' : '▾' }}</span></button>
   </div>
   <div v-if="flights.length" :class="['flight-filters', { open: flightFiltersOpen }]">
+    <div class="chip-group">
+      <span class="chip-label">Type</span>
+      <div class="chip-row" role="group" aria-label="Type">
+        <button
+          v-for="c in typeChips"
+          :key="c.key"
+          type="button"
+          :class="['chip', { on: flightTypeFilter.includes(c.key) }]"
+          :aria-pressed="flightTypeFilter.includes(c.key) ? 'true' : 'false'"
+          @click="toggleType(c.key)"
+        >{{ c.label }} <span class="chip-count">{{ c.count }}</span></button>
+      </div>
+    </div>
     <div class="chip-group">
       <span class="chip-label">Direction</span>
       <div class="chip-row" role="group" aria-label="Direction">
@@ -105,7 +156,8 @@
       <div class="bp-top">
       <div class="bp-head">
         <span :class="['pill', 'dir-' + f.direction]">{{ f.direction }}</span>
-        <strong>{{ f.airline }} {{ f.flightNumber }}</strong>
+        <span class="pill type-pill"><svg class="icon pill-icon" aria-hidden="true"><use :href="'#i-' + types[typeOf(f)].icon"/></svg>{{ types[typeOf(f)].label }}</span>
+        <strong>{{ f.airline }}<span v-if="f.flightNumber"> {{ f.flightNumber }}</span></strong>
       </div>
       <div class="bp-route">
         <div class="bp-end">
@@ -113,7 +165,7 @@
           <span v-if="cityOf(f.fromAirport)" class="bp-city">{{ cityOf(f.fromAirport) }}</span>
           <span class="bp-time">{{ dayOf(f.departLocal) }} · {{ timeOf(f.departLocal, f.departTz, tripTz) }}</span>
         </div>
-        <div class="bp-track" aria-hidden="true"><svg class="bp-plane"><use href="#i-flights"/></svg></div>
+        <div class="bp-track" aria-hidden="true"><svg :class="['bp-plane', { 'bp-level': typeOf(f) !== 'flight' }]"><use :href="'#i-' + types[typeOf(f)].icon"/></svg></div>
         <div class="bp-end bp-to">
           <span class="bp-code">{{ f.toAirport }}</span>
           <span v-if="cityOf(f.toAirport)" class="bp-city">{{ cityOf(f.toAirport) }}</span>
@@ -124,14 +176,18 @@
       <div class="bp-perf" aria-hidden="true"></div>
       <div class="bp-bottom">
       <div class="bp-foot">
-        <span class="bp-avatar" :style="avatarStyle(f.uid)" aria-hidden="true">{{ initials(nameOf(f.uid)) }}</span>
+        <span class="bp-avatars">
+          <span v-for="g in guestsOf(f)" :key="g" class="bp-avatar" :style="avatarStyle(g)" aria-hidden="true">{{ initials(nameOf(g)) }}</span>
+        </span>
         <div class="bp-who">
-          <strong>{{ nameOf(f.uid) }}<span v-if="f.uid === myUid"> (you)</span></strong>
+          <strong>{{ travelerLine(f) }}</strong>
           <div v-if="f.confirmation" class="bp-conf">Confirmation {{ f.confirmation }}</div>
+          <div v-if="f.seat" class="bp-conf">{{ f.seat }}</div>
+          <div v-if="f.driver" class="bp-conf">Driver: {{ f.driver }}</div>
         </div>
         <div v-if="canManage(f)" class="bp-actions">
-          <button type="button" class="icon-btn" title="Edit" aria-label="Edit flight" @click="editFlight(f)"><svg class="icon"><use href="#i-edit"/></svg></button>
-          <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete flight" @click="removeFlight(f)"><svg class="icon"><use href="#i-trash"/></svg></button>
+          <button type="button" class="icon-btn" title="Edit" aria-label="Edit travel" @click="editFlight(f)"><svg class="icon"><use href="#i-edit"/></svg></button>
+          <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete travel" @click="removeFlight(f)"><svg class="icon"><use href="#i-trash"/></svg></button>
         </div>
       </div>
       </div>
@@ -140,40 +196,42 @@
   <p v-if="!group.items.length" class="muted">{{ group.empty }}</p>
   </div>
   </div>
-  <p v-if="!filteredRows.length" class="muted">No flights match.</p>
+  <p v-if="!filteredRows.length" class="muted">No travel matches.</p>
 
   <div v-if="flights.length" class="all-flights">
-  <h3>All flights</h3>
+  <h3>All travel</h3>
   <div class="grid-wrap">
     <table class="grid">
       <thead>
         <tr>
+          <th><button type="button" class="sort" @click="sortBy('departs')">Date{{ sortArrow('departs') }}</button></th>
+          <th><button type="button" class="sort" @click="sortBy('type')">Type{{ sortArrow('type') }}</button></th>
           <th><button type="button" class="sort" @click="sortBy('direction')">Direction{{ sortArrow('direction') }}</button></th>
-          <th><button type="button" class="sort" @click="sortBy('booked')">Guest{{ sortArrow('booked') }}</button></th>
-          <th><button type="button" class="sort" @click="sortBy('flight')">Flight{{ sortArrow('flight') }}</button></th>
           <th><button type="button" class="sort" @click="sortBy('route')">Route{{ sortArrow('route') }}</button></th>
-          <th><button type="button" class="sort" @click="sortBy('departs')">Departs{{ sortArrow('departs') }}</button></th>
-          <th><button type="button" class="sort" @click="sortBy('arrives')">Arrives{{ sortArrow('arrives') }}</button></th>
+          <th><button type="button" class="sort" @click="sortBy('details')">Details{{ sortArrow('details') }}</button></th>
+          <th><button type="button" class="sort" @click="sortBy('booked')">Travelers{{ sortArrow('booked') }}</button></th>
+          <th>Confirmation</th>
           <th></th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="r in allFlightsRows" :key="r.id">
-          <td><span :class="['pill', 'dir-' + r.direction]">{{ r.direction }}</span></td>
-          <td>{{ r.booked }}</td>
-          <td>{{ r.flightLabel }}</td>
-          <td>{{ r.route }}</td>
           <td>{{ r.departLabel }}</td>
-          <td>{{ r.arriveLabel }}</td>
+          <td><span class="pill type-pill"><svg class="icon pill-icon" aria-hidden="true"><use :href="'#i-' + types[r.type].icon"/></svg>{{ r.typeLabel }}</span></td>
+          <td><span :class="['pill', 'dir-' + r.direction]">{{ r.direction }}</span></td>
+          <td>{{ r.route }}</td>
+          <td>{{ r.details }}</td>
+          <td>{{ r.booked }}</td>
+          <td>{{ r.flight.confirmation }}</td>
           <td class="row-actions">
             <template v-if="canManage(r.flight)">
-              <button type="button" class="icon-btn" title="Edit" aria-label="Edit flight" @click="editFlight(r.flight)"><svg class="icon"><use href="#i-edit"/></svg></button>
-              <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete flight" @click="removeFlight(r.flight)"><svg class="icon"><use href="#i-trash"/></svg></button>
+              <button type="button" class="icon-btn" title="Edit" aria-label="Edit travel" @click="editFlight(r.flight)"><svg class="icon"><use href="#i-edit"/></svg></button>
+              <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete travel" @click="removeFlight(r.flight)"><svg class="icon"><use href="#i-trash"/></svg></button>
             </template>
           </td>
         </tr>
       </tbody>
     </table>
   </div>
-  <p v-if="!allFlightsRows.length" class="muted">No flights match.</p>
+  <p v-if="!allFlightsRows.length" class="muted">No travel matches.</p>
   </div>

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { resolveView } from "../js/lib/nav.js";
 
 test("on phones, the trip pages open the Trip tab with their segment", () => {
-  assert.deepEqual(resolveView("Flights", true), { view: "Trip", segment: "Flights" });
+  assert.deepEqual(resolveView("Travel", true), { view: "Trip", segment: "Travel" });
   assert.deepEqual(resolveView("Lodging", true), { view: "Trip", segment: "Lodging" });
   assert.deepEqual(resolveView("Excursions", true), { view: "Trip", segment: "Excursions" });
 });
@@ -20,7 +20,7 @@ test("on phones, a tab or other page opens as itself", () => {
 });
 
 test("on wide screens, the phone tabs map to a sidebar page, and pages open as themselves", () => {
-  assert.deepEqual(resolveView("Trip", false), { view: "Flights", segment: null });
+  assert.deepEqual(resolveView("Trip", false), { view: "Travel", segment: null });
   assert.deepEqual(resolveView("Plan", false), { view: "Todos", segment: null });
   assert.deepEqual(resolveView("Excursions", false), { view: "Excursions", segment: null });
 });
