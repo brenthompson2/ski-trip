@@ -163,6 +163,17 @@ service cloud.firestore {
         || isAdmin();
     }
 
+    // Packing: one list per person. Every member reads every list. Only the list's owner and an admin
+    // add, edit, tick or delete items on it. Owners and co-hosts get no extra rights here.
+    match /trips/{tripId}/packing/{itemId} {
+      allow read: if isAdmin() || isMember(tripId);
+      allow create: if (isMember(tripId) && request.resource.data.uid == request.auth.uid) || isAdmin();
+      allow update: if (isMember(tripId) && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
+        || (isAdmin() && request.resource.data.uid == resource.data.uid);
+      // Delete has no incoming document, so only the stored uid is checked here.
+      allow delete: if (isMember(tripId) && resource.data.uid == request.auth.uid) || isAdmin();
+    }
+
     // Itinerary: deferred. Members read and write for now.
     match /trips/{tripId}/itinerary/{docId} {
       allow read, write: if isAdmin() || isMember(tripId);

@@ -1033,6 +1033,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   gap: 0.75rem;
   margin-bottom: 1rem;
 }
+/* An odd number of tiles leaves the last one alone on a row; on phones it spans both columns. */
+.stat-tiles > .stat-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .stat-tile {
   position: relative;
   overflow: hidden;
@@ -1114,7 +1116,8 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   .overview-main .gantt { margin-bottom: 0; }
   .overview-list { margin-top: 0; }
   .overview-list .day-list { margin-top: 0; }
-  .stat-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stat-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .stat-tiles > .stat-tile:last-child:nth-child(odd) { grid-column: auto; }
 }
 
 
@@ -1309,10 +1312,18 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .status-pill.status-done, .status-chip.status-done { background: var(--track); color: var(--ink); }
 .status-chip.on.status-planned, .status-chip.on.status-booked, .status-chip.on.status-canceled,
 .status-chip.on.status-done, .status-chip.on.status-idea { background: var(--action); color: var(--on-action); border-color: var(--action); }
-.excursion-grid { display: grid; gap: 0.75rem; }
+.excursion-grid, .packing-grid { display: grid; gap: 0.75rem; }
 @media (min-width: 900px) {
-  .excursion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .excursion-grid, .packing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Packing: each item is a checkbox row. A packed item is struck through. */
+.pack-check { display: flex; align-items: center; gap: 0.6rem; flex: 1; min-width: 0; cursor: pointer; }
+.pack-check input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; }
+.pack-check input:disabled { cursor: default; }
+.pack-text { min-width: 0; }
+.pack-text .meta { display: block; margin: 0.1rem 0 0; }
+.pack-item.done .pack-text { text-decoration: line-through; color: var(--muted); }
 .empty { padding: 0.5rem 0 1rem; }
 
 /* Todos: progress ring for my todos. The ring is a stroke, so its colour is a theme token. */
