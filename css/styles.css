@@ -1878,6 +1878,13 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .guests-layout { display: grid; gap: 1rem; }
 .guests-layout > * { min-width: 0; }
 .guests-layout .guest-card { margin: 0; }
+.guests-layout .headcount { margin: 0; }
+/* Headings line up across the row: the travelers' heading sits where the invite card's heading does. */
+.guests-people { padding-top: 0.75rem; }
+.guests-layout > .guests-people > h3,
+.guests-layout > .guest-days-section > h3,
+.guests-controls > h3 { margin: 0.25rem 0 0.5rem; }
+.guests-controls { display: grid; gap: 0.5rem; }
 .guests-actions { display: grid; gap: 1rem; }
 .guest-card { margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .guest-card h3 { margin: 0.25rem 0 0.5rem; }
@@ -1895,7 +1902,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   .guests-layout { grid-template-columns: minmax(0, 1fr) 18rem; align-items: start; }
   .guests-layout > .guests-chart,
   .guests-layout > .guest-days-section,
-  .guests-layout > .guests-actions { grid-column: 1 / -1; }
+  .guests-layout > .guests-controls { grid-column: 1 / -1; }
   .guests-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 .you { margin-left: 0.35rem; }
