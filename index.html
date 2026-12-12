@@ -183,18 +183,21 @@
           <div class="user-menu">
             <button
               type="button"
-              class="user-btn"
-              aria-label="Account"
+              class="account-trigger"
+              aria-label="Settings"
               :aria-expanded="userMenuOpen ? 'true' : 'false'"
               @click="userMenuOpen = !userMenuOpen"
             >
               <span class="user-initials" aria-hidden="true">{{ userInitials }}</span>
+              <span class="account-label">Settings</span>
+              <svg class="icon account-cog" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-settings"/></svg>
             </button>
             <template v-if="userMenuOpen">
               <div class="user-backdrop" @click="userMenuOpen = false"></div>
               <div class="user-panel">
                 <p class="user-name">{{ userName }}</p>
                 <p v-if="isOwner" class="muted">Owner of {{ tripName }}</p>
+                <p class="menu-heading">Appearance</p>
                 <div class="segmented" role="group" aria-label="Appearance">
                   <button
                     v-for="o in themeOptions"
@@ -205,7 +208,9 @@
                     @click="setTheme(o.value)"
                   ><svg class="icon" aria-hidden="true"><use :href="'#i-' + o.icon"/></svg>{{ o.label }}</button>
                 </div>
+                <p v-if="canEdit" class="menu-heading">Trip settings</p>
                 <button v-if="canEdit" type="button" class="linklike" @click="userMenuOpen = false; openEditTrip()"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-edit"/></svg>Edit trip details</button>
+                <p class="menu-heading">Your trips</p>
                 <button type="button" class="linklike" @click="openSwitchTrip"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-switch"/></svg>Switch trip</button>
                 <button v-if="isAdmin" type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('new')"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-plus"/></svg>New trip</button>
                 <button type="button" class="linklike" @click="userMenuOpen = false; openTripDialog('join')"><svg class="icon menu-icon" aria-hidden="true"><use href="#i-join"/></svg>Join a trip with a code</button>

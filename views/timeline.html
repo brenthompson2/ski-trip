@@ -4,7 +4,7 @@
   <div class="headcount-head">
     <span>Who's in the trip</span>
     <span class="muted">Peak {{ headcount.peak }} of {{ headcount.total }}</span>
-    <button type="button" class="linklike" @click="navigate('Guests')">View guests ›</button>
+    <button v-if="showGuestsLink" type="button" class="linklike" @click="navigate('Guests')">View guests ›</button>
   </div>
   <div class="headcount-bars">
     <button

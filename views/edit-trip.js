@@ -7,7 +7,7 @@ import { collection, deleteDoc, doc, getDocs, query, where } from "https://www.g
 const { ref, computed } = Vue;
 
 // Subcollections of a trip, deleted before the trip doc itself.
-const SUBCOLLECTIONS = ["members", "flights", "lodging", "links", "todos", "itinerary"];
+const SUBCOLLECTIONS = ["members", "flights", "lodging", "excursions", "packing", "links", "todos", "itinerary"];
 
 export default {
   name: "EditTrip",
@@ -23,7 +23,7 @@ export default {
     const countLines = computed(() => [
       plural(members.value.length, "guest"),
       `${plural(flights.value.length, "flight")} and ${plural(todos.value.length, "todo")}`,
-      "Lodging, links and invite codes",
+      "Lodging, excursions, packing, links and invite codes",
     ]);
 
     // The delete button stays disabled until the typed name matches the trip name exactly.
