@@ -183,12 +183,14 @@
           <div class="user-menu">
             <button
               type="button"
-              class="user-btn"
-              aria-label="Account"
+              class="account-trigger"
+              aria-label="Settings"
               :aria-expanded="userMenuOpen ? 'true' : 'false'"
               @click="userMenuOpen = !userMenuOpen"
             >
               <span class="user-initials" aria-hidden="true">{{ userInitials }}</span>
+              <span class="account-label">Settings</span>
+              <svg class="icon account-cog" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-settings"/></svg>
             </button>
             <template v-if="userMenuOpen">
               <div class="user-backdrop" @click="userMenuOpen = false"></div>
