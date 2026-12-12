@@ -258,6 +258,9 @@ body {
   width: 100%;
 }
 .form textarea { min-height: 4rem; }
+/* A checkbox row: the general label and input rules would stretch it, so it is set back to a small inline box. */
+.form label.inline { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0; }
+.form input[type="checkbox"] { width: auto; margin: 0; padding: 0; }
 .form h4 { margin: 0.5rem 0 0; color: var(--brand-text); }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .actions button, .form .actions button {

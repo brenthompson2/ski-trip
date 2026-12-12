@@ -33,7 +33,7 @@
         </label>
       </div>
       <label class="inline"><input type="checkbox" v-model="form.multiDay"> Multi-day</label>
-      <div class="dates">
+      <div :class="{ dates: form.multiDay }">
         <label v-if="form.multiDay">End date
           <input type="date" v-model="form.endDate" aria-label="End date"
             :aria-invalid="fieldErrors.endDate ? 'true' : 'false'">

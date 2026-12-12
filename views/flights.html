@@ -58,7 +58,7 @@
       </select>
     </label>
     <label class="inline"><input type="checkbox" v-model="flightForm.multiDay"> Multi-day (arrives on another day)</label>
-    <div class="dates">
+    <div :class="{ dates: flightForm.multiDay }">
       <label v-if="flightForm.multiDay">Arrival date
         <input type="date" v-model="flightForm.arriveDate" aria-label="Arrival date">
       </label>
