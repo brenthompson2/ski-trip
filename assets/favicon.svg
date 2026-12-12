@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Trips by BT favicon">
+  <defs>
+    <clipPath id="lgf"><circle cx="32" cy="32" r="28"/></clipPath>
+  </defs>
+  <circle cx="32" cy="32" r="28" fill="#1769d1"/>
+  <g clip-path="url(#lgf)" fill="#e1ebf6" stroke="#e1ebf6" stroke-width="4">
+    <path d="M10 17L17 10L27 10L30 16L26 21L24 27L21 31L26 35L31 38L29 45L25 52L21 57L19 50L18 42L15 35L13 30L15 25L11 22Z"/>
+    <path d="M38 25L46 24L53 28L51 35L48 42L45 49L41 48L39 40L36 32Z"/>
+  </g>
+  <circle cx="32" cy="32" r="28" stroke="#0b2a4a" stroke-width="6"/>
+  <path d="M9 52Q26 34 45 20" stroke="#fff" stroke-width="10" stroke-opacity=".85" stroke-dasharray="7 7"/>
+  <path d="M9 52Q26 34 45 20" stroke="#0b2a4a" stroke-width="5" stroke-dasharray="7 7"/>
+  <circle cx="50" cy="14" r="8" fill="#0b2a4a" stroke="#fff" stroke-width="3"/>
+</svg>
