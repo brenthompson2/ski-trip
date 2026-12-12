@@ -1,9 +1,3 @@
-<div class="plan-add">
-  <button type="button" class="plan-add-btn" aria-label="Add" :aria-expanded="addOpen ? 'true' : 'false'" @click="addOpen = !addOpen">+</button>
-  <div v-if="addOpen" class="plan-add-menu">
-    <button v-for="c in addChoices" :key="c.segment" type="button" @click="choose(c.segment)">{{ c.label }}</button>
-  </div>
-</div>
 <div class="segmented" role="group" aria-label="Plan sections">
   <button
     v-for="s in segments"
@@ -14,4 +8,4 @@
     @click="segment = s.name"
   >{{ s.label }}</button>
 </div>
-<component :is="segment" :add-request="addReq.segment === segment ? addReq.seq : 0" />
+<component :is="segment" />

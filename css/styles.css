@@ -1006,7 +1006,7 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
   }
 }
 
-/* Overview: header, stat tiles, then Next up and the forecast (and the timeline on wide screens).
+/* Overview: header, stat tiles, then the forecast (on phones, before the timeline; on wide screens, beside it).
    The trip tile is a hero card: brand colors, with a decorative orb. */
 .overview-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
 .overview-head h2 { margin-bottom: 0.15rem; }
@@ -1066,10 +1066,12 @@ main { padding: 1rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
 .overview-main { display: none; }
 .overview-side { display: flex; flex-direction: column; gap: 0.75rem; }
 .overview-list { margin-top: 1rem; min-width: 0; }
-.next-list { list-style: none; padding: 0; margin: 0.5rem 0 0; }
-.next-item { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.5rem 0; border-top: 1px solid var(--line); }
-.next-item:first-child { border-top: 0; }
-.next-text { color: var(--ink); font-weight: 600; }
+/* Phones: the forecast card comes straight after the stat tiles, ahead of the timeline. */
+@media (max-width: 899px) {
+  .overview-body { display: flex; flex-direction: column; gap: 0.75rem; }
+  .overview-side { display: contents; }
+  .forecast-card { order: -1; }
+}
 .outlook { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; width: 100%; margin-top: 0.4rem; }
 .outlook-day { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.4rem 0.2rem; border-radius: 8px; background: var(--surface-2); font-size: 0.8rem; }
 .outlook-name { color: var(--muted); }

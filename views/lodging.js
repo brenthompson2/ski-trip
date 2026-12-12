@@ -16,7 +16,7 @@ import {
 
 const { ref, computed, watch, onMounted, onUnmounted } = Vue;
 
-// The last add request this page answered. Kept outside setup so switching Plan segments does not reopen the form.
+// The last add request this page answered. Kept outside setup so switching Trip segments does not reopen the form.
 let lastAddRequest = 0;
 
 // The form works with separate date and time fields. The stored values are combined in toStored().
@@ -39,7 +39,7 @@ const joinLocal = (date, time) => (date ? (time ? date + "T" + time : date) : ""
 export default {
   name: "Lodging",
   view: "views/lodging.html",
-  // Plan (phones) bumps addRequest when its + menu picks "Add a stay"; that opens the form here.
+  // Trip (phones) bumps addRequest when its + menu picks "Add a stay"; that opens the form here.
   props: ["addRequest"],
   setup({ lodging, flights, trip, members, myUid, isMember, nameOf, canManage, tripTz }, props) {
     const defaultTz = () => (trip.value && trip.value.timezone) || "Asia/Tokyo";

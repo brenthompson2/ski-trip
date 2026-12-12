@@ -1,5 +1,5 @@
 // Timeline: the travel timeline. Flights and stays are laid out per member on a shared day axis.
-// Not a tab of its own. The Overview page and the Plan page both show it.
+// Not a tab of its own. The Overview page shows it.
 import { zonedToUtc, localDate, addDays } from "../js/lib/time.js";
 import { stayLocalForTimeline, stayText, guestsOf, checkInZone, checkOutZone } from "../js/lib/lodging.js";
 import { dayLabel } from "../js/store.js";
@@ -20,7 +20,7 @@ const LABEL_PX = 110;
 export default {
   name: "Timeline",
   view: "views/timeline.html",
-  // show: "all" (the Plan page: grid, and the day list on phones), "grid" (grid only), or "list" (day list only).
+  // show: "all" (the Overview on phones: grid and the day list), "grid" (grid only), or "list" (day list only).
   props: ["show"],
   setup({ trip, flights, lodging, members, tripTz, myUid, nameOf }, props) {
     const mode = computed(() => props.show || "all");

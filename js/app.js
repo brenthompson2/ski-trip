@@ -13,23 +13,32 @@ import links from "../views/links.js";
 import todos from "../views/todos.js";
 import tripForm from "../views/trip-form.js";
 import plan from "../views/plan.js";
+import trip from "../views/trip.js";
+import excursions from "../views/excursions.js";
+import packing from "../views/packing.js";
 import timeline from "../views/timeline.js";
 import editTrip from "../views/edit-trip.js";
+import { resolveView } from "./lib/nav.js";
 
 const { createApp, ref, computed, watch } = Vue;
 
-// Pages, in nav order. Plan is phone-only (see views/plan.js).
-const pages = [overview, plan, flights, lodging, guests, weather, links, todos];
+// Pages, in sidebar order. Trip and Plan are phone-only tabs (see views/trip.js and views/plan.js).
+const pages = [overview, plan, trip, flights, lodging, excursions, guests, weather, links, todos, packing];
 // Components that are not pages (the trip form, shown in the Overview and the header dialog;
-// the timeline, shown in the Overview and the Plan page).
+// the timeline, shown in the Overview and the Trip page).
 const components = [tripForm, timeline, editTrip];
 
 // Phone bottom bar. Each tab opens a page; More holds the pages that have no tab of their own.
-const PHONE_TABS = ["Overview", "Plan", "Todos", "Links", "More"];
-const TAB_OF = { Overview: "Overview", Plan: "Plan", Flights: "Plan", Lodging: "Plan", Todos: "Todos", Links: "Links", Weather: "More", Guests: "More" };
+const PHONE_TABS = ["Overview", "Trip", "Plan", "Links", "More"];
+const TAB_OF = {
+  Overview: "Overview", Trip: "Trip", Plan: "Plan", Links: "Links",
+  Flights: "Trip", Lodging: "Trip", Excursions: "Trip",
+  Todos: "Plan", Packing: "Plan",
+  Weather: "More", Guests: "More",
+};
 const MORE_PAGES = ["Weather", "Guests"];
 // The icon above each phone tab label, from the sprite in index.html.
-const TAB_ICON = { Overview: "overview", Plan: "plan", Todos: "todos", Links: "links", More: "more" };
+const TAB_ICON = { Overview: "overview", Trip: "trip", Plan: "plan", Links: "links", More: "more" };
 
 // Fetch every template before mounting, so a page never renders half-loaded.
 // A page whose template fails shows its own error; the other pages still work.
@@ -56,15 +65,12 @@ const app = createApp({
     const tripDialog = ref(null);
 
     // Pages use this to open another page (for example, the Overview's tiles and header buttons).
-    // On phones, Flights and Stays are segments of the Plan page, so they open there.
+    // On phones, Flights, Stays, Excursions, Todos and Packing are segments of the Trip and Plan tabs.
     store.navigate = (view) => {
       const phone = window.matchMedia("(max-width: 899px)").matches;
-      if (phone && (view === "Flights" || view === "Lodging")) {
-        store.planSegmentRequest = view;
-        currentView.value = "Plan";
-        return;
-      }
-      currentView.value = view;
+      const target = resolveView(view, phone);
+      store.segmentRequest = target.segment;
+      currentView.value = target.view;
     };
 
     // The account button shows the user's initials, on phone and desktop.

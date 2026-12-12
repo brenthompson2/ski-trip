@@ -12,12 +12,14 @@ Status: these are mockups only. No repo code has been changed. The canvas was ne
 
 ## 2. Information architecture
 
-**Mobile (below ~900px):** bottom tab bar with 5 tabs: Overview, Plan, Todos, Weather, More.
-- Plan combines Timeline, Flights and Stays behind a segmented control.
-- More holds: switch trip (Join a trip, New trip), Guests, Links, Edit trip details, Appearance, Sign out.
+**Mobile (below ~900px):** bottom tab bar with 5 tabs: Overview, Trip, Plan, Links, More.
+- Trip is a segmented control over Flights, Stays and Excursions.
+- Plan is a segmented control over Todos and Packing.
+- Overview shows the timeline below the stat tiles.
+- More holds: Weather, Guests, switch trip (Join a trip, New trip), Edit trip details, Appearance, Sign out.
 - The Admin tab is removed.
 
-**Desktop (about 900px and wider):** left sidebar (248px) with Overview, Flights, Lodging, Todos, Links, Weather, Guests. Trip switcher at the top of the sidebar. Account row at the bottom (avatar, Sign out, light/dark button; the avatar opens the account popover).
+**Desktop (about 900px and wider):** left sidebar (248px) with Overview, Flights, Lodging, Excursions, Guests, Weather, Links, Todos, Packing. Trip switcher at the top of the sidebar. Account row at the bottom (avatar, Sign out, light/dark button; the avatar opens the account popover).
 
 **Breakpoint:** one switch at about 900px. Below it, the mobile layout shows as a centered column of at most about 560px. There is no separate tablet layout.
 

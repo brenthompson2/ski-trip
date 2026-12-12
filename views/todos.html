@@ -2,12 +2,16 @@
 
   <div class="flights-head">
     <p class="muted count-line">{{ allOpen }} open · {{ allDone }} done</p>
+    <!-- Wide screens: the text button. Phones: the round +. -->
     <button
       v-if="!showTodoForm && !editingTodoId"
       type="button"
-      class="add-btn"
+      class="add-btn desktop-only"
       @click="openAddTodo()"
     >+ Add a todo</button>
+    <div v-if="!showTodoForm && !editingTodoId" class="plan-add phone-only">
+      <button type="button" class="plan-add-btn" aria-label="Add a todo" @click="openAddTodo()">+</button>
+    </div>
   </div>
 
   <!-- Add and edit: a dialog on wide screens, a bottom sheet on phones. -->

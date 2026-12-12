@@ -15,7 +15,7 @@ import {
 
 const { ref, computed, watch } = Vue;
 
-// The last add request this page has answered. Kept outside setup so switching Plan segments does not reopen the form.
+// The last add request this page has answered. Kept outside setup so switching Trip segments does not reopen the form.
 let lastAddRequest = 0;
 
 const emptyFlight = () => ({
@@ -35,7 +35,7 @@ const emptyFlight = () => ({
 export default {
   name: "Flights",
   view: "views/flights.html",
-  // Plan (phones) bumps addRequest when its + menu picks "Add a flight"; that opens the form here.
+  // Trip (phones) bumps addRequest when its + menu picks "Add a flight"; that opens the form here.
   props: ["addRequest"],
   setup({ flights, members, myUid, nameOf, canManage, tripTz }, props) {
     const flightForm = ref(emptyFlight());
