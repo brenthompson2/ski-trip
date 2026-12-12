@@ -93,8 +93,9 @@ export function linePoints(values, w, h, pad = 4) {
   const max = Math.max(...values);
   const span = max - min || 1;
   const step = values.length > 1 ? w / (values.length - 1) : 0;
+  const yOf = (v) => (max === min ? h / 2 : h - pad - ((v - min) / span) * (h - 2 * pad));
   return values
-    .map((v, i) => `${(i * step).toFixed(1)},${(h - pad - ((v - min) / span) * (h - 2 * pad)).toFixed(1)}`)
+    .map((v, i) => `${(i * step).toFixed(1)},${yOf(v).toFixed(1)}`)
     .join(" ");
 }
 
