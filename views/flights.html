@@ -140,8 +140,8 @@
         v-for="g in guestChips"
         :key="g.id"
         type="button"
-        :class="['chip', { on: flightUserFilter.includes(g.id) }]"
-        :aria-pressed="flightUserFilter.includes(g.id) ? 'true' : 'false'"
+        :class="['chip', { on: personFilter.includes(g.id) }]"
+        :aria-pressed="personFilter.includes(g.id) ? 'true' : 'false'"
         @click="toggleUser(g.id)"
       >{{ g.name }} <span class="chip-count">{{ g.count }}</span></button>
       </div>
