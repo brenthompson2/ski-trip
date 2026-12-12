@@ -1,6 +1,10 @@
-# Trips by BT
+<p align="center">
+  <img src="assets/logo.svg" alt="Trips by BT" width="280">
+</p>
 
-Website for planning trips
+**Plan your next trip, together.** Keep flights, lodging, todos, links, weather, and guests in one shared place for everyone on the trip
+
+Website: https://brenthompson2.github.io/trips-by-bt/
 
 ## Firebase
 
