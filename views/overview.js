@@ -5,6 +5,7 @@ import { localDate, addDays } from "../js/lib/time.js";
 import { flightRows } from "../js/lib/flights.js";
 import { isTodoDone } from "../js/lib/todos.js";
 import { statusCounts } from "../js/lib/excursions.js";
+import { listOf, progressOf } from "../js/lib/packing.js";
 import { dayLabel } from "../js/store.js";
 import { forecastUrl, weatherLabel } from "../js/lib/weather.js";
 import { worldClocks } from "../js/lib/clocks.js";
@@ -28,7 +29,7 @@ const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 export default {
   name: "Overview",
   view: "views/overview.html",
-  setup({ trip, members, flights, lodging, todos, excursions, tripTz, navigate }) {
+  setup({ trip, members, flights, lodging, todos, excursions, packing, myUid, tripTz, navigate }) {
     // "Now" ticks once a minute so the countdowns move over midnight without a reload.
     const now = ref(Date.now());
     const timer = setInterval(() => (now.value = Date.now()), 60000);
@@ -124,6 +125,8 @@ export default {
     const openTodos = computed(() => todos.value.filter((t) => !isTodoDone(t)));
 
     const excursionCounts = computed(() => statusCounts(excursions.value));
+    // My own packing list: how many items are left to pack.
+    const myPacking = computed(() => progressOf(listOf(packing.value, myUid.value)));
 
     // Stat tiles. Each opens its page. The Trip countdown is the hero tile above them.
     const tiles = computed(() => [
@@ -131,6 +134,7 @@ export default {
       { key: "stays", label: "Stays", value: String(lodging.value.length), sub: lodging.value.length ? "" : "Add a stay", page: "Lodging" },
       { key: "todos", label: "Todos", value: openTodos.value.length + " open", sub: todos.value.length - openTodos.value.length + " done", page: "Todos" },
       { key: "excursions", label: "Excursions", value: String(excursions.value.length), sub: excursionCounts.value.Booked + " booked", page: "Excursions" },
+      { key: "packing", label: "Packing", value: myPacking.value.left + " left", sub: myPacking.value.total ? myPacking.value.done + " of " + myPacking.value.total + " packed" : "Start your list", page: "Packing" },
     ]);
 
     // World clocks: the trip's time and the two US home zones. "Now" ticks once a minute (see above).
